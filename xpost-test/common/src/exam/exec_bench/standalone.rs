@@ -369,3 +369,116 @@ impl Readback {
         Ok(())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::super::tests::{fixture_acquisition, fixture_sample};
+    use super::*;
+    use crate::agent::FirmwareIdentity;
+
+    #[tokio::test]
+    #[ignore = "requires a disposable Protocol V1 database in XPOST_CASE_TEST_DB_FILE"]
+    async fn full_readback_retries_each_mode_and_ignores_existing_cohorts() -> Result<()> {
+        let settings = Database::load_fixture()?;
+        let database = settings.resume().await?;
+        let mut client = database.connect().await?;
+        let bindings = [fixture_image(Mode::Aot, 1), fixture_image(Mode::Jit, 2)];
+
+        // The earlier plan has a qualified result for the same workload and repeat.
+        let old = Plan::open(&database, &bindings, &[]).await?;
+        store_attempt(&mut client, old.id, &bindings[0], 0, None, true).await?;
+
+        let plan = Plan::open(&database, &bindings, &[]).await?;
+        let aot = store_attempt(&mut client, plan.id, &bindings[0], 0, None, false).await?;
+        let jit = store_attempt(&mut client, plan.id, &bindings[1], 1, None, false).await?;
+        let retry = Plan::open(&database, &bindings, &[aot, jit]).await?;
+        assert_eq!(retry.id, plan.id);
+        assert_eq!(retry.order, 2);
+        assert_eq!(retry.retries[&slot(&bindings[0], 1)], aot);
+        assert_eq!(retry.retries[&slot(&bindings[1], 1)], jit);
+
+        let aot_retry =
+            store_attempt(&mut client, plan.id, &bindings[0], 2, Some(aot), false).await?;
+        let jit_retry =
+            store_attempt(&mut client, plan.id, &bindings[1], 3, Some(jit), true).await?;
+        let result = plan.read(&client, &bindings).await?;
+        assert!(result.qualified[&slot(&bindings[0], 1)].is_empty());
+        assert_eq!(result.latest_failed[&slot(&bindings[0], 1)], aot_retry);
+        assert_eq!(result.qualified[&slot(&bindings[1], 1)], [jit_retry]);
+        assert!(result.require_complete(plan.id).is_err());
+        let next = Plan::open(&database, &bindings, &[aot_retry]).await?;
+        assert_eq!(
+            next.retries,
+            BTreeMap::from([(slot(&bindings[0], 1), aot_retry)])
+        );
+        assert!(Plan::open(&database, &bindings, &[jit]).await.is_err());
+
+        // Duplicate qualified results are conflicts, even with matching identities.
+        let duplicate =
+            store_attempt(&mut client, plan.id, &bindings[1], 4, Some(jit), true).await?;
+        let result = plan.read(&client, &bindings).await?;
+        assert_eq!(
+            result.qualified[&slot(&bindings[1], 1)],
+            [jit_retry, duplicate]
+        );
+        assert!(result.require_complete(plan.id).is_err());
+        Ok(())
+    }
+
+    async fn store_attempt(
+        client: &mut Client,
+        plan: Uuid,
+        image: &PreparedDeployment,
+        order: i32,
+        retry_of: Option<Uuid>,
+        pass: bool,
+    ) -> Result<Uuid> {
+        let sample = fixture_sample(Mode::parse(&image.mode)?, Sampling::FULL);
+        let id = Uuid::new_v4();
+        let attempt = Attempt {
+            id,
+            order,
+            repeat: 1,
+            config: Uuid::new_v4(),
+            retry_of,
+            medium_identity: None,
+            standalone: Some(StandaloneAttempt {
+                plan: Some(plan),
+                image,
+                boot: 11,
+            }),
+        };
+        start(client, &attempt, &sample).await?;
+        let acquired = if pass {
+            fixture_acquisition(id, &sample, 100)
+        } else {
+            Acquired {
+                issues: vec!["fixture invoke timed out".into()],
+                ..Acquired::default()
+            }
+        };
+        finish(client, &attempt, &sample, &validate(id, &sample, &acquired)).await?;
+        Ok(id)
+    }
+
+    fn fixture_image(mode: Mode, sha: u8) -> PreparedDeployment {
+        PreparedDeployment {
+            program: "noop".into(),
+            mode: mode.as_str().into(),
+            profile: mode.deployment("noop").unwrap(),
+            slot: 0,
+            firmware: FirmwareIdentity {
+                firmware_profile: mode.firmware("noop"),
+                firmware_sha256: protocol::hex(&[0x2a; 32]),
+            },
+            container_sha256: protocol::hex(&[sha; 32]),
+            release: "v0.1.2".into(),
+            release_commit: EXB2_RELEASE_COMMIT.into(),
+            asset_sha256: protocol::hex(&[4; 32]),
+            payload_sha256: protocol::hex(&[sha + 8; 32]),
+            target_address: 0x4038_0200,
+            slot_capacity: 12288,
+            cold_capacity: 16384,
+        }
+    }
+}

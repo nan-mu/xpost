@@ -1494,7 +1494,7 @@ mod tests {
         Ok(())
     }
 
-    fn fixture_sample(mode: Mode, sampling: Sampling) -> Sample {
+    pub(super) fn fixture_sample(mode: Mode, sampling: Sampling) -> Sample {
         let (n, input, expected) = exb2::request(0);
         Sample {
             mode,
@@ -1508,7 +1508,7 @@ mod tests {
         }
     }
 
-    fn fixture_acquisition(run: Uuid, sample: &Sample, invocations: u64) -> Acquired {
+    pub(super) fn fixture_acquisition(run: Uuid, sample: &Sample, invocations: u64) -> Acquired {
         let freeze = 110 + 20 * sample.sampling.samples as u64;
         Acquired {
             batches: (0..sample.sampling.samples as u64)
