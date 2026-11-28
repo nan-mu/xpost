@@ -372,9 +372,53 @@ impl Readback {
 
 #[cfg(test)]
 mod tests {
-    use super::super::tests::{fixture_acquisition, fixture_sample};
+    use super::super::tests::{fixture_acquisition, fixture_sample, scripted_agent};
     use super::*;
     use crate::agent::FirmwareIdentity;
+
+    #[tokio::test]
+    async fn preparation_reuses_the_attested_image_and_native_carrier() -> Result<()> {
+        let aot = fixture_image(Mode::Aot, 1);
+        let jit = fixture_image(Mode::Jit, 2);
+        let attested = json!({"ok":true,"result":{
+            "firmware_matches":true,"container_sha256":aot.container_sha256
+        }});
+        let init = json!({"ok":true,"message":"OK init"});
+        let status = |boot| {
+            json!({"ok":true, "message":format!(
+                "OK get xdp {boot} 255 0 1 0 0 0 0 0"
+            )})
+        };
+        let (agent, server) = scripted_agent(vec![
+            ("/v1/deployment/attest", attested.clone()),
+            ("GET /v1/get/init", init.clone()),
+            ("GET /v1/xdp/status", status(11)),
+            ("/v1/deployment/attest", attested),
+            ("GET /v1/get/init", init.clone()),
+            ("GET /v1/xdp/status", status(12)),
+            (
+                "/v1/flash/xdp",
+                json!({"ok":true,"message":"overwritten","flash":{
+                    "firmware_profile": jit.firmware.firmware_profile,
+                    "firmware_sha256": jit.firmware.firmware_sha256,
+                    "containers": [jit],
+                }}),
+            ),
+            ("GET /v1/get/init", init),
+            ("GET /v1/xdp/status", status(13)),
+        ])
+        .await;
+        let mut device = Device::default();
+        assert_eq!(device.prepare(&agent, &aot).await?, 11);
+        // The same resident image can serve a second repeat without I/O.
+        assert_eq!(device.prepare(&agent, &aot).await?, 11);
+        device.recover = true;
+        assert_eq!(device.prepare(&agent, &aot).await?, 12);
+        // After recovery, changing only the XDP digest sends a cold install.
+        assert_eq!(device.prepare(&agent, &jit).await?, 13);
+        server.await?;
+        Ok(())
+    }
 
     #[tokio::test]
     #[ignore = "requires a disposable Protocol V1 database in XPOST_CASE_TEST_DB_FILE"]

@@ -1211,7 +1211,7 @@ mod tests {
         server.await.unwrap();
     }
 
-    async fn scripted_agent(
+    pub(super) async fn scripted_agent(
         responses: Vec<(&'static str, Value)>,
     ) -> (AgentClient, tokio::task::JoinHandle<()>) {
         use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
@@ -1224,7 +1224,12 @@ mod tests {
                 let mut socket = BufReader::new(socket);
                 let mut line = String::new();
                 socket.read_line(&mut line).await.unwrap();
-                assert_eq!(line, format!("POST {path} HTTP/1.1\r\n"));
+                let request = if path.starts_with("GET ") {
+                    path.to_owned()
+                } else {
+                    format!("POST {path}")
+                };
+                assert_eq!(line, format!("{request} HTTP/1.1\r\n"));
                 let mut len = 0;
                 loop {
                     line.clear();
