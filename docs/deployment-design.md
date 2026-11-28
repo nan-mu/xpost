@@ -24,6 +24,7 @@ The Agent searches upward from its current directory for `profiles.toml`.
 Use `XPOST_ROOT` to select a workspace. Use `XPOST_PROFILES` to select its profile file.
 The Mac uses authenticated `gh` for release downloads and the system `tar` for 7z members.
 On Linux, the Agent uses `bsdtar`.
+The EXB2 profiles use `curl` to fetch the public v0.1.2 archives.
 
 ```toml
 xdp_release = "v0.1.1"
@@ -42,6 +43,11 @@ For exec, `fw.xdp_image_capacity` sets the limit for the complete cold XDP ELF.
 The SRAM slot has its own payload size limit.
 The two exec firmware profiles use different target directories.
 Their Cargo features select different engines.
+The EXB2 XDP profiles set `release = "v0.1.2"`.
+Their index identifies the released payload and its portable layout.
+For these workloads, the layout starts at zero and has no maps or fixups.
+The Agent builds an XDP ELF from the unchanged payload and the linked slot and helper addresses.
+Each prepared identity records the archive, release commit, payload, Firmware ELF, and XDP ELF.
 
 ## Validation and writes
 

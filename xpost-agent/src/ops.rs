@@ -152,10 +152,16 @@ pub struct FlashIdentity {
     containers: Vec<PreparedInfo>,
 }
 
+pub struct PlannedImage<'a> {
+    pub profile: &'a str,
+    pub sha256: &'a str,
+}
+
 pub fn flash_fw_checked(
     state: &Mutex<AgentState>,
     name: &str,
     expected_sha256: Option<&str>,
+    planned_image: Option<PlannedImage<'_>>,
     peer: &str,
 ) -> Result<OpReply> {
     with_log(
@@ -164,7 +170,7 @@ pub fn flash_fw_checked(
         &format!("name=`{name}`"),
         false,
         state,
-        || flash_fw_inner(state, name, expected_sha256, peer),
+        || flash_fw_inner(state, name, expected_sha256, planned_image, peer),
     )
 }
 
@@ -172,6 +178,7 @@ fn flash_fw_inner(
     state: &Mutex<AgentState>,
     name: &str,
     expected_sha256: Option<&str>,
+    planned_image: Option<PlannedImage<'_>>,
     peer: &str,
 ) -> Result<OpReply> {
     let (root, fw, linked_xdps) = {
@@ -181,13 +188,29 @@ fn flash_fw_inner(
             .fw(name)
             .cloned()
             .with_context(|| format!("unknown fw `{name}`"))?;
-        let mut linked = Vec::with_capacity(fw.xdp.len());
-        for xn in &fw.xdp {
+        if planned_image.is_some() {
+            anyhow::ensure!(
+                matches!(name, "exec-bench-aot" | "exec-bench-rbpf") && expected_sha256.is_some(),
+                "a planned co-flash requires a checked EXB2 carrier"
+            );
+        }
+        let names = planned_image.as_ref().map_or_else(
+            || fw.xdp.iter().map(String::as_str).collect(),
+            |image| vec![image.profile],
+        );
+        let mut linked = Vec::with_capacity(names.len());
+        for xn in names {
             let x = g
                 .profiles
                 .xdp(xn)
                 .cloned()
                 .with_context(|| format!("fw `{name}` lists missing xdp `{xn}`"))?;
+            if planned_image.is_some() {
+                anyhow::ensure!(
+                    x.fw == name && x.slot == 0,
+                    "invalid EXB2 co-flash target {xn}"
+                );
+            }
             linked.push(x);
         }
         (g.root.clone(), fw, linked)
@@ -252,6 +275,9 @@ fn flash_fw_inner(
         |profile| {
             let target = target.as_ref().context("missing co-flash target")?;
             let image = deployment::prepare(&root, target, profile)?;
+            if let Some(planned) = &planned_image {
+                check_container(&image, planned.sha256)?;
+            }
             let len = u32::try_from(image.bytes.len())?;
             let plan = plan_install(&cold_entries, &profile.name, len, target.table.len)
                 .with_context(|| format!("plan cold installation for `{}`", profile.name))?;
@@ -265,7 +291,8 @@ fn flash_fw_inner(
             Ok(image)
         },
         || {
-            let g = lock(state)?;
+            let mut g = lock(state)?;
+            g.exec_recovery_required = true;
             g.handler
                 .flash(FlashOp::Fw {
                     snapshot: snapshot.clone(),
@@ -295,6 +322,7 @@ fn flash_fw_inner(
             Ok((message, image.info))
         },
     )?;
+    lock(state)?.exec_recovery_required = false;
     let (xdp_parts, containers): (Vec<_>, Vec<_>) = installed.into_iter().unzip();
     let flash_dur = t_flash.elapsed();
 
@@ -330,7 +358,7 @@ pub fn attest_deployment(
     firmware: &str,
     expected_sha256: &str,
 ) -> Result<InstalledDeployment> {
-    let g = lock(state)?;
+    let mut g = lock(state)?;
     let profile = g
         .profiles
         .fw(firmware)
@@ -344,13 +372,16 @@ pub fn attest_deployment(
     if firmware_only {
         crate::preflight::validate_hal(profile, &target.snapshot.elf, false)?;
     }
-    match g.handler.flash_with_table(
+    g.exec_recovery_required = true;
+    let result = g.handler.flash_with_table(
         FlashOp::Attest {
             expectation: target.snapshot,
             firmware_only,
         },
         Some(target.table),
-    )? {
+    )?;
+    g.exec_recovery_required = false;
+    match result {
         FlashResult::Attested {
             firmware_matches,
             image_sha256,
@@ -366,6 +397,17 @@ pub fn attest_deployment(
 pub struct XdpTarget<'a> {
     pub firmware: &'a str,
     pub sha256: &'a str,
+    pub container_sha256: Option<&'a str>,
+}
+
+fn check_container(image: &PreparedImage, expected: &str) -> Result<()> {
+    anyhow::ensure!(
+        image.info.container_sha256 == expected,
+        "XDP ELF for {} changed after preflight: expected {expected}, got {}",
+        image.info.profile,
+        image.info.container_sha256
+    );
+    Ok(())
 }
 
 pub fn flash_xdp_checked(
@@ -409,7 +451,7 @@ pub fn flash_xdp_checked(
             let target = Target::read(&root, &fw).with_context(|| {
                 format!(
                     "libbpf-mcu {} program {} mode {} target {}",
-                    crate::release::TAG,
+                    xdp.release.tag(),
                     xdp.program,
                     xdp.mode.as_str(),
                     fw.name
@@ -425,7 +467,11 @@ pub fn flash_xdp_checked(
                 );
             }
             let image = deployment::prepare(&root, &target, &xdp)?;
-            let g = lock(state)?;
+            if let Some(expected) = planned.as_ref().and_then(|target| target.container_sha256) {
+                check_container(&image, expected)?;
+            }
+            let mut g = lock(state)?;
+            g.exec_recovery_required = true;
             let message = flash_one_xdp(
                 &g,
                 &image,
@@ -434,6 +480,7 @@ pub fn flash_xdp_checked(
                 planned.is_some(),
                 peer,
             )?;
+            g.exec_recovery_required = false;
             Ok(OpReply {
                 message,
                 flash: Some(FlashIdentity {
@@ -779,9 +826,18 @@ pub fn exec_batch(state: &Mutex<AgentState>, input_hex: &str) -> Result<BatchRep
         input.starts_with(b"EXB2\x02\0\x40\0"),
         "invalid EXB2 header"
     );
-    let g = lock(state)?;
+    let mut g = lock(state)?;
     anyhow::ensure!(
-        matches!(req(&g, &Command::ExecBatchReset)?, OkReply::ExecBatchReset),
+        !g.exec_recovery_required,
+        "EXB2 needs a device reset and deployment attestation"
+    );
+    // Clear this marker only after the complete batch response is attributed.
+    g.exec_recovery_required = true;
+    anyhow::ensure!(
+        matches!(
+            req(&g, &Command::ExecBatchReset).context("reset EXB2 upload")?,
+            OkReply::ExecBatchReset
+        ),
         "unexpected EXB2 reset reply"
     );
     for (chunk, data) in input_hex
@@ -828,6 +884,7 @@ pub fn exec_batch(state: &Mutex<AgentState>, input_hex: &str) -> Result<BatchRep
         anyhow::ensure!(blob.len() == count, "short EXB2 result at offset {offset}");
         output.extend_from_slice(blob);
     }
+    g.exec_recovery_required = false;
     Ok(BatchReply {
         boot_id,
         begin_tick,
@@ -1521,6 +1578,7 @@ mod tests {
             fw: "owner".into(),
             program: name.into(),
             mode: crate::release::Mode::Aot,
+            release: crate::release::Release::Linked,
             slot: 0,
             target: None,
         }

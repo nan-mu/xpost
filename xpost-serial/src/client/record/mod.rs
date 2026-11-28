@@ -171,6 +171,7 @@ pub(crate) struct Record {
     /// Append-only; each `Box` is immovable on the heap.
     payloads: Vec<Box<[u8]>>,
     entries: Vec<Entry>,
+    chronological: bool,
 }
 
 pub(crate) trait WriteRecord {
@@ -208,6 +209,7 @@ impl Record {
             tee_stdout,
             payloads: Vec::new(),
             entries: Vec::new(),
+            chronological: true,
         })
     }
 
@@ -233,6 +235,7 @@ impl Record {
             tee_stdout,
             payloads: Vec::new(),
             entries: Vec::new(),
+            chronological: true,
         })
     }
 
@@ -247,6 +250,7 @@ impl Record {
             tee_stdout: false,
             payloads: Vec::new(),
             entries: Vec::new(),
+            chronological: true,
         }
     }
 
@@ -259,11 +263,16 @@ impl Record {
     }
 
     pub fn indices_after(&self, after: SystemTime) -> impl Iterator<Item = usize> + '_ {
-        self.entries
+        let start = if self.chronological {
+            self.entries.partition_point(|entry| entry.at() <= after)
+        } else {
+            0
+        };
+        self.entries[start..]
             .iter()
             .enumerate()
             .filter(move |(_, e)| e.at() > after)
-            .map(|(i, _)| i)
+            .map(move |(i, _)| start + i)
     }
 
     pub fn cmd_tx(&mut self, cmd: &impl Display) {
@@ -278,14 +287,26 @@ impl Record {
         let at = SystemTime::now();
         let shown = String::from_utf8_lossy(line);
         self.append_file_at(at, &format!("[uart] {shown}"));
+        if let Some(dir) = &self.rotate_dir
+            && (shown.contains("INFO - EXB2 load slot=") || shown.starts_with("OK get xdp "))
+        {
+            let saved = OpenOptions::new()
+                .create(true)
+                .append(true)
+                .open(dir.join("deployment-uart.log"))
+                .and_then(|mut file| writeln!(file, "{} {shown}", rfc3339_millis(at)));
+            if let Err(error) = saved {
+                eprintln!("write deployment UART evidence: {error}");
+            }
+        }
         let payload = self.push_payload(line);
-        self.entries.push(Entry::Uart { at, payload });
+        self.push_entry(Entry::Uart { at, payload });
     }
 
     pub fn blob(&mut self, data: Vec<u8>) {
         let at = SystemTime::now();
         let payload = self.push_payload(&data);
-        self.entries.push(Entry::Blob { at, payload });
+        self.push_entry(Entry::Blob { at, payload });
     }
 
     pub fn flash(&mut self, flash: &impl Display) {
@@ -296,6 +317,17 @@ impl Record {
         let i = self.payloads.len();
         self.payloads.push(bytes.to_vec().into_boxed_slice());
         i
+    }
+
+    fn push_entry(&mut self, entry: Entry) {
+        if self
+            .entries
+            .last()
+            .is_some_and(|last| last.at() > entry.at())
+        {
+            self.chronological = false;
+        }
+        self.entries.push(entry);
     }
 
     fn append_file(&mut self, line: &str) {

@@ -41,6 +41,7 @@ pub struct Port {
     chip: Chip,
     gate: Mutex<()>,
     interrupt: Interrupt,
+    action_log: Option<PathBuf>,
 }
 
 /// App UART session: holds exclusive gate + fd until drop.
@@ -99,11 +100,17 @@ impl Port {
             chip,
             gate: Mutex::new(()),
             interrupt: Interrupt::new(),
+            action_log: None,
         })
     }
 
     pub fn name(&self) -> &str {
         &self.name
+    }
+
+    pub(crate) fn with_action_log(mut self, path: PathBuf) -> Self {
+        self.action_log = Some(path);
+        self
     }
 
     pub fn baud(&self) -> u32 {
@@ -151,7 +158,14 @@ impl Port {
             .gate
             .lock()
             .map_err(|_| std::io::Error::other("port gate poisoned"))?;
-        let dl = Downloader::connect(&self.name, &self.usb, self.chip, self.baud, keep_stub)?;
+        let dl = Downloader::connect(
+            &self.name,
+            &self.usb,
+            self.chip,
+            self.baud,
+            keep_stub,
+            self.action_log.as_deref(),
+        )?;
         Ok(DownloadSession { _gate: gate, dl })
     }
 }

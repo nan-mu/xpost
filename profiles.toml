@@ -380,123 +380,144 @@ name = "noop"
 fw = "exec-bench-aot"
 program = "noop"
 mode = "aot"
+release = "v0.1.2"
 
 [[xdp]]
 name = "noop_jit"
 fw = "exec-bench-aot"
 program = "noop"
 mode = "jit"
+release = "v0.1.2"
 
 [[xdp]]
 name = "noop_rbpf"
 fw = "exec-bench-rbpf"
 program = "noop"
 mode = "rbpf"
+release = "v0.1.2"
 
 [[xdp]]
 name = "prime"
 fw = "exec-bench-aot"
 program = "prime"
 mode = "aot"
+release = "v0.1.2"
 
 [[xdp]]
 name = "prime_jit"
 fw = "exec-bench-aot"
 program = "prime"
 mode = "jit"
+release = "v0.1.2"
 
 [[xdp]]
 name = "prime_rbpf"
 fw = "exec-bench-rbpf"
 program = "prime"
 mode = "rbpf"
+release = "v0.1.2"
 
 [[xdp]]
 name = "log2"
 fw = "exec-bench-aot"
 program = "log2"
 mode = "aot"
+release = "v0.1.2"
 
 [[xdp]]
 name = "log2_jit"
 fw = "exec-bench-aot"
 program = "log2"
 mode = "jit"
+release = "v0.1.2"
 
 [[xdp]]
 name = "log2_rbpf"
 fw = "exec-bench-rbpf"
 program = "log2"
 mode = "rbpf"
+release = "v0.1.2"
 
 [[xdp]]
 name = "copy"
 fw = "exec-bench-aot"
 program = "copy"
 mode = "aot"
+release = "v0.1.2"
 
 [[xdp]]
 name = "copy_jit"
 fw = "exec-bench-aot"
 program = "copy"
 mode = "jit"
+release = "v0.1.2"
 
 [[xdp]]
 name = "copy_rbpf"
 fw = "exec-bench-rbpf"
 program = "copy"
 mode = "rbpf"
+release = "v0.1.2"
 
 [[xdp]]
 name = "fletcher32"
 fw = "exec-bench-aot"
 program = "fletcher32"
 mode = "aot"
+release = "v0.1.2"
 
 [[xdp]]
 name = "fletcher32_jit"
 fw = "exec-bench-aot"
 program = "fletcher32"
 mode = "jit"
+release = "v0.1.2"
 
 [[xdp]]
 name = "fletcher32_rbpf"
 fw = "exec-bench-rbpf"
 program = "fletcher32"
 mode = "rbpf"
+release = "v0.1.2"
 
 [[xdp]]
 name = "bsort"
 fw = "exec-bench-aot"
 program = "bsort"
 mode = "aot"
+release = "v0.1.2"
 
 [[xdp]]
 name = "bsort_jit"
 fw = "exec-bench-aot"
 program = "bsort"
 mode = "jit"
+release = "v0.1.2"
 
 [[xdp]]
 name = "bsort_rbpf"
 fw = "exec-bench-rbpf"
 program = "bsort"
 mode = "rbpf"
+release = "v0.1.2"
 
 [[xdp]]
 name = "strcmp"
 fw = "exec-bench-aot"
 program = "strcmp"
 mode = "aot"
+release = "v0.1.2"
 
 [[xdp]]
 name = "strcmp_jit"
 fw = "exec-bench-aot"
 program = "strcmp"
 mode = "jit"
+release = "v0.1.2"
 
 [[xdp]]
 name = "strcmp_rbpf"
 fw = "exec-bench-rbpf"
 program = "strcmp"
 mode = "rbpf"
+release = "v0.1.2"

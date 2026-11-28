@@ -1,6 +1,9 @@
 //! Download-mode session via espflash (open for one flash op chain).
 
 use std::fs;
+use std::io::Write;
+use std::path::{Path, PathBuf};
+use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 use espflash::connection::{Connection, ResetAfterOperation, ResetBeforeOperation};
 use espflash::flasher::{FlashData, FlashSettings, Flasher};
@@ -49,6 +52,7 @@ pub struct Downloader {
     chip: Chip,
     baud: u32,
     after_write: ResetAfterOperation,
+    action_log: Option<PathBuf>,
 }
 
 impl Downloader {
@@ -58,13 +62,14 @@ impl Downloader {
         chip: Chip,
         baud: u32,
         keep_stub: bool,
+        action_log: Option<&Path>,
     ) -> io::Result<Self> {
         let after_write = if keep_stub {
             ResetAfterOperation::NoResetNoStub
         } else {
             ResetAfterOperation::HardReset
         };
-        let flasher = connect_flasher(name, usb, chip, baud, after_write)?;
+        let flasher = connect_flasher(name, usb, chip, baud, after_write, action_log)?;
         Ok(Self {
             flasher: Some(flasher),
             name: name.to_string(),
@@ -72,6 +77,7 @@ impl Downloader {
             chip,
             baud,
             after_write,
+            action_log: action_log.map(Path::to_path_buf),
         })
     }
 
@@ -92,6 +98,7 @@ impl Downloader {
             self.chip,
             self.baud,
             self.after_write,
+            self.action_log.as_deref(),
         )?);
         Ok(())
     }
@@ -123,9 +130,12 @@ impl Downloader {
             (chip, xtal)
         };
         let format = firmware_image(firmware_elf, chip, xtal)?;
-        self.flasher()?
-            .load_image_to_flash(&mut DefaultProgressCallback, format)
-            .map_err(ext)?;
+        let action_log = self.action_log.clone();
+        record_action(action_log.as_deref(), "firmware_write", || {
+            self.flasher()?
+                .load_image_to_flash(&mut DefaultProgressCallback, format)
+                .map_err(ext)
+        })?;
 
         self.reconnect()?;
         self.write_bin_verified(PART_TABLE_OFFSET, part_bin)?;
@@ -134,9 +144,12 @@ impl Downloader {
 
     /// Write and read back an XDP image on the attested download connection.
     pub(crate) fn write_xdp_verified(&mut self, addr: u32, data: &[u8]) -> io::Result<()> {
-        self.flasher()?
-            .write_bin_to_flash(addr, data, &mut DefaultProgressCallback)
-            .map_err(ext)?;
+        let action_log = self.action_log.clone();
+        record_action(action_log.as_deref(), "xdp_cold_write", || {
+            self.flasher()?
+                .write_bin_to_flash(addr, data, &mut DefaultProgressCallback)
+                .map_err(ext)
+        })?;
         let read = self.read_flash(addr, data.len() as u32)?;
         if read != data {
             return Err(io::Error::other("XDP image differs on readback"));
@@ -202,7 +215,9 @@ impl Downloader {
     /// Hard-reset to app and release the port.
     pub fn reset_to_app(mut self) -> io::Result<()> {
         let result = if let Some(mut flasher) = self.flasher.take() {
-            flasher.connection().reset().map_err(ext)
+            record_action(self.action_log.as_deref(), "reset_to_app", || {
+                flasher.connection().reset().map_err(ext)
+            })
         } else {
             Ok(())
         };
@@ -212,6 +227,49 @@ impl Downloader {
 }
 
 fn connect_flasher(
+    name: &str,
+    usb: &UsbPortInfo,
+    chip: Chip,
+    baud: u32,
+    after_write: ResetAfterOperation,
+    action_log: Option<&Path>,
+) -> io::Result<Flasher> {
+    record_action(action_log, "enter_download", || {
+        connect_flasher_inner(name, usb, chip, baud, after_write)
+    })
+}
+
+fn record_action<T>(
+    log: Option<&Path>,
+    name: &str,
+    action: impl FnOnce() -> io::Result<T>,
+) -> io::Result<T> {
+    let started = Instant::now();
+    let unix_us = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_micros();
+    let outcome = action();
+    let event = format!(
+        "{{\"action\":\"{name}\",\"start_unix_us\":{unix_us},\"duration_us\":{},\"ok\":{}}}",
+        started.elapsed().as_micros(),
+        outcome.is_ok()
+    );
+    eprintln!("XPOST_DEVICE_ACTION {event}");
+    if let Some(log) = log {
+        let saved = fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(log)
+            .and_then(|mut file| writeln!(file, "{event}"));
+        if let Err(error) = saved {
+            eprintln!("write deployment evidence: {error}");
+        }
+    }
+    outcome
+}
+
+fn connect_flasher_inner(
     name: &str,
     usb: &UsbPortInfo,
     chip: Chip,
