@@ -280,3 +280,12 @@ This extends the standalone Full collection rule to the three XPOST modes.
 Keep the earlier HAL collection and records.
 
 Reason. The `mcp/xpost:pr47` taskbook requests a comparison across the seven common workloads.
+
+## 2026-11-29 EXB2 HAL timing comparison
+
+Report the seven common workloads alongside the existing HAL Full records.
+Label each timing boundary.
+Cite the applicable run IDs.
+Use a shared timing boundary for speedup calculations.
+
+Reason. The review found that HAL includes validation and response publication. XPOST measures the engine call. The maintainer chose to report the existing measurements.
