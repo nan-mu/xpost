@@ -22,12 +22,30 @@ def plot_case(data, output):
         raise ValueError("Case needs one qualified measured switch and both evidence streams")
     if any(packet["observed_uuid"] != run for packet in packets):
         raise ValueError("Capture contains packet facts from another run")
+    sends = {item["seq"]: item["mono_ns"] for item in data["sends"] if item["submitted"]}
+    replies = {packet["seq"] for packet in packets}
+    if not sends or not replies <= sends.keys():
+        raise ValueError("Case replies do not match submitted probes")
+    send_times = sorted(sends.values())
+    probe_interval_us = [(b - a) / 1000 for a, b in zip(send_times, send_times[1:])]
     by_index = {p["record_index"]: p for p in packets}
     last_a = by_index[switch["last_old_record_index"]]
     first_b = by_index[switch["first_new_record_index"]]
     if (last_a["version_marker"], first_b["version_marker"]) != (2, 1):
         raise ValueError("Case evidence does not show the A-to-B transition")
     first_b_ns = packet_ns(first_b)
+    print(json.dumps({
+        "run_id": run,
+        "submitted": len(sends),
+        "unique_replies": len(replies),
+        "loss": (len(sends) - len(replies)) / len(sends),
+        "duplicates": len(packets) - len(replies),
+        "out_of_order": sum(b["seq"] < a["seq"] for a, b in zip(packets, packets[1:])),
+        "max_observed_probe_gap_us": max(probe_interval_us, default=None),
+        "pcap_reply_gap_ns": first_b_ns - packet_ns(last_a),
+        "dut_publish_ticks": switch["publish_ticks"],
+        "dut_control_ticks": switch["dut_end_tick"] - switch["dut_begin_tick"],
+    }))
 
     def packet_ms(packet):
         return (packet_ns(packet) - first_b_ns) / 10**6

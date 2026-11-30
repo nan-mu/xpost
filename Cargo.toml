@@ -35,6 +35,7 @@ perf-counter = ["esp-radio/xdp-observe"]
 perf-aggregate = ["esp-radio/xdp-observe"]
 # `map_lookup_elem` cycle histogram only. Main network builds leave this off.
 perf-lookup = ["perf-aggregate"]
+tx-copy-diagnostic = ["esp-radio/xdp-tx-copy"]
 # Gauge current/peak → `xpost::ext::perf::gauge()`.
 perf-gauge = ["esp-radio/xdp-observe"]
 # Trace rings (sole timeline) → `xpost::ext::perf::trace()`.

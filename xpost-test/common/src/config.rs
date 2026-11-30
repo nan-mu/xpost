@@ -266,6 +266,7 @@ impl FileConfig {
                         | "all-plan"
                         | "all-preflight"
                         | "db-preflight"
+                        | "network-diagnostics"
                 )
             })
         {
@@ -273,14 +274,22 @@ impl FileConfig {
         }
         for name in &self.run {
             match name.as_str() {
-                "all" | "all-plan" | "all-preflight" | "medium" | "medium-plan"
-                | "medium-preflight" | "db-preflight" | "exec_bench" | "dev" => {}
+                "all"
+                | "all-plan"
+                | "all-preflight"
+                | "medium"
+                | "medium-plan"
+                | "medium-preflight"
+                | "db-preflight"
+                | "exec_bench"
+                | "dev"
+                | "network-diagnostics" => {}
                 "just_tx" | "just_drop" | "firewall" => bail!(
                     "standalone {name} is retired; select all or medium for Protocol V1 network collection"
                 ),
                 "lookup" | "formal-clear" => bail!("run entry {name} is retired"),
                 other => bail!(
-                    "unknown experiment {other:?} in profile.toml `run`; use all / all-plan / all-preflight / medium / medium-plan / medium-preflight / db-preflight / exec_bench / dev"
+                    "unknown experiment {other:?} in profile.toml `run`; use all / all-plan / all-preflight / medium / medium-plan / medium-preflight / db-preflight / exec_bench / dev / network-diagnostics"
                 ),
             }
         }

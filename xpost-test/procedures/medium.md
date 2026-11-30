@@ -225,7 +225,7 @@ The standalone `exec_bench` selection uses EXB2.
 
 Configure and check the [experiment database](database.md) before collection.
 The runner checks Protocol V1 readiness before the first firmware write.
-When a Case write fails, the runner exports available evidence under `case-evidence/<run_id>`.
+When a Case write fails, read the temporary evidence directory printed for that run.
 Read the run with [medium_run.sql](../sql/medium_run.sql) and its `run_id` parameter.
 
 The read query selects the mode table for the run and returns the condition, config, result, and artifact identities.
@@ -240,6 +240,36 @@ Read each `XPOST_RESULT` line as an attempt ends.
 Query its run ID and update the English PR while independent attempts continue.
 On a database write failure, query the original run ID before attempting recovery.
 Preserve failed attempts. Give each retry its own run ID.
-Update PR #23 in English with the analysis, fixture scope, and retry evidence.
+Include the analysis, fixture scope, and retry evidence in the current PR.
 Use actual runs for the PR figures. Report missing and unqualified samples explicitly.
 Report total wall time, extra time for diagnosis and retries, and the four device action counts.
+
+## Paired controls and EXB2 input size
+
+Build the `firewall-metrics-lookup` and `just-tx-metrics-lookup` Firmware ELFs from their profiles.
+Set `run = ["network-diagnostics"]` in `profile.toml`. Run the formal upload script again.
+Record the diagnostics UUID printed by the runner.
+The runner pairs AOT lookup timing off and on at 400, 1400, and 4000 PPS for Firewall.
+Each Firewall run records the hit and miss histograms separately.
+At 1400 PPS, Just TX also compares lookup timing off and on.
+Just TX compares copy and zero-copy at 1400, 1600, 2000, and 2400 PPS.
+Each pair uses the same firmware, container, and queue configuration.
+The runner uses three pairs per condition and reverses the order in the second pair.
+Read diagnostic batches with [network-diagnostics.sql](../../analysis/medium/network-diagnostics.sql).
+The Just TX rows record the early and late RX releases, allocation failures, and queue depths.
+They also retain a clock probe from timer group 1 at nominal intervals of 100 and 2,000 microseconds.
+Compare the raw SYSTIMER ticks and the rounded ticks at each interval.
+
+After formal EXB2 collection, set `run = ["exec_bench"]` and `sampling = "scale"`.
+Select all four modes and leave the workload list empty.
+Run the upload script again. Record the new run IDs.
+Each size uses three independent runs, five batches per run, and three rounds per batch.
+The runner uses seed 1 and variant 0.
+The scale grid uses the ABI unit for each workload.
+The matrix grid uses orders 2, 4, and 8. The no-op grid uses n=0.
+Read the grid and the deterministic input generator in [exb2.rs](../common/src/exam/exb2.rs).
+
+Read the accepted campaign mapping with [full-keys.sql](../../analysis/medium/full-keys.sql).
+Read each standalone EXB2 suite with [standalone-exb2.sql](../../analysis/medium/standalone-exb2.sql).
+Read untrimmed EXB2 evidence with [exec-batches.sql](../../analysis/medium/exec-batches.sql).
+Retain failed run IDs for transport analysis.

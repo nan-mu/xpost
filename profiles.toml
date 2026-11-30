@@ -72,8 +72,8 @@ name = "just-tx-metrics-lookup"
 target = "esp32c3"
 partition_table = "examples/just_xdp/partitions.csv"
 artifact = "examples/just_xdp/target/lookup/riscv32imc-unknown-none-elf/release/just_xdp"
-build = { cwd = "examples/just_xdp", command = ["cargo", "build", "--release", "--features", "perf-metrics,perf-lookup", "--target-dir", "target/lookup"] }
-xdp = ["just_tx"]
+build = { cwd = "examples/just_xdp", command = ["cargo", "build", "--release", "--features", "perf-metrics,perf-lookup,tx-copy-diagnostic", "--target-dir", "target/lookup"] }
+xdp = ["just_tx_lookup"]
 
 [[fw]]
 name = "firewall-metrics-lookup"
@@ -81,7 +81,19 @@ target = "esp32c3"
 partition_table = "examples/firewall/partitions.csv"
 artifact = "examples/firewall/target/lookup/riscv32imc-unknown-none-elf/release/firewall"
 build = { cwd = "examples/firewall", command = ["cargo", "build", "--release", "--features", "perf-metrics,perf-lookup", "--target-dir", "target/lookup"] }
-xdp = ["firewall"]
+xdp = ["firewall_lookup"]
+
+[[xdp]]
+name = "firewall_lookup"
+fw = "firewall-metrics-lookup"
+program = "firewall"
+mode = "aot"
+
+[[xdp]]
+name = "just_tx_lookup"
+fw = "just-tx-metrics-lookup"
+program = "just_tx"
+mode = "aot"
 
 # ---------------------------------------------------------------------------
 # HAL network carriers (app-layer policy; Metrics and Trace sessions)

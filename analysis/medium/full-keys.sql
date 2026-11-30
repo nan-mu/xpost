@@ -1,8 +1,19 @@
--- Supply the formal all campaign UUID with psql -v campaign=<uuid>.
+-- Supply the campaign UUID with psql -v campaign=<uuid>.
+-- Use -v volume=medium for Medium. The default is the formal all plan.
 -- The result lists each expected key, all its attempts, and qualified run IDs.
+\if :{?volume}
+\else
+  \set volume all
+\endif
 BEGIN TRANSACTION READ ONLY;
 
 WITH
+sampling AS (
+  SELECT :'volume' AS volume,
+    CASE WHEN :'volume'='medium' THEN 2 ELSE 3 END AS network_repeats,
+    CASE WHEN :'volume'='medium' THEN 2 ELSE 5 END AS exec_repeats,
+    CASE WHEN :'volume'='medium' THEN 1 ELSE 100 END AS batches
+),
 mode(name) AS (VALUES ('hal'), ('aot'), ('jit'), ('rbpf')),
 network(name) AS (VALUES ('firewall'), ('just_drop'), ('just_tx')),
 rate(pps) AS (
@@ -16,15 +27,18 @@ trace(experiment, probe) AS (
 ),
 expected AS (
   SELECT concat_ws('/', network.name, mode.name, 'metrics', rate.pps, repeat) AS key
-  FROM network CROSS JOIN mode CROSS JOIN rate CROSS JOIN generate_series(1,3) repeat
+  FROM network CROSS JOIN mode CROSS JOIN rate CROSS JOIN sampling s
+  CROSS JOIN LATERAL generate_series(1,s.network_repeats) repeat
+  WHERE s.volume='all' OR rate.pps IN (400,1400,4000)
   UNION ALL
   SELECT concat_ws('/', trace.experiment, mode.name, 'trace', trace.probe, 1)
   FROM trace CROSS JOIN mode
   UNION ALL
   SELECT concat_ws('/', 'exec_bench', mode.name, 'metrics', workload.name, repeat)
-  FROM mode CROSS JOIN workload CROSS JOIN generate_series(1,5) repeat
+  FROM mode CROSS JOIN workload CROSS JOIN sampling s
+  CROSS JOIN LATERAL generate_series(1,s.exec_repeats) repeat
   UNION ALL
-  SELECT 'case/aot/trace/A-to-B/1'
+  SELECT 'case/aot/trace/A-to-B/1' FROM sampling WHERE volume='all'
 ),
 manifest AS (
   SELECT parameters->'campaign_manifest' AS data
@@ -53,21 +67,28 @@ batch_fact AS (
     avg((b.end_tick-b.begin_tick)*1000000 / (clk.tick_hz*b.completed_iterations))
       FILTER (WHERE b.completed_iterations>0) AS us_per_round,
     bool_and(b.qualified AND b.status=0 AND b.batch_count=3 AND b.completed_iterations=3
-      AND b.sample_index<100 AND b.execution_return=CASE a.mode WHEN 'hal' THEN 0 ELSE 2 END
+      AND b.sample_index<s.batches AND b.execution_return=CASE a.mode WHEN 'hal' THEN 0 ELSE 2 END
       AND b.actual_bytes=b.expected_bytes
       AND encode(sha256(b.input_bytes),'hex')=a.identity#>>'{input,request_sha256}'
       AND encode(sha256(b.actual_bytes),'hex')=a.identity#>>'{input,response_sha256}'
       AND clk.boot_id=a.boot_id AND clk.tick_hz=1000000) AS all_qualified
   FROM attempt a JOIN batch b USING(run_id)
   JOIN release.bench_clock clk ON clk.run_id=b.run_id AND clk.clock_id=b.clock_id
+  CROSS JOIN sampling s
   GROUP BY a.run_id
 ),
 evidence AS (
   SELECT a.run_id, a.key, a.status, a.retry_of, a.mode, a.xpost_commit, a.libbpf_commit,
     a.issues, a.boot_id, bf.batches, bf.rounds, bf.us_per_round,
-    (m.data->>'volume'='all'
+    a.identity->>'firmware_sha256' AS firmware_sha256,
+    a.identity->>'container_sha256' AS container_sha256,
+    a.identity#>>'{deployment,asset_sha256}' AS archive_sha256,
+    a.identity#>>'{deployment,member}' AS release_member,
+    (m.data->>'volume'=s.volume
       AND m.data->>'release_commit'='917cceb77ec0016820a0b0092916873111004022'
       AND a.protocol_version=m.data->>'protocol' AND a.xpost_commit=m.data->>'revision'
+      AND a.stage=CASE WHEN a.mode IN ('jit','rbpf') OR a.experiment='case'
+        THEN 'jit-rbpf' ELSE 'hal-aot' END
       AND a.identity=m.data#>ARRAY['stages', a.stage, a.key]
       AND a.libbpf_commit IS NOT DISTINCT FROM
         CASE WHEN a.mode<>'hal' THEN m.data->>'release_commit' END) AS compatible,
@@ -80,7 +101,7 @@ evidence AS (
         AND newer.issues @> jsonb_build_array(jsonb_build_object('supersedes_analysis_id',q.analysis_id))
       )
     ) AND CASE a.experiment
-      WHEN 'exec_bench' THEN bf.batches=100 AND bf.rounds=300 AND bf.all_qualified
+      WHEN 'exec_bench' THEN bf.batches=s.batches AND bf.rounds=s.batches*3 AND bf.all_qualified
         AND (a.mode='hal' OR (a.parameters->>'deployment_boot'=a.boot_id::text
           AND a.parameters->'deployment'=a.identity->'deployment'))
       WHEN 'case' THEN EXISTS (
@@ -88,10 +109,35 @@ evidence AS (
         JOIN release.bench_capture p ON p.capture_id=s.first_new_capture_id AND p.run_id=s.run_id
         JOIN release.bench_packet_fact b ON b.capture_id=p.capture_id AND b.record_index=s.first_new_record_index
         JOIN release.bench_packet_fact o ON o.capture_id=s.last_old_capture_id AND o.record_index=s.last_old_record_index
-        WHERE s.run_id=a.run_id AND s.qualified AND t.qualified AND t.complete AND p.complete
+        JOIN release.bench_artifact raw ON raw.artifact_id=t.raw_artifact_id
+        JOIN release.bench_artifact pcap ON pcap.artifact_id=p.artifact_id
+        WHERE s.run_id=a.run_id AND s.switch_index=1 AND s.qualified AND t.qualified
+          AND t.complete AND t.boot_id=a.boot_id AND t.written=8 AND p.complete
+          AND raw.size_bytes=57+8*40 AND raw.sha256=encode(sha256(raw.original_bytes),'hex')
+          AND o.capture_id=p.capture_id AND b.observed_uuid=a.run_id AND o.observed_uuid=a.run_id
           AND s.target_generation>s.source_generation AND s.dut_end_tick>=s.dut_begin_tick
           AND b.identity_ok AND o.identity_ok AND b.payload_ok AND o.payload_ok
-          AND b.version_marker=1 AND o.version_marker=2
+          AND b.version_marker=1 AND o.version_marker=2 AND o.record_index<b.record_index
+          AND substring(pcap.original_bytes FROM (b.file_offset+59)::int FOR 4)=decode('4a545831','hex')
+          AND substring(pcap.original_bytes FROM (o.file_offset+59)::int FOR 4)=decode('4a545831','hex')
+          AND substring(pcap.original_bytes FROM (b.file_offset+94)::int FOR 5)=decode('0143415332','hex')
+          AND substring(pcap.original_bytes FROM (o.file_offset+94)::int FOR 5)=decode('0243415332','hex')
+          AND EXISTS (SELECT 1 FROM release.bench_send_attempt q
+            WHERE q.run_id=a.run_id AND q.submitted AND q.mono_ns<=s.host_command_begin_ns)
+          AND EXISTS (SELECT 1 FROM release.bench_send_attempt q
+            WHERE q.run_id=a.run_id AND q.submitted AND q.mono_ns>=s.host_reply_ns)
+          AND ARRAY(SELECT concat_ws('/',e.event_id,e.kind) FROM release.aot_case_event e
+            WHERE e.run_id=s.run_id AND e.source='dut' ORDER BY e.event_sequence)
+            =ARRAY['1/begin','2/begin','2/end','3/begin','3/end','4/begin','4/end','1/end']
+          AND EXISTS (SELECT 1 FROM release.aot_case_event e
+            WHERE e.run_id=s.run_id AND e.event_id=4 AND e.kind='end'
+              AND e.arg0=s.target_slot AND e.arg1=s.target_generation)
+          AND EXISTS (SELECT 1 FROM release.bench_send_attempt q
+            WHERE q.run_id=a.run_id AND q.seq=o.seq AND q.submitted
+              AND octet_length(q.payload)=40 AND substring(q.payload FROM 1 FOR 4)=decode('4a545831','hex'))
+          AND EXISTS (SELECT 1 FROM release.bench_send_attempt q
+            WHERE q.run_id=a.run_id AND q.seq=b.seq AND q.submitted
+              AND octet_length(q.payload)=40 AND substring(q.payload FROM 1 FOR 4)=decode('4a545831','hex'))
       )
       WHEN 'just_tx' THEN EXISTS (SELECT 1 FROM release.bench_capture p WHERE p.run_id=a.run_id AND p.complete)
         AND EXISTS (SELECT 1 FROM release.bench_send_attempt p WHERE p.run_id=a.run_id AND p.submitted)
@@ -102,6 +148,7 @@ evidence AS (
           AND p.role='network_observation')
     END) AS qualified
   FROM attempt a LEFT JOIN manifest m ON true LEFT JOIN batch_fact bf USING(run_id)
+  CROSS JOIN sampling s
 )
 SELECT jsonb_build_object(
   'key', coalesce(k.key, e.key),

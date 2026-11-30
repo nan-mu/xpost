@@ -37,7 +37,7 @@ pub(super) fn planned_input(cfg: &FileConfig, slot_b_sha256: &str) -> Result<ser
         "pre_window_ns": PRE.as_nanos() as u64, "post_window_ns": POST.as_nanos() as u64,
         "capture_interface": cfg.probe.iface, "capture_clock": "host-realtime",
         "dut_ip": cfg.target.esp_ip, "dut_mac": cfg.esp_mac_bytes()?,
-        "slot_b_sha256": slot_b_sha256, "analysis_version": "case-trace-v1",
+        "slot_b_sha256": slot_b_sha256, "analysis_version": "case-trace-v2",
     }))
 }
 
@@ -265,7 +265,6 @@ async fn perform(
         .push(format!("qualify and restore A: {b}; {a}"));
     board(agent).await?.require(0, 1, gen_b, initial.boot)?;
 
-    let capture_start = Instant::now();
     let capture = Capture::start(cfg, run)?;
     capture.observe(2).await?;
     tokio::time::sleep(PRE).await;
@@ -301,12 +300,12 @@ async fn perform(
         result.capture = capture.stop().await.ok();
         return Err(error).context("prepare Case publish");
     }
-    let begin_ns = capture_start.elapsed().as_nanos();
+    let begin_ns = capture.elapsed_ns();
     let reply = tokio::time::timeout(Duration::from_secs(5), agent.switch_xdp(1, gen_b, "drop"))
         .await
         .context("switch response deadline")
         .and_then(|result| result);
-    let end_ns = capture_start.elapsed().as_nanos();
+    let end_ns = capture.elapsed_ns();
     let command = reply
         .as_ref()
         .map_err(|error| anyhow::anyhow!("publication outcome unknown: {error:#}"))
@@ -371,6 +370,11 @@ async fn perform(
             result
                 .issues
                 .push("tcpdump kernel loss is nonzero or unknown".into());
+        }
+        if !capture.attributable(begin_ns, end_ns) {
+            result
+                .issues
+                .push("Case capture lacks an attributable send sequence around publish".into());
         }
         let (a, b, _) = result.transitions();
         if a.is_none() || b.is_none() {

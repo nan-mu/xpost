@@ -75,6 +75,7 @@ interp = ["xpost/interp"]
 perf-metrics = ["dep:xpost-network-perf", "xpost/perf-report", "xpost/perf-counter", "xpost/perf-aggregate", "xpost/perf-gauge"]
 perf-trace = ["dep:xpost-network-perf", "xpost/perf-report", "xpost/perf-counter", "xpost/perf-trace"]
 perf-lookup = ["xpost/perf-lookup"]
+tx-copy-diagnostic = ["xpost/tx-copy-diagnostic"]
 
 [build-dependencies]
 xpost-build = { path = "../../xpost-build" }

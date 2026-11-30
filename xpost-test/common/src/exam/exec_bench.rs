@@ -6,7 +6,7 @@
 //! Arm Metrics before the first batch. Freeze after the last batch.
 //! Save the raw buffers, counter boundaries, and invocation ticks under one run ID.
 
-use std::collections::BTreeMap;
+use std::{collections::BTreeMap, time::Instant};
 
 use anyhow::{Context, Result, bail, ensure};
 use serde_json::{Value, json};
@@ -228,7 +228,7 @@ pub async fn run_exec_bench(cfg: &FileConfig) -> Result<()> {
         } else {
             for program in &target.programs {
                 if let Some(profile) = target.mode.deployment(program) {
-                    let image = agent.preflight_exec_image(&profile).await?;
+                    let image = agent.preflight_image(&profile).await?;
                     standalone::check_binding(
                         target.mode,
                         &target.firmware,
@@ -629,6 +629,8 @@ async fn run_attempt(
 #[derive(Default)]
 struct Acquired {
     batches: Vec<Result<ExecBatch>>,
+    batch_request_ns: Vec<u64>,
+    session_request_ns: BTreeMap<&'static str, u64>,
     counters: Option<Vec<u8>>,
     boundaries: Option<(u32, u64, u64, u64)>,
     session_released: bool,
@@ -643,18 +645,30 @@ async fn collect(
 ) -> Acquired {
     let mut acquired = Acquired::default();
     let result: Result<()> = async {
+        let mut session_time = Instant::now();
         let (epoch, boot) = agent
             .perf_prepare(run, &protocol::hex(&sample.profile), "metrics")
             .await
             .context("Metrics prepare")?;
+        acquired
+            .session_request_ns
+            .insert("prepare", session_time.elapsed().as_nanos() as u64);
         ensure!(
             expected_boot.is_none_or(|expected| boot == expected),
             "Metrics prepare boot {boot} differs from the confirmed EXB2 deployment"
         );
+        session_time = Instant::now();
         let arm = agent.perf_arm(epoch).await.context("Metrics arm")?;
+        acquired
+            .session_request_ns
+            .insert("arm", session_time.elapsed().as_nanos() as u64);
         let input = protocol::hex(&sample.input);
         for _ in 0..sample.sampling.samples {
+            let request_time = Instant::now();
             let result = agent.exb2(&input).await;
+            acquired
+                .batch_request_ns
+                .push(request_time.elapsed().as_nanos() as u64);
             let interrupted = result.is_err();
             acquired.batches.push(result);
             if interrupted {
@@ -663,20 +677,33 @@ async fn collect(
                 return Ok(());
             }
         }
+        session_time = Instant::now();
         let frozen = agent.perf_freeze(epoch).await.context("Metrics freeze")?;
+        acquired
+            .session_request_ns
+            .insert("freeze", session_time.elapsed().as_nanos() as u64);
         acquired.boundaries = Some((epoch, boot, arm, frozen.tick));
         if frozen.flags != 0 {
             acquired
                 .issues
                 .push(format!("Metrics firmware flags: {}", frozen.flags));
         }
+        session_time = Instant::now();
         acquired.counters = Some(
             agent
                 .perf_read(epoch, frozen)
                 .await
                 .context("Metrics read")?,
         );
-        agent.perf_release(epoch).await.context("Metrics release")?;
+        acquired
+            .session_request_ns
+            .insert("read", session_time.elapsed().as_nanos() as u64);
+        session_time = Instant::now();
+        let release = agent.perf_release(epoch).await;
+        acquired
+            .session_request_ns
+            .insert("release", session_time.elapsed().as_nanos() as u64);
+        release.context("Metrics release")?;
         acquired.session_released = true;
         Ok(())
     }
@@ -770,6 +797,8 @@ fn validate<'a>(run: Uuid, sample: &Sample, acquired: &'a Acquired) -> Completed
     }
     Completed {
         batches,
+        batch_request_ns: &acquired.batch_request_ns,
+        session_request_ns: &acquired.session_request_ns,
         boot,
         counters,
         pair,
@@ -829,12 +858,14 @@ fn result_event(
 
 fn preserve(run: Uuid, sample: &Sample, evidence: &Completed<'_>, event: &Value) -> Result<String> {
     use std::fs;
-    let root = std::path::Path::new("exb2-evidence");
-    fs::create_dir_all(root)?;
-    let path = root.join(run.to_string());
+    let path = std::env::temp_dir().join(format!("xpost-exb2-{run}"));
     fs::create_dir(&path)?;
     fs::write(path.join("input.bin"), &sample.input)?;
     fs::write(path.join("expected.bin"), &sample.expected)?;
+    fs::write(
+        path.join("transport.json"),
+        serde_json::to_vec(&transport_timing(evidence))?,
+    )?;
     let mut manifest = Vec::new();
     for (index, batch) in evidence.batches.iter().enumerate() {
         if let Some(reply) = batch.reply {
@@ -934,6 +965,8 @@ struct Batch<'a> {
 
 struct Completed<'a> {
     batches: Vec<Batch<'a>>,
+    batch_request_ns: &'a [u64],
+    session_request_ns: &'a BTreeMap<&'static str, u64>,
     boot: Option<u64>,
     counters: Option<&'a [u8]>,
     pair: Option<metrics::Pair<'a>>,
@@ -960,6 +993,14 @@ fn field(reply: &ExecBatch, offset: usize) -> u32 {
     u32::from_le_bytes(reply.output[offset..offset + 4].try_into().unwrap())
 }
 
+fn transport_timing(evidence: &Completed<'_>) -> Value {
+    json!({
+        "clock": "TR3000 monotonic",
+        "batch_request_ns": evidence.batch_request_ns,
+        "session_request_ns": evidence.session_request_ns,
+    })
+}
+
 fn reply_facts(index: usize, reply: &ExecBatch) -> Value {
     json!({ "sample_index": index, "boot_id": reply.boot_id, "begin_tick": reply.begin_tick,
         "end_tick": reply.end_tick, "execution_return": reply.execution_return })
@@ -980,6 +1021,10 @@ async fn finish(
     let n = tx.execute("UPDATE release.bench_run SET status=$2,boot_id=$3::text::release.bench_u64,issues=$4 WHERE run_id=$1 AND status='running'",
         &[&attempt.id,&status,&boot,&evidence.issues]).await?;
     ensure!(n == 1, "EXB2 attempt has no running row");
+    if !evidence.batch_request_ns.is_empty() || !evidence.session_request_ns.is_empty() {
+        let bytes = serde_json::to_vec(&transport_timing(evidence))?;
+        protocol::artifact(&tx, attempt.id, "exb2_transport_timing", &bytes).await?;
+    }
     let snapshots = match &evidence.pair {
         Some(pair) => Some(pair.write(&tx, mode).await?),
         None => None,
@@ -1701,7 +1746,7 @@ mod tests {
             ),
             boundaries: Some((3, 11, 100, freeze)),
             session_released: true,
-            issues: Vec::new(),
+            ..Acquired::default()
         }
     }
 

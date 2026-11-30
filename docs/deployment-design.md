@@ -66,6 +66,8 @@ The Agent verifies that rBPF bytecode stays identical.
 The interpreter resolves map indexes at load.
 For a local alias, the Agent changes the container name and preserves the bound payload and maps.
 Historical profiles can still select the linked v0.1.1 or map-free portable v0.1.2 release.
+Set `XPOST_PROFILES` to the profile file from the original revision when inspecting those deployments.
+Resume a historical plan with its original runner, profile file, and Firmware ELF builds.
 
 The prepared image records the release and final container digests.
 It binds the final bytes to the firmware digest, mode, helper, and target slot.

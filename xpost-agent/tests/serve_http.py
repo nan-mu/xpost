@@ -114,9 +114,10 @@ with tempfile.TemporaryDirectory(prefix="xpost-agent-serve-") as temp:
     log = temp / "dut-events"
     helpers = temp / "bin"
     helpers.mkdir()
-    gh = helpers / "gh"
-    gh.write_text("#!/bin/sh\nexit 2\n")
-    gh.chmod(0o700)
+    for downloader in ("gh", "curl"):
+        mock = helpers / downloader
+        mock.write_text("#!/bin/sh\nexit 2\n")
+        mock.chmod(0o700)
     env = {**os.environ, "XPOST_AGENT_TEST_DEVICE": str(device),
            "XPOST_AGENT_TEST_EVENTS": str(log), "PATH": f"{helpers}:{os.environ['PATH']}"}
     for key in ("XPOST_ROOT", "XPOST_PROFILES"):

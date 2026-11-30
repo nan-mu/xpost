@@ -152,13 +152,16 @@ async fn tr3000_reads_deployment_perf_and_exb2_from_typed_routes() {
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let client = AgentClient::new(listener.local_addr().unwrap().to_string());
     let image_sha = "ab".repeat(32);
+    let container_sha = "cd".repeat(32);
     let firmware = json!({"firmware_profile": "carrier", "firmware_sha256": image_sha});
+    let bound = json!({
+        "program": "case_mark", "mode": "aot", "profile": "mark", "slot": 1,
+        "firmware_profile": "carrier", "firmware_sha256": image_sha,
+        "container_sha256": container_sha,
+    });
     let report = json!({
         "release": "v0.1.1", "required": 1, "deployments": [{}], "issues": [],
-        "prepared": [{
-            "program": "case_mark", "mode": "aot", "profile": "mark", "slot": 1,
-            "firmware_profile": "carrier", "firmware_sha256": image_sha,
-        }],
+        "prepared": [bound],
         "hal_firmware": [firmware.clone()],
     });
     let exp = "0".repeat(8258 * 2);
@@ -183,8 +186,14 @@ async fn tr3000_reads_deployment_perf_and_exb2_from_typed_routes() {
             ),
             (
                 "POST /v1/flash/xdp HTTP/1.1",
-                Some(json!({"name": "mark", "firmware": "carrier", "expected_sha256": image_sha})),
-                envelope("installed"),
+                Some(json!({
+                    "name": "mark", "firmware": "carrier", "expected_sha256": image_sha,
+                    "expected_container_sha256": container_sha,
+                })),
+                json!({"ok": true, "message": "installed", "flash": {
+                    "firmware_profile": "carrier", "firmware_sha256": image_sha,
+                    "containers": [bound],
+                }}),
             ),
             (
                 "POST /v1/perf/prepare HTTP/1.1",
@@ -261,7 +270,7 @@ async fn tr3000_reads_deployment_perf_and_exb2_from_typed_routes() {
         assert_eq!(flash["containers"], json!([]));
         assert_eq!(flash["firmware_sha256"], image_sha);
         client
-            .bind_xdp("mark", "carrier", &image_sha)
+            .install_bound_image(&preflight.prepared[0], false)
             .await
             .unwrap();
         let run = uuid::Uuid::from_bytes([1; 16]);

@@ -187,7 +187,7 @@ impl AgentClient {
         self.preflight_digest("xdp", name).await
     }
 
-    pub async fn preflight_exec_image(&self, name: &str) -> Result<PreparedDeployment> {
+    pub async fn preflight_image(&self, name: &str) -> Result<PreparedDeployment> {
         let result: ApiResp = self
             .http
             .get(format!("{}/v1/preflight/xdp/{name}", self.base))
@@ -199,7 +199,7 @@ impl AgentClient {
         anyhow::ensure!(result.ok, "{}", result.message);
         result
             .prepared
-            .context("Agent returned no prepared EXB2 identity")
+            .context("Agent returned no prepared XDP identity")
     }
 
     pub async fn preflight_hal_exec(&self, name: &str) -> Result<String> {
@@ -561,6 +561,11 @@ impl AgentClient {
             .map(|ip| (ip.to_string(), "0".to_string()))
             .collect();
         self.update_map_batch(name, &entries).await
+    }
+
+    pub async fn clear_perf(&self) -> Result<String> {
+        self.post_json("/v1/clear/perf", &serde_json::json!({}))
+            .await
     }
 
     /// `GET /v1/get/perf` — message carries `b64=…` (or equivalent).

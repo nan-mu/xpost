@@ -3,6 +3,7 @@
 import argparse
 import json
 from pathlib import Path
+from statistics import mean, stdev
 
 import matplotlib
 matplotlib.use("Agg")
@@ -13,12 +14,14 @@ STYLES = {
     "jit": ("#a74400", "^"), "rbpf": ("#00715c", "D"),
 }
 RATES = (400, 1400, 4000)
-WORKLOADS = ("noop", "prime", "log2", "copy", "fletcher32", "bsort", "strcmp")
+WORKLOADS = ("noop", "prime", "log2", "copy", "fletcher32", "bsort", "strcmp", "matmul")
 
 
 def network_fields(event):
     result = event["result"]
     tx = result.get("tx") or {}
+    window = result.get("host_send_ns")
+    returned = tx.get("returned")
     return {
         "offered": result.get("offered_pps"),
         "legal": result.get("legal_delivery_ratio"),
@@ -26,6 +29,7 @@ def network_fields(event):
         "loss": result.get("qualified_loss"),
         "median_ms": milliseconds(tx.get("median_ns")),
         "p95_ms": milliseconds(tx.get("p95_ns")),
+        "reply_rate": returned * 1e9 / window if window and returned is not None else None,
         "ingress": result.get("tagged_ingress_pps"),
         "drop": result.get("completed_drop_pps"),
     }
@@ -51,7 +55,8 @@ def plot(experiment, events, data, out):
         categories = data.get("rates", RATES)
         per_experiment = {
             "firewall": (("legal", "Legal delivery fraction"), ("hit", "Target-key hit fraction")),
-            "just_tx": (("loss", "Qualified loss fraction"), ("median_ms", "Median RTT (ms)"),
+            "just_tx": (("loss", "Qualified loss fraction"), ("reply_rate", "Unique replies per send second"),
+                        ("median_ms", "Median RTT (ms)"),
                         ("p95_ms", "95th-percentile RTT (ms)")),
             "just_drop": (("ingress", "DUT ingress (packets/s)"), ("drop", "Normal DROP (packets/s)")),
         }
@@ -68,18 +73,30 @@ def plot(experiment, events, data, out):
         entries = [e for e in events if e["mode"] == mode]
         xoffset = (i - (len(modes) - 1) / 2) * mode_spacing
         per_condition = []
+        means = [[] for _ in panels]
         for category in categories:
             observations = [e for e in entries if (
                 e["input"]["program"] if experiment == "exec_bench" else e["condition"]["pps"]
             ) == category]
             per_condition.append(len(observations))
-            for ax, (field, _) in zip(axs, panels):
+            for panel, (ax, (field, _)) in enumerate(zip(axs, panels)):
                 x = categories.index(category) + xoffset
-                for repeat, event in enumerate(observations):
+                values = []
+                for event in observations:
                     fields = event if experiment == "exec_bench" else network_fields(event)
                     if fields.get(field) is not None:
-                        ax.scatter(x + (repeat - (len(observations) - 1) / 2) * repeat_spacing,
-                                   fields[field], color=color, marker=marker, s=marker_size)
+                        values.append(fields[field])
+                means[panel].append(mean(values) if values else float("nan"))
+                if not values:
+                    continue
+                ax.scatter([x + (j - (len(values) - 1) / 2) * repeat_spacing for j in range(len(values))],
+                           values, color=color, marker=marker, s=marker_size, alpha=.55)
+                if len(values) >= 2:
+                    ax.errorbar(x, mean(values), yerr=stdev(values), color=color,
+                                fmt="_", capsize=2, linewidth=1)
+        for ax, values in zip(axs, means):
+            ax.plot([j + xoffset for j in range(len(categories))], values,
+                    color=color, linewidth=1, alpha=.65)
         counts.append(f"{mode.upper()}  " + " · ".join(str(value) for value in per_condition))
     for ax, (field, label) in zip(axs, panels):
         if log_runtime and all(event[field] > 0 for event in events if event.get(field) is not None):
@@ -95,7 +112,7 @@ def plot(experiment, events, data, out):
     handles = [axs[0].scatter([], [], color=STYLES[m][0], marker=STYLES[m][1], label=m.upper())
                for m in modes]
     axs[0].legend(handles=handles, frameon=False, ncols=len(modes), loc="best")
-    subtitle = "Qualified attempts per condition in x-axis order"
+    subtitle = "Points are qualified runs. Lines show means. Bars show sample SD."
     scope = ""
     if full and experiment == "exec_bench":
         scope = f" · {data['samples_per_run']} batches per run"

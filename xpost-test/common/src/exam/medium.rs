@@ -455,7 +455,7 @@ impl Resume {
                 resume.prior_attempts.insert(key, run_id);
                 if experiment == "case"
                     && !resume.completed.contains("case/aot/trace/A-to-B/1")
-                    && (status == "complete" || row.get::<_, bool>(9))
+                    && (status == "complete" || (row.get::<_, bool>(9) && !row.get::<_, bool>(15)))
                 {
                     resume.case_requires_recovery = Some(run_id);
                 }
@@ -936,7 +936,11 @@ async fn attempt_rows(
                 AND s.qualified AND s.boot_unchanged AND s.dut_begin_tick IS NOT NULL
                 AND s.dut_end_tick IS NOT NULL AND s.source_generation IS NOT NULL
                 AND s.target_generation > s.source_generation
-                AND s.last_old_capture_id IS NOT NULL AND s.first_new_capture_id IS NOT NULL)
+                AND s.last_old_capture_id IS NOT NULL AND s.first_new_capture_id IS NOT NULL
+                AND EXISTS(SELECT 1 FROM release.bench_send_attempt p WHERE p.run_id=s.run_id
+                    AND p.submitted AND p.mono_ns<=s.host_command_begin_ns)
+                AND EXISTS(SELECT 1 FROM release.bench_send_attempt p WHERE p.run_id=s.run_id
+                    AND p.submitted AND p.mono_ns>=s.host_reply_ns))
             AND EXISTS(SELECT 1 FROM release.aot_case_trace_data t WHERE t.run_id=r.run_id
                 AND t.complete AND t.qualified)
             AND EXISTS(SELECT 1 FROM release.bench_capture p WHERE p.run_id=r.run_id AND p.complete)
@@ -949,7 +953,13 @@ async fn attempt_rows(
               AND ra.role=CASE r.variant WHEN 'trace' THEN 'network_trace' ELSE 'network_metrics' END)
             AND EXISTS(SELECT 1 FROM release.bench_run_artifact ra WHERE ra.run_id=r.run_id
               AND ra.role='network_observation')
-        END evidence
+        END evidence,
+        EXISTS(SELECT 1 FROM release.aot_case_switch s
+            JOIN release.aot_case_trace_data t USING(run_id)
+            JOIN release.aot_case_event e USING(run_id)
+            WHERE s.run_id=r.run_id AND s.boot_unchanged AND t.complete AND t.boot_id=r.boot_id
+                AND e.source='dut' AND e.event_id=4 AND e.kind='end'
+                AND e.arg0=s.target_slot AND e.arg1=s.target_generation) AS case_publish_resolved
         FROM release.bench_run r JOIN release.bench_condition c USING(condition_id)
         WHERE r.phase='formal' AND c.parameters->>'medium_id'=$1
         ORDER BY r.plan_order");

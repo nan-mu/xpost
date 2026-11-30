@@ -7,6 +7,9 @@
 
 #[path = "medium_network_capture.rs"]
 mod capture;
+#[path = "medium_network_diagnostic.rs"]
+mod diagnostic;
+pub use diagnostic::run as run_diagnostics;
 #[path = "medium_network_store.rs"]
 mod store;
 
@@ -288,107 +291,135 @@ pub(super) async fn run_cell(
             "window_ns": stimulus.rate().map(|_| cell.timing.window.as_nanos() as u64),
             "drain_ns": cell.timing.observation.as_nanos() as u64,
         });
-        let attempt = match store::Attempt::start(
+        run_attempt(
+            agent,
+            database,
             client,
             &cell,
             &link,
+            &rules,
             run,
             order,
             repeat,
             stimulus,
             &profile,
             &parameters,
-            &rules,
+            None,
         )
-        .await
-        {
-            Ok(attempt) => attempt,
-            Err(error) => {
-                println!(
-                    "XPOST_RESULT {}",
-                    json!({
-                        "medium_id": campaign.to_string(), "run_id": run.to_string(), "mode": mode, "experiment": experiment.name(),
-                        "variant": variant, "condition": parameters, "repeat": repeat, "plan_order": order,
-                        "status": "database_error", "error": format!("{error:#}"),
-                    })
-                );
-                return Err(error).with_context(|| format!("start network attempt {run}"));
-            }
-        };
-        let mut observation = Observation::default();
-        if let Err(error) = collect(
-            agent,
-            &cell,
-            &link,
-            &rules,
-            run,
-            stimulus,
-            &profile,
-            &mut observation,
-        )
-        .await
-        {
-            observation.fail(format!("{error:#}"));
-        }
-        let analysis_started = Instant::now();
-        let result = analyze(
-            &cell,
-            &link,
-            &rules,
-            run,
-            stimulus,
-            &profile,
-            &mut observation,
-        );
-        let summary = result.summary(&observation);
-        let analysis_s = analysis_started.elapsed().as_secs_f64();
-        let persistence_started = Instant::now();
-        let intended_status = observation.status(&result);
-        let (status, recovered) = match attempt
-            .finish_recovering(
-                client,
-                database,
-                &cell,
-                &link,
-                &observation,
-                &result,
-                intended_status,
-            )
-            .await
-        {
-            Ok(value) => value,
-            Err(error) => {
-                let observed = protocol::run_status(database, run).await;
-                let recovery =
-                    store::recover(run, &observation, &summary).map(|p| p.display().to_string());
-                println!(
-                    "XPOST_RESULT {}",
-                    json!({
-                        "medium_id": campaign.to_string(), "run_id": run.to_string(), "mode": mode, "experiment": experiment.name(), "variant": variant,
-                        "condition": parameters, "repeat": repeat, "plan_order": order, "status": "database_error",
-                        "database_status": observed, "error": format!("{error:#}"),
-                        "evidence": recovery.as_ref().ok(), "evidence_error": recovery.err().map(|error| error.to_string()),
-                        "result": summary,
-                    })
-                );
-                return Err(error).context("persist network attempt");
-            }
-        };
-        println!(
-            "XPOST_RESULT {}",
-            json!({
-                "medium_id": campaign.to_string(), "run_id": run.to_string(), "mode": mode, "experiment": experiment.name(), "variant": variant,
-                "condition": parameters, "repeat": repeat, "plan_order": order, "status": status,
-                "issues": observation.issues, "result": summary, "database_recovered": recovered,
-                "analysis_s": analysis_s, "persistence_s": persistence_started.elapsed().as_secs_f64(),
-            })
-        );
-        ensure!(
-            !observation.unsafe_to_continue,
-            "network session or policy cleanup failed for {run}"
-        );
+        .await?;
     }
     Ok(())
+}
+
+async fn run_attempt(
+    agent: &AgentClient,
+    database: &Collection<'_>,
+    client: &mut Client,
+    cell: &Cell<'_>,
+    link: &Link,
+    rules: &[Ipv4Addr],
+    run: Uuid,
+    order: i32,
+    repeat: i32,
+    stimulus: Stimulus,
+    profile: &[u8; 32],
+    parameters: &serde_json::Value,
+    diagnostic: Option<diagnostic::Setting>,
+) -> Result<bool> {
+    let attempt = match store::Attempt::start(
+        client, cell, link, run, order, repeat, stimulus, profile, parameters, rules,
+    )
+    .await
+    {
+        Ok(attempt) => attempt,
+        Err(error) => {
+            println!(
+                "XPOST_RESULT {}",
+                json!({
+                    "medium_id": parameters.get("medium_id"), "diagnostic_id": parameters.get("diagnostic_id"), "run_id": run.to_string(), "mode": cell.mode, "experiment": cell.experiment.name(),
+                    "variant": cell.variant, "condition": parameters, "repeat": repeat, "plan_order": order,
+                    "status": "database_error", "error": format!("{error:#}"),
+                })
+            );
+            return Err(error).with_context(|| format!("start network attempt {run}"));
+        }
+    };
+    let mut observation = Observation::default();
+    let capture = async {
+        if let Some(setting) = diagnostic {
+            setting.prepare(agent, &mut observation).await?;
+        }
+        collect(
+            agent,
+            cell,
+            link,
+            rules,
+            run,
+            stimulus,
+            profile,
+            &mut observation,
+        )
+        .await
+    }
+    .await;
+    if let Err(error) = capture {
+        observation.fail(format!("{error:#}"));
+    }
+    if let Some(setting) = diagnostic {
+        if let Err(error) = setting.observe_after(agent, &mut observation).await {
+            observation.fail(format!("diagnostic readback: {error:#}"));
+        }
+    }
+    let analysis_started = Instant::now();
+    let result = analyze(cell, link, rules, run, stimulus, profile, &mut observation);
+    let summary = result.summary(&observation);
+    let analysis_s = analysis_started.elapsed().as_secs_f64();
+    let persistence_started = Instant::now();
+    let intended_status = observation.status(&result);
+    let (status, recovered) = match attempt
+        .finish_recovering(
+            client,
+            database,
+            cell,
+            link,
+            &observation,
+            &result,
+            intended_status,
+        )
+        .await
+    {
+        Ok(value) => value,
+        Err(error) => {
+            let observed = protocol::run_status(database, run).await;
+            let recovery =
+                store::recover(run, &observation, &summary).map(|p| p.display().to_string());
+            println!(
+                "XPOST_RESULT {}",
+                json!({
+                    "medium_id": parameters.get("medium_id"), "diagnostic_id": parameters.get("diagnostic_id"), "run_id": run.to_string(), "mode": cell.mode, "experiment": cell.experiment.name(), "variant": cell.variant,
+                    "condition": parameters, "repeat": repeat, "plan_order": order, "status": "database_error",
+                    "database_status": observed, "error": format!("{error:#}"),
+                    "evidence": recovery.as_ref().ok(), "evidence_error": recovery.err().map(|error| error.to_string()),
+                    "result": summary,
+                })
+            );
+            return Err(error).context("persist network attempt");
+        }
+    };
+    println!(
+        "XPOST_RESULT {}",
+        json!({
+            "medium_id": parameters.get("medium_id"), "diagnostic_id": parameters.get("diagnostic_id"), "run_id": run.to_string(), "mode": cell.mode, "experiment": cell.experiment.name(), "variant": cell.variant,
+            "condition": parameters, "repeat": repeat, "plan_order": order, "status": status,
+            "issues": observation.issues, "result": summary, "database_recovered": recovered,
+            "analysis_s": analysis_s, "persistence_s": persistence_started.elapsed().as_secs_f64(),
+        })
+    );
+    ensure!(
+        !observation.unsafe_to_continue,
+        "network session or policy cleanup failed for {run}"
+    );
+    Ok(status == "complete")
 }
 
 impl Serialize for Cell<'_> {
@@ -521,6 +552,9 @@ struct Observation {
     refused: Option<u64>,
     rx_before: Option<u64>,
     rx_after: Option<u64>,
+    diagnostic_report: Option<Vec<u8>>,
+    tx_ownership_before: Option<[u64; 8]>,
+    tx_ownership_after: Option<[u64; 8]>,
 }
 
 impl Observation {

@@ -189,6 +189,7 @@ fn slot(image: &PreparedDeployment, repeat: i32) -> Slot {
 
 struct Plan {
     id: Uuid,
+    revision: Option<&'static str>,
     retries: BTreeMap<Slot, Uuid>,
     order: i32,
 }
@@ -199,8 +200,10 @@ impl Plan {
         bindings: &[PreparedDeployment],
         requested: &[Uuid],
     ) -> Result<Self> {
+        let revision = crate::exam::medium::revision();
         let manifest = json!({
-            "version": 1,
+            "version": 2,
+            "revision": revision,
             "images": bindings,
             "runs": Sampling::FULL.runs,
             "batches": Sampling::FULL.samples,
@@ -226,6 +229,7 @@ impl Plan {
         database.lock_campaign(id).await?;
         let mut plan = Self {
             id,
+            revision,
             retries: BTreeMap::new(),
             order: 0,
         };
@@ -254,7 +258,7 @@ impl Plan {
             let saved: Option<Value> = row.get(0);
             ensure!(
                 saved.as_ref() == Some(&manifest),
-                "EXB2 plan {id} has different bindings or sampling"
+                "EXB2 plan {id} has a different revision, binding, or sampling"
             );
             let state = plan.read(db, bindings).await?;
             plan.order = state.order;
@@ -300,14 +304,22 @@ impl Plan {
                        (SELECT count(*) FROM release.{mode}_exec_batch b
                         WHERE b.run_id=r.run_id AND b.qualified
                           AND b.sample_index < cfg.samples_per_run
-                          AND b.clock_id='dut' AND b.actual_bytes=b.expected_bytes),
+                          AND b.status=0 AND b.batch_count=3 AND b.completed_iterations=3
+                          AND b.execution_return=2 AND b.clock_id='dut'
+                          AND b.actual_bytes=b.expected_bytes
+                          AND b.actual_bytes=g.original_bytes AND b.input_bytes=i.original_bytes),
                        EXISTS (SELECT FROM release.bench_clock clk
                                WHERE clk.run_id=r.run_id AND clk.clock_id='dut'
-                                 AND clk.tick_hz=1000000 AND clk.tick_bits=64)
+                                 AND clk.boot_id=r.boot_id AND clk.tick_hz=1000000 AND clk.tick_bits=64),
+                       r.xpost_commit, r.boot_id::text, c.parameters->>'deployment_boot'
                 FROM release.bench_run r
                 JOIN release.bench_condition c USING (condition_id)
                 JOIN release.{mode}_exec_bench_config cfg USING (config_id)
                 LEFT JOIN release.{mode}_exec_bench_metrics_data d USING (run_id, config_id)
+                LEFT JOIN release.bench_run_artifact lg ON lg.run_id=r.run_id AND lg.role='exb2_expected'
+                LEFT JOIN release.bench_artifact g ON g.artifact_id=lg.artifact_id
+                LEFT JOIN release.bench_run_artifact li ON li.run_id=r.run_id AND li.role='exb2_input'
+                LEFT JOIN release.bench_artifact i ON i.artifact_id=li.artifact_id
                 WHERE r.experiment='exec_bench' AND r.mode=$2 AND r.variant='metrics'
                     AND r.phase='formal' AND c.parameters->>'exb2_plan_id'=$1
                     AND cfg.workload=$3
@@ -325,11 +337,14 @@ impl Plan {
                 let identity: Option<Value> = row.get(4);
                 let matches = identity.as_ref() == Some(&expected)
                     && row.get::<_, Option<&str>>(5) == Some(image.release_commit.as_str())
-                    && row.get::<_, &str>(10) == image.firmware.firmware_sha256;
+                    && row.get::<_, &str>(10) == image.firmware.firmware_sha256
+                    && row.get::<_, Option<&str>>(13) == self.revision;
                 let counts_match = (7..=9).all(|column| {
                     row.get::<_, Option<i32>>(column) == Some(Sampling::FULL.samples)
                 }) && row.get::<_, i64>(11) == i64::from(Sampling::FULL.samples)
-                    && row.get::<_, bool>(12);
+                    && row.get::<_, bool>(12)
+                    && row.get::<_, Option<&str>>(14).is_some()
+                    && row.get::<_, Option<&str>>(14) == row.get::<_, Option<&str>>(15);
                 state.order = state.order.max(order + 1);
                 let Some(runs) = state.qualified.get_mut(&key) else {
                     state.conflicts.push(format!("{key:?} {id}: outside plan"));

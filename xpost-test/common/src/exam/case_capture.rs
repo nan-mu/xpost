@@ -2,9 +2,10 @@
 
 use std::process::Stdio;
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use anyhow::{Context, Result, bail, ensure};
+use serde::Serialize;
 use tokio::io::AsyncReadExt;
 use tokio::process::{Child, Command};
 use tokio::task::JoinHandle;
@@ -61,10 +62,6 @@ impl Probes {
         payload
     }
 
-    fn send(&self, seq: u64) -> Result<()> {
-        self.raw.send_udp(self.src, self.dut, PORT, &self.body(seq))
-    }
-
     fn identify(&self, frame: &[u8]) -> Option<(u64, u8)> {
         let version = *frame.get(77)?;
         if frame.len() != 82 || !matches!(version, 1 | 2) || frame[50..66] != *self.run.as_bytes() {
@@ -100,7 +97,18 @@ pub(super) struct Packet {
     pub version: u8,
 }
 
+#[derive(Serialize)]
+pub(super) struct ProbeSend {
+    pub seq: i64,
+    pub mono_ns: u64,
+    pub wall_ns: u64,
+    pub submitted: bool,
+    pub error: Option<String>,
+    pub payload: Vec<u8>,
+}
+
 pub(super) struct Evidence {
+    pub sends: Vec<ProbeSend>,
     pub pcap: Vec<u8>,
     pub stderr: String,
     pub hz: i32,
@@ -120,6 +128,25 @@ impl Evidence {
     pub fn loss_free(&self) -> bool {
         self.kernel_dropped() == Some(0)
     }
+
+    pub fn attributable(&self, publish_begin: u128, publish_end: u128) -> bool {
+        let all_replies_match = self.packets.iter().all(|packet| {
+            usize::try_from(packet.seq)
+                .ok()
+                .and_then(|seq| seq.checked_sub(1))
+                .and_then(|index| self.sends.get(index))
+                .is_some_and(|send| send.seq == packet.seq && send.submitted)
+        });
+        all_replies_match
+            && self
+                .sends
+                .iter()
+                .any(|send| send.submitted && u128::from(send.mono_ns) <= publish_begin)
+            && self
+                .sends
+                .iter()
+                .any(|send| send.submitted && u128::from(send.mono_ns) >= publish_end)
+    }
 }
 
 pub(super) struct Capture {
@@ -127,7 +154,9 @@ pub(super) struct Capture {
     bytes: Arc<Mutex<Vec<u8>>>,
     reader: JoinHandle<Result<()>>,
     stderr: JoinHandle<Result<String>>,
-    sender: JoinHandle<Result<()>>,
+    sender: JoinHandle<()>,
+    sends: Arc<Mutex<Vec<ProbeSend>>>,
+    start: Instant,
     probes: Arc<Probes>,
 }
 
@@ -185,14 +214,37 @@ impl Capture {
             Ok(text)
         });
         let source = probes.clone();
+        let start = Instant::now();
+        let sends = Arc::new(Mutex::new(Vec::new()));
+        let sent = sends.clone();
         let sender = tokio::spawn(async move {
             let mut clock = tokio::time::interval(Duration::from_micros(2_000));
             clock.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
             for seq in 1.. {
                 clock.tick().await;
-                source.send(seq)?;
+                let wall = SystemTime::now().duration_since(UNIX_EPOCH);
+                let elapsed = start.elapsed().as_nanos() as u64;
+                let payload = source.body(seq).to_vec();
+                let (wall_ns, error) = match wall {
+                    Ok(time) => (
+                        time.as_nanos() as u64,
+                        source
+                            .raw
+                            .send_udp(source.src, source.dut, PORT, &payload)
+                            .err()
+                            .map(|e| format!("{e:#}")),
+                    ),
+                    Err(error) => (0, Some(format!("invalid host realtime: {error}"))),
+                };
+                sent.lock().unwrap().push(ProbeSend {
+                    seq: seq as i64,
+                    mono_ns: elapsed,
+                    wall_ns,
+                    submitted: error.is_none(),
+                    error,
+                    payload,
+                });
             }
-            Ok(())
         });
         Ok(Self {
             child,
@@ -200,8 +252,14 @@ impl Capture {
             reader,
             stderr,
             sender,
+            sends,
+            start,
             probes,
         })
+    }
+
+    pub fn elapsed_ns(&self) -> u128 {
+        self.start.elapsed().as_nanos()
     }
 
     pub async fn observe(&self, version: u8) -> Result<()> {
@@ -232,6 +290,11 @@ impl Capture {
 
     pub async fn stop(mut self) -> Result<Evidence> {
         self.sender.abort();
+        if let Err(error) = (&mut self.sender).await {
+            ensure!(error.is_cancelled(), "case sender: {error}");
+        }
+        // Give frames already submitted time to reach the capture socket.
+        tokio::time::sleep(Duration::from_millis(50)).await;
         if let Some(id) = self.child.id() {
             // TCPdump writes final loss statistics when it handles SIGINT.
             unsafe { libc::kill(id as i32, libc::SIGINT) };
@@ -243,6 +306,7 @@ impl Capture {
         let (hz, packets) = parse(&pcap, &self.probes, true)?;
         ensure!(status.success(), "tcpdump failed: {status} {stderr}");
         Ok(Evidence {
+            sends: std::mem::take(&mut *self.sends.lock().unwrap()),
             pcap,
             stderr,
             hz,
