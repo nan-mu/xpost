@@ -2,7 +2,7 @@
 
 use super::{
     catalog,
-    ddl::{Ddl, HAL_EXEC_CONFIG, workload_values},
+    ddl::{Ddl, XPOST_EXEC_CONFIGS, workload_values},
 };
 use anyhow::{Context, Result, bail, ensure};
 use std::collections::BTreeSet;
@@ -10,6 +10,14 @@ use tokio_postgres::{Client, IsolationLevel, Transaction};
 use uuid::Uuid;
 
 pub(super) async fn check(client: &mut Client) -> Result<()> {
+    check_schema(client, false).await
+}
+
+pub(super) async fn check_preparation(client: &mut Client) -> Result<()> {
+    check_schema(client, true).await
+}
+
+async fn check_schema(client: &mut Client, allow_legacy: bool) -> Result<()> {
     let tx = client
         .build_transaction()
         .isolation_level(IsolationLevel::RepeatableRead)
@@ -18,12 +26,12 @@ pub(super) async fn check(client: &mut Client) -> Result<()> {
         .await?;
     tx.batch_execute("SET LOCAL search_path = pg_catalog")
         .await?;
-    validate(&tx, &Ddl::load()?).await?;
+    validate(&tx, &Ddl::load()?, allow_legacy).await?;
     tx.commit().await?;
     Ok(())
 }
 
-async fn validate(tx: &Transaction<'_>, ddl: &Ddl) -> Result<()> {
+async fn validate(tx: &Transaction<'_>, ddl: &Ddl, allow_legacy: bool) -> Result<()> {
     let names: Vec<String> = ddl.tables.keys().map(|name| (*name).into()).collect();
     let mut tables = catalog::tables(tx, &names, "").await?;
     catalog::table_objects(tx, &names, "", &mut tables).await?;
@@ -39,7 +47,7 @@ async fn validate(tx: &Transaction<'_>, ddl: &Ddl) -> Result<()> {
                 expected.columns, table.columns,
             )),
             Some(table) => {
-                problems.extend(integrity_problems(name, table, ddl)?);
+                problems.extend(integrity_problems(name, table, ddl, allow_legacy)?);
             }
         }
     }
@@ -102,7 +110,12 @@ async fn validate(tx: &Transaction<'_>, ddl: &Ddl) -> Result<()> {
     Ok(())
 }
 
-fn integrity_problems(name: &str, table: &catalog::Table, ddl: &Ddl) -> Result<Vec<String>> {
+fn integrity_problems(
+    name: &str,
+    table: &catalog::Table,
+    ddl: &Ddl,
+    allow_legacy: bool,
+) -> Result<Vec<String>> {
     let expected = &ddl.tables[name];
     let mut problems = Vec::new();
     let key = format!("PRIMARY KEY ({})", expected.primary_key.join(","));
@@ -159,8 +172,8 @@ fn integrity_problems(name: &str, table: &catalog::Table, ddl: &Ddl) -> Result<V
         }
     }
 
-    if name == HAL_EXEC_CONFIG
-        && let Err(error) = check_hal_workloads(table, ddl)
+    if !expected.workload_allowlist.is_empty()
+        && let Err(error) = legacy_workload_checks(name, table, ddl, allow_legacy)
     {
         problems.push(error.to_string());
     }
@@ -196,13 +209,19 @@ fn is_workload_check(object: &catalog::Object) -> bool {
     object.kind == "c" && object.check_columns == ["workload"]
 }
 
-fn check_hal_workloads(table: &catalog::Table, ddl: &Ddl) -> Result<()> {
-    let expected: BTreeSet<&str> = ddl.tables[HAL_EXEC_CONFIG]
+fn legacy_workload_checks<'a>(
+    name: &str,
+    table: &'a catalog::Table,
+    ddl: &Ddl,
+    allow_legacy: bool,
+) -> Result<Vec<&'a str>> {
+    let expected: BTreeSet<&str> = ddl.tables[name]
         .workload_allowlist
         .iter()
         .map(String::as_str)
         .collect();
     let mut validated = false;
+    let mut legacy = Vec::new();
     for object in table
         .objects
         .iter()
@@ -214,9 +233,18 @@ fn check_hal_workloads(table: &catalog::Table, ddl: &Ddl) -> Result<()> {
         }
         let unvalidated = definition.strip_suffix(" [unvalidated]");
         let actual = workload_values(unvalidated.unwrap_or(definition));
-        if actual.as_ref() != Some(&expected) {
+        if allow_legacy
+            && XPOST_EXEC_CONFIGS.contains(&name)
+            && actual.as_ref().is_some_and(|values| {
+                !values.contains("matmul")
+                    && values.len() + 1 == expected.len()
+                    && values.is_subset(&expected)
+            })
+        {
+            legacy.push(object.name.as_str());
+        } else if actual.as_ref() != Some(&expected) {
             bail!(
-                "release.{HAL_EXEC_CONFIG}: incompatible workload CHECK `{}`. Preserve the table and update the workload allowlist to {:?} before collection",
+                "release.{name}: incompatible workload CHECK `{}`. Preserve the table and update the workload allowlist to {:?} before collection",
                 object.name,
                 expected,
             );
@@ -225,9 +253,9 @@ fn check_hal_workloads(table: &catalog::Table, ddl: &Ddl) -> Result<()> {
     }
     ensure!(
         validated,
-        "release.{HAL_EXEC_CONFIG}: missing validated workload CHECK"
+        "release.{name}: missing validated workload CHECK"
     );
-    Ok(())
+    Ok(legacy)
 }
 
 fn has_key(table: &catalog::Table, kind: &str, definition: &str) -> bool {
@@ -279,9 +307,40 @@ pub(super) async fn prepare_append_only(client: &mut Client) -> Result<()> {
             )
             .await?;
         }
+    } else {
+        validate(&tx, &ddl, true).await?;
+        expand_workload_checks(&tx, &ddl).await?;
     }
-    validate(&tx, &ddl).await?;
+    validate(&tx, &ddl, false).await?;
     tx.commit().await?;
+    Ok(())
+}
+
+async fn expand_workload_checks(tx: &Transaction<'_>, ddl: &Ddl) -> Result<()> {
+    let names = XPOST_EXEC_CONFIGS.map(str::to_owned);
+    let mut tables = catalog::tables(tx, &names, "").await?;
+    catalog::table_objects(tx, &names, "", &mut tables).await?;
+    for name in XPOST_EXEC_CONFIGS {
+        let constraints = legacy_workload_checks(name, &tables[name], ddl, true)?;
+        let workloads = ddl.tables[name]
+            .workload_allowlist
+            .iter()
+            .map(|value| format!("'{}'", value.replace('\'', "''")))
+            .collect::<Vec<_>>()
+            .join(", ");
+        for constraint in constraints {
+            let constraint = quote(constraint);
+            apply(
+                tx,
+                &format!(
+                    "ALTER TABLE release.{name} DROP CONSTRAINT {constraint},
+                        ADD CONSTRAINT {constraint} CHECK (workload IN ({workloads}))"
+                ),
+                &format!("expand EXB2 workload CHECK for release.{name}"),
+            )
+            .await?;
+        }
+    }
     Ok(())
 }
 
@@ -315,8 +374,10 @@ pub(super) async fn reconcile(client: &mut Client) -> Result<()> {
     let mut installed = catalog::tables(&tx, &names, "").await?;
     catalog::table_objects(&tx, &names, "", &mut installed).await?;
     let installed_globals = catalog::globals(&tx, &global_names, "").await?;
-    if let Some(table) = installed.get(HAL_EXEC_CONFIG) {
-        check_hal_workloads(table, &ddl)?;
+    for (name, table) in &installed {
+        if !ddl.tables[name.as_str()].workload_allowlist.is_empty() {
+            legacy_workload_checks(name, table, &ddl, true)?;
+        }
     }
 
     // Ask PostgreSQL to describe the DDL, including its normalized constraints.
@@ -392,7 +453,8 @@ pub(super) async fn reconcile(client: &mut Client) -> Result<()> {
         }
         for wanted in canonical {
             // The read-only check and preparation use the same allowlist comparison.
-            if name == HAL_EXEC_CONFIG && is_workload_check(wanted) {
+            if !ddl.tables[name.as_str()].workload_allowlist.is_empty() && is_workload_check(wanted)
+            {
                 continue;
             }
             let current = table.objects.iter().find(|o| same_definition(o, wanted));
@@ -458,7 +520,7 @@ pub(super) async fn reconcile(client: &mut Client) -> Result<()> {
             &format!("restore foreign key release.{table}.{constraint}; check the retained rows and referenced table"),
         ).await?;
     }
-    validate(&tx, &ddl).await?;
+    validate(&tx, &ddl, true).await?;
     tx.commit().await?;
     for table in rebuild {
         eprintln!("Rebuilt incompatible Protocol V1 table release.{table}");

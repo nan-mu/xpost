@@ -58,6 +58,12 @@ fn dispatch_helper(idx: usize, a1: usize, a2: usize, a3: usize, a4: usize, a5: u
         idx as u32,
         0,
     );
+    #[cfg(all(
+        feature = "perf-trace",
+        feature = "perf-counter",
+        feature = "perf-report"
+    ))]
+    crate::ext::perf::network::helper(crate::ext::perf::network::Point::HelperEnter, idx as u32);
     let ret = match idx {
         HelperIdx::BPF_FUNC_MAP_LOOKUP_ELEM => {
             #[cfg(feature = "perf-lookup")]
@@ -94,6 +100,12 @@ fn dispatch_helper(idx: usize, a1: usize, a2: usize, a3: usize, a4: usize, a5: u
         // Deleted / deferred / unsupported helpers: fail closed.
         _ => usize::MAX,
     };
+    #[cfg(all(
+        feature = "perf-trace",
+        feature = "perf-counter",
+        feature = "perf-report"
+    ))]
+    crate::ext::perf::network::helper(crate::ext::perf::network::Point::HelperLeave, idx as u32);
     #[cfg(feature = "perf-trace")]
     crate::ext::perf::trace().push(
         crate::ext::perf::trace::EventKind::HelperLeave,

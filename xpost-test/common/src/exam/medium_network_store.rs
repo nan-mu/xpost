@@ -154,7 +154,7 @@ impl Attempt {
                 None
             }
         };
-        let release = (!cell.hal()).then_some("07a4ea9a81a7fedf7bef2d6ced8d7fcfcccfd113");
+        let release = (!cell.hal()).then_some(super::super::medium::RELEASE_COMMIT);
         tx.execute("INSERT INTO release.bench_run
             (run_id,condition_id,config_id,mode,experiment,variant,phase,repeat_no,seed,plan_order,status,run_uuid,libbpf_commit,xpost_commit)
              VALUES($1,$2,$3,$4,$5,$6,'formal',$7,$8::text::release.bench_u64,$9,'running',$1,$10,$11)",
@@ -409,7 +409,7 @@ impl Attempt {
             &[&run,&self.config,&i64::from(trace.epoch),&boot,&trace.capacity,&(trace.events.len() as i32),
               &trace.dropped,&trace.flags,&trace.complete(),&result.data_ok.is_some(),&result.data_ok,
               &raw,&result.qualified,issues]).await?;
-        let event_ids: Vec<i32> = (1..=super::EVENT_NAMES.len() as i32).collect();
+        let event_ids: Vec<i32> = super::trace_event_ids().collect();
         tx.execute("INSERT INTO release.bench_event_definition(experiment,dictionary_version,event_id,name,semantics,boundary)
                     SELECT $1,$4,e.id,e.name,e.name,e.name FROM unnest($2::int[],$3::text[]) AS e(id,name)
                     ON CONFLICT DO NOTHING",

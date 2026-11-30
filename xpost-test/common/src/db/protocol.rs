@@ -29,8 +29,8 @@ pub async fn check_database() -> Result<()> {
             "release_create": identity.get::<_, Option<bool>>(3),
         })
     );
-    protocol_v1::check(&mut client).await?;
-    println!("Protocol V1 tables and privileges verified");
+    protocol_v1::check_preparation(&mut client).await?;
+    println!("Protocol V1 tables checked for data-preserving preparation");
     Ok(())
 }
 

@@ -167,6 +167,8 @@ impl<const N: usize, const M: usize> NetworkPerf<N, M> {
                     | Point::DriverPacketFault
                     | Point::DriverTxEnqueued
                     | Point::XdpPolicyReturned
+                    | Point::HelperEnter
+                    | Point::HelperLeave
             )
         {
             self.counters[point as usize - 1].inc();

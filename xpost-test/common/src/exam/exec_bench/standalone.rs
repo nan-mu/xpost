@@ -5,29 +5,31 @@ use super::*;
 type Slot = (String, String, i32);
 
 pub(super) fn check_binding(
-    target: &Target,
+    mode: Mode,
+    firmware: &str,
     program: &str,
     profile: &str,
     image: &PreparedDeployment,
 ) -> Result<()> {
     ensure!(
-        image.release == "v0.1.2"
-            && image.release_commit == EXB2_RELEASE_COMMIT
+        image.release == crate::exam::medium::RELEASE
+            && image.release_commit == RELEASE_COMMIT
             && image.program == program
-            && image.mode == target.mode.as_str()
-            && image.firmware.firmware_profile == target.firmware
+            && image.mode == mode.as_str()
+            && image.firmware.firmware_profile == firmware
             && image.profile == profile
             && image.slot == 0
             && image.target_address != 0
             && image.slot_capacity != 0
             && image.cold_capacity != 0,
         "Agent preflight returned the wrong EXB2 identity for {}/{program}",
-        target.mode.as_str()
+        mode.as_str()
     );
     for digest in [
         &image.firmware.firmware_sha256,
         &image.container_sha256,
         &image.asset_sha256,
+        &image.release_sha256,
         &image.payload_sha256,
     ] {
         parse_sha256(digest).with_context(|| format!("preflight EXB2 {profile}"))?;
@@ -53,7 +55,7 @@ pub(super) async fn run(
     let mut failed = Vec::new();
     for image in &bindings {
         let mode = Mode::parse(&image.mode)?;
-        let program = exb2::xdp_programs()
+        let program = exb2::PROGRAMS
             .iter()
             .copied()
             .find(|program| *program == image.program)
@@ -78,7 +80,7 @@ pub(super) async fn run(
                 continue;
             }
             let boot = device
-                .prepare(agent, image)
+                .prepare(agent, image, None)
                 .await
                 .with_context(|| format!("prepare {}/{program} repeat {repeat}", image.mode))?;
             let attempt = Attempt {
@@ -88,7 +90,7 @@ pub(super) async fn run(
                 config: Uuid::new_v4(),
                 retry_of,
                 medium_identity: None,
-                standalone: Some(StandaloneAttempt {
+                deployment: Some(ImageAttempt {
                     plan: plan.as_ref().map(|plan| plan.id),
                     image,
                     boot,
@@ -113,15 +115,20 @@ pub(super) async fn run(
 }
 
 #[derive(Default)]
-struct Device {
+pub(in crate::exam) struct Device {
     firmware: Option<String>,
     cold: Option<String>,
     boot: Option<u64>,
-    recover: bool,
+    pub(in crate::exam) recover: bool,
 }
 
 impl Device {
-    async fn prepare(&mut self, agent: &AgentClient, image: &PreparedDeployment) -> Result<u64> {
+    pub(in crate::exam) async fn prepare(
+        &mut self,
+        agent: &AgentClient,
+        image: &PreparedDeployment,
+        actions: Option<&mut Actions>,
+    ) -> Result<u64> {
         let firmware = &image.firmware.firmware_sha256;
         let container = &image.container_sha256;
         if !self.recover
@@ -142,7 +149,17 @@ impl Device {
         }
         let write_firmware = self.firmware.as_ref() != Some(firmware);
         if write_firmware || self.cold.as_ref() != Some(container) {
-            agent.install_exec_image(image, write_firmware).await?;
+            let install_started = std::time::Instant::now();
+            agent.install_bound_image(image, write_firmware).await?;
+            if let Some(actions) = actions {
+                actions.cold_install_confirmed += 1;
+                if write_firmware {
+                    actions.firmware_flash_confirmed += 1;
+                    actions.firmware_flash_s += install_started.elapsed().as_secs_f64();
+                } else {
+                    actions.cold_install_s += install_started.elapsed().as_secs_f64();
+                }
+            }
         }
         agent
             .get_init()
@@ -306,7 +323,7 @@ impl Plan {
                 let status: &str = row.get(3);
                 let identity: Option<Value> = row.get(4);
                 let matches = identity.as_ref() == Some(&expected)
-                    && row.get::<_, Option<&str>>(5) == Some(EXB2_RELEASE_COMMIT)
+                    && row.get::<_, Option<&str>>(5) == Some(image.release_commit.as_str())
                     && row.get::<_, &str>(10) == image.firmware.firmware_sha256;
                 let counts_match = (7..=9).all(|column| {
                     row.get::<_, Option<i32>>(column) == Some(Sampling::FULL.samples)
@@ -409,13 +426,13 @@ mod tests {
         ])
         .await;
         let mut device = Device::default();
-        assert_eq!(device.prepare(&agent, &aot).await?, 11);
+        assert_eq!(device.prepare(&agent, &aot, None).await?, 11);
         // The same resident image can serve a second repeat without I/O.
-        assert_eq!(device.prepare(&agent, &aot).await?, 11);
+        assert_eq!(device.prepare(&agent, &aot, None).await?, 11);
         device.recover = true;
-        assert_eq!(device.prepare(&agent, &aot).await?, 12);
+        assert_eq!(device.prepare(&agent, &aot, None).await?, 12);
         // After recovery, changing only the XDP digest sends a cold install.
-        assert_eq!(device.prepare(&agent, &jit).await?, 13);
+        assert_eq!(device.prepare(&agent, &jit, None).await?, 13);
         server.await?;
         Ok(())
     }
@@ -486,7 +503,7 @@ mod tests {
             config: Uuid::new_v4(),
             retry_of,
             medium_identity: None,
-            standalone: Some(StandaloneAttempt {
+            deployment: Some(ImageAttempt {
                 plan: Some(plan),
                 image,
                 boot: 11,
@@ -516,8 +533,10 @@ mod tests {
                 firmware_sha256: protocol::hex(&[0x2a; 32]),
             },
             container_sha256: protocol::hex(&[sha; 32]),
-            release: "v0.1.2".into(),
-            release_commit: EXB2_RELEASE_COMMIT.into(),
+            release: crate::exam::medium::RELEASE.into(),
+            release_commit: RELEASE_COMMIT.into(),
+            member: "images/ebpf.bin".into(),
+            release_sha256: "cd".repeat(32),
             asset_sha256: protocol::hex(&[4; 32]),
             payload_sha256: protocol::hex(&[sha + 8; 32]),
             target_address: 0x4038_0200,

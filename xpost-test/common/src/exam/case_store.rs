@@ -10,7 +10,7 @@ use crate::db::protocol;
 use super::case_capture::{Evidence, POST, PPS, PRE, Packet};
 use super::case_trace::Trace;
 
-const RELEASE_COMMIT: &str = "07a4ea9a81a7fedf7bef2d6ced8d7fcfcccfd113";
+use super::medium::RELEASE_COMMIT;
 
 pub(super) struct Attempt {
     pub run: Uuid,

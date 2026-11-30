@@ -15,7 +15,7 @@ use xpost_serial::client::flash::{DEFAULT_XDP_PARTITION, XdpTable, xdp_table_fro
 
 use crate::profiles::{FwProfile, XdpProfile, abs_under_root};
 use crate::release::{
-    Deployment, DeploymentInfo, Mode, ProgramArchive, ReleaseImage, TAG, format_sha256,
+    Deployment, DeploymentInfo, Mode, ProgramArchive, Release, ReleaseImage, format_sha256,
 };
 
 pub struct Target {
@@ -116,6 +116,49 @@ impl Target {
             "release deployment identity does not match the profile"
         );
         let (bytes, payload_sha256) = match deployment.image {
+            ReleaseImage::Relocatable { layout, sites } => {
+                let bytes = layout.bind(
+                    &deployment.bytes,
+                    &sites,
+                    mcu_image::TargetLayout {
+                        slot: address,
+                        capacity,
+                        helper: map.helper_addr,
+                    },
+                )?;
+                let xpost_elf::ScanOutcome::Ok(bound) =
+                    xpost_elf::scan_at(&mut bytes.as_slice(), 0)
+                else {
+                    bail!("invalid bound XDP ELF");
+                };
+                ensure!(
+                    bound.file_len == bytes.len()
+                        && bound.name.as_str() == profile.program
+                        && bound.slot_address == address as usize
+                        && bound.helper_address == map.helper_addr as usize
+                        && bound.image_size == deployment.bytes.len(),
+                    "bound XDP ELF metadata does not match the release and target"
+                );
+                let payload = &bytes[bound.image_offset..][..bound.image_size];
+                let digest = format_sha256(&bound.digest);
+                ensure!(
+                    profile.mode != Mode::Rbpf || payload == deployment.bytes,
+                    "binding changed the rBPF bytecode"
+                );
+                let bytes = if bound.name.as_str() == profile.name {
+                    bytes
+                } else {
+                    bind_payload(
+                        payload,
+                        profile,
+                        address,
+                        capacity,
+                        map.helper_addr,
+                        bound.maps.into_iter().map(map_descriptor),
+                    )?
+                };
+                (bytes, digest)
+            }
             ReleaseImage::Portable { alignment } => {
                 ensure!(
                     address % alignment == 0,
@@ -235,18 +278,22 @@ fn bind_linked(
         // For this release, rBPF carries map indexes in its instructions.
         // Moving those instructions leaves map resolution to the interpreter.
         // Verified case AOT images also retain their exact payload on slot B.
-        let maps = container.maps.into_iter().map(|entry| MapDescriptorV0 {
-            name: entry.name,
-            map_type: entry.map_type,
-            len: entry.len,
-            map_vma: entry.vma,
-            key_layout: entry.key,
-            value_layout: entry.value,
-        });
+        let maps = container.maps.into_iter().map(map_descriptor);
         let image = &bytes[container.image_offset..][..container.image_size];
         bind_payload(image, profile, address, capacity, map.helper_addr, maps)?
     };
     Ok((bytes, payload_sha256))
+}
+
+fn map_descriptor(entry: xpost_elf::ParsedMap) -> MapDescriptorV0 {
+    MapDescriptorV0 {
+        name: entry.name,
+        map_type: entry.map_type,
+        len: entry.len,
+        map_vma: entry.vma,
+        key_layout: entry.key,
+        value_layout: entry.value,
+    }
 }
 
 fn bind_payload(
@@ -287,7 +334,7 @@ fn verified_case_slot_b(
         "case_mark" => "7d74289e391827fedef4a6d56f62412323de79ab34dd87037721c2fb7a7464f5",
         _ => return false,
     };
-    info.release == TAG
+    info.release == Release::Linked.tag()
         && info.mode == Mode::Aot
         && payload_sha256 == expected
         && container.image_size == 432

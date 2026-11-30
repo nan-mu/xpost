@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 use anyhow::{Context, Result, bail};
 use serde::Deserialize;
 
-use crate::release::{Mode, Release, TAG};
+use crate::release::{Mode, Release};
 
 /// `{ cwd, command }` run before flash (paths relative to workspace root).
 #[derive(Debug, Clone, Deserialize, PartialEq, Eq)]
@@ -34,7 +34,7 @@ pub struct FwProfile {
 
 #[derive(Debug, Clone, Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
-pub struct XdpProfile {
+pub struct XdpProfile<R = Release> {
     pub name: String,
     pub fw: String,
     /// Producer stem (`-c`), not the profile name.
@@ -42,7 +42,7 @@ pub struct XdpProfile {
     /// `aot`, `jit`, or `rbpf`. No default.
     pub mode: Mode,
     #[serde(default)]
-    pub release: Release,
+    pub release: R,
     #[serde(default)]
     pub slot: u8,
     #[serde(default)]
@@ -53,11 +53,11 @@ pub struct XdpProfile {
 #[serde(deny_unknown_fields)]
 struct ProfilesFile {
     #[serde(default)]
-    xdp_release: Option<String>,
+    xdp_release: Option<Release>,
     #[serde(default)]
     fw: Vec<FwProfile>,
     #[serde(default)]
-    xdp: Vec<XdpProfile>,
+    xdp: Vec<XdpProfile<Option<Release>>>,
 }
 
 /// Loaded, validated registry.
@@ -65,6 +65,7 @@ struct ProfilesFile {
 pub struct Profiles {
     fw: HashMap<String, FwProfile>,
     xdp: HashMap<String, XdpProfile>,
+    pub release: Release,
 }
 
 impl Profiles {
@@ -124,11 +125,15 @@ impl Profiles {
 }
 
 /// Parse + validate fw/xdp lists into a registry.
-pub fn build_registry(
-    xdp_release: Option<String>,
+fn build_registry(
+    xdp_release: Option<Release>,
     fws: Vec<FwProfile>,
-    xdps: Vec<XdpProfile>,
+    xdps: Vec<XdpProfile<Option<Release>>>,
 ) -> Result<Profiles> {
+    if !xdps.is_empty() && xdp_release.is_none() {
+        bail!("profiles.toml: xdp_release is required for XDP profiles");
+    }
+    let release = xdp_release.unwrap_or_default();
     let mut fw_map = HashMap::new();
     for p in fws {
         validate_build(&p.build, &format!("fw `{}`", p.name))?;
@@ -154,7 +159,19 @@ pub fn build_registry(
     }
 
     let mut xdp_map = HashMap::new();
-    for p in xdps {
+    for input in xdps {
+        let p = XdpProfile {
+            name: input.name,
+            fw: input.fw,
+            program: input.program,
+            mode: input.mode,
+            release: input.release.unwrap_or(release),
+            slot: input.slot,
+            target: input.target,
+        };
+        if release == Release::Relocatable && p.release != release {
+            bail!("xdp `{}`: release must match {}", p.name, release.tag());
+        }
         validate_segment(&p.name, "name", "xdp")?;
         validate_segment(&p.program, "program", &format!("xdp `{}`", p.name))?;
         if p.slot > 1 {
@@ -209,13 +226,10 @@ pub fn build_registry(
         }
     }
 
-    if (!xdp_map.is_empty() || xdp_release.is_some()) && xdp_release.as_deref() != Some(TAG) {
-        bail!("profiles.toml: xdp_release must be {TAG}");
-    }
-
     Ok(Profiles {
         fw: fw_map,
         xdp: xdp_map,
+        release,
     })
 }
 

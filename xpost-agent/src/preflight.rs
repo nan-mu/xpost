@@ -8,9 +8,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::deployment::{self, PreparedInfo, Target};
 use crate::profiles::{FwProfile, Profiles, XdpProfile, abs_under_root};
-use crate::release::{
-    COMMIT, DeploymentInfo, Mode, PROGRAMS, ProgramArchive, Release, TAG, format_sha256,
-};
+use crate::release::{DeploymentInfo, Mode, PROGRAMS, ProgramArchive, Release, format_sha256};
 
 const NETWORK_HAL_FIRMWARE: [&str; 3] = ["firewall-hal", "just-drop-hal", "just-tx-hal"];
 
@@ -89,6 +87,7 @@ impl Medium {
 pub enum Scope {
     #[default]
     All,
+    Medium,
     Full,
     HalAot,
     JitRbpf,
@@ -98,6 +97,7 @@ impl Scope {
     pub const fn as_str(self) -> &'static str {
         match self {
             Self::All => "all",
+            Self::Medium => "medium",
             Self::Full => "full",
             Self::HalAot => "hal-aot",
             Self::JitRbpf => "jit-rbpf",
@@ -126,11 +126,51 @@ pub fn inventory(root: &Path) -> Medium {
     inspect(root, None, Scope::All)
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use sha2::Digest;
+
+    #[test]
+    #[ignore = "requires the downloaded v0.1.3 release archives"]
+    fn inventory_checks_all_released_deployment_members() {
+        let archives = std::env::var_os("XPOST_TEST_RELEASE_ARCHIVES")
+            .expect("directory containing the pinned v0.1.3 archives");
+        let root = tempfile::tempdir().unwrap();
+        let cache = root.path().join(".cache/xpost-agent/releases/v0.1.3");
+        std::fs::create_dir_all(&cache).unwrap();
+        for entry in std::fs::read_dir(archives).unwrap() {
+            let entry = entry.unwrap();
+            if entry
+                .path()
+                .extension()
+                .is_some_and(|suffix| suffix == "7z")
+            {
+                let bytes = std::fs::read(entry.path()).unwrap();
+                let digest = format_sha256(&sha2::Sha256::digest(&bytes).into());
+                std::fs::write(cache.join(format!("{digest}.7z")), bytes).unwrap();
+            }
+        }
+
+        // Check the version before inventory so a stale implementation fails
+        // locally instead of attempting to download a different release.
+        assert_eq!(Release::default().tag(), "v0.1.3");
+        let result = inventory(root.path());
+        assert_eq!(result.required, 39);
+        assert!(result.deployment_ready(), "{:?}", result.issues);
+        assert!(result.deployments.iter().all(|image| {
+            image.release == "v0.1.3"
+                && image.release_commit == "917cceb77ec0016820a0b0092916873111004022"
+        }));
+    }
+}
+
 fn modes(program: &str, medium: bool, scope: Scope) -> &'static [Mode] {
     let case = matches!(program, "case_swap" | "case_mark");
     match (scope, case, medium) {
         (Scope::All | Scope::Full, true, true) => &[Mode::Aot],
-        (Scope::All | Scope::Full, _, _) => &Mode::ALL,
+        (Scope::All | Scope::Medium | Scope::Full, false, _) => &Mode::ALL,
+        (Scope::All | Scope::Full, true, false) => &Mode::ALL,
         (_, true, _) => &[],
         (Scope::HalAot, false, _) => &[Mode::Aot],
         (Scope::JitRbpf, false, _) => &[Mode::Jit, Mode::Rbpf],
@@ -150,11 +190,16 @@ fn trace_carrier(program: &str, mode: Mode) -> Option<String> {
 
 fn inspect(root: &Path, profiles: Option<&Profiles>, scope: Scope) -> Medium {
     let medium = profiles.is_some();
+    let release = profiles.map_or_else(Release::default, |profiles| profiles.release);
+    let programs = PROGRAMS
+        .iter()
+        .copied()
+        .filter(|&program| program != "matmul" || release == Release::Relocatable);
     let mut report = Medium {
-        release: TAG,
-        commit: COMMIT,
-        required: PROGRAMS
-            .iter()
+        release: release.tag(),
+        commit: release.commit(),
+        required: programs
+            .clone()
             .map(|program| modes(program, medium, scope).len())
             .sum(),
         required_targets: 0,
@@ -163,7 +208,7 @@ fn inspect(root: &Path, profiles: Option<&Profiles>, scope: Scope) -> Medium {
         hal_firmware: Vec::new(),
         issues: Vec::new(),
     };
-    for program in PROGRAMS {
+    for program in programs {
         let modes = modes(program, medium, scope);
         if modes.is_empty() {
             continue;
@@ -180,7 +225,7 @@ fn inspect(root: &Path, profiles: Option<&Profiles>, scope: Scope) -> Medium {
                     .iter()
                     .find_map(|&mode| profiles.xdp(&profile_name(program, mode)))
             })
-            .map_or(Release::Linked, |profile| profile.release);
+            .map_or(release, |profile| profile.release);
         let archive = match ProgramArchive::open(root, release, program) {
             Ok(archive) => archive,
             Err(error) => {

@@ -289,3 +289,19 @@ Cite the applicable run IDs.
 Use a shared timing boundary for speedup calculations.
 
 Reason. The review found that HAL includes validation and response publication. XPOST measures the engine call. The maintainer chose to report the existing measurements.
+
+
+## 2026-11-30 Full release rerun
+
+Use libbpf-mcu v0.1.3 for every new XPOST collection in this campaign.
+Run all eight EXB2 workloads in HAL, AOT, JIT, and rBPF.
+Require 645 qualified keys across the 29 formal cells.
+Use separate campaign IDs for Medium and Full.
+Keep the original identities and results of earlier campaigns.
+
+Extend the known seven-workload constraints without replacing tables or rows.
+This rule overrides general table reconciliation for the new collection.
+Keep preflight and resume read-only.
+
+Reason. The maintainer commissioned fresh results from one producer release in `mcp/xpost:pr48`.
+The earlier v0.1.1, v0.1.2, seven-workload, and 630-attempt selections describe historical runs.

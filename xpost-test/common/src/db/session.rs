@@ -29,7 +29,8 @@ impl Database {
         self.prepare_with(Preparation::Reconcile).await
     }
 
-    /// Initialize an empty schema or validate an existing one without DDL.
+    /// Initialize an empty schema or extend the known EXB2 workload checks.
+    /// Preserve every existing table and row.
     pub async fn prepare_append_only(&self) -> Result<Collection<'_>> {
         self.prepare_with(Preparation::AppendOnly).await
     }
@@ -66,9 +67,21 @@ impl Database {
 
     /// Validate an existing schema under a shared lock. This does no DDL.
     pub async fn resume(&self) -> Result<Collection<'_>> {
+        self.read_schema(false).await
+    }
+
+    pub async fn preflight(&self) -> Result<Collection<'_>> {
+        self.read_schema(true).await
+    }
+
+    async fn read_schema(&self, allow_legacy: bool) -> Result<Collection<'_>> {
         let (mut guard, closed) = self.open().await?;
         lock_shared(&guard).await?;
-        protocol_v1::check(&mut guard).await?;
+        if allow_legacy {
+            protocol_v1::check_preparation(&mut guard).await?;
+        } else {
+            protocol_v1::check(&mut guard).await?;
+        }
         Ok(Collection {
             database: self,
             guard,

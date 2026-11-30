@@ -1,18 +1,18 @@
-//! Network Trace dictionary 3 and the corresponding Metrics counter names.
+//! Network Trace dictionary 4 and the corresponding Metrics counter names.
 //!
 //! Points 15–21 are HAL socket boundaries. The other points belong to the
 //! XDP or driver path. All records are instants. Context IDs are 1 for the XDP path
 //! (including radio callbacks) and 2 for the HAL socket. Span fields are zero.
 //! Arg0 carries the frame or payload length for receive, queue depth for
 //! enqueue and overflow, the signed Wi-Fi return code for submit failure,
-//! or an XDP fault reason. Other Arg0 values and all Arg1 values are zero.
+//! an XDP fault reason, or the BPF helper ID. All Arg1 values are zero.
 //! Fault reasons for the aggregate runtime event are 1 (inactive lease),
 //! 2 (reentry), 3 (stack alignment), 4 (invalid metadata), and 5 (unresolved helper).
 //! Network Trace records tagged packets only. TX submission and air completion
 //! have aggregate counters. Packet tags end at the synchronous RX dispatch.
 //! Points 29 through 35 identify Metrics counters.
 
-pub const DICTIONARY_VERSION: u16 = 3;
+pub const DICTIONARY_VERSION: u16 = 4;
 
 macro_rules! points {
     ($($point:ident = $id:literal => $name:literal),+ $(,)?) => {
@@ -70,6 +70,8 @@ points! {
     TaggedSocketDiscarded = 33 => "tagged_socket_discarded",
     TaggedSocketFault = 34 => "tagged_socket_fault",
     TaggedPolicyReturned = 35 => "tagged_xdp_policy_returned",
+    HelperEnter = 36 => "helper_enter",
+    HelperLeave = 37 => "helper_leave",
 }
 
 /// XDP counters available in both network carriers.

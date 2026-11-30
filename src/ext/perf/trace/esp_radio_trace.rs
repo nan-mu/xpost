@@ -33,6 +33,9 @@ impl EspRadioTrace for XdpProg {
         frame: &'a mut [u8],
         _tag: Option<RxTag>,
     ) -> (XdpAction, &'a mut [u8], RxVerdict) {
+        #[cfg(feature = "perf-trace")]
+        return super::network::with_helper_tag(_tag, || crate::xdp::ingress::run_observed(frame));
+        #[cfg(not(feature = "perf-trace"))]
         crate::xdp::ingress::run_observed(frame)
     }
 

@@ -9,32 +9,35 @@ use anyhow::{Context, Result, bail, ensure};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
-pub const TAG: &str = "v0.1.1";
-pub const COMMIT: &str = "07a4ea9a81a7fedf7bef2d6ced8d7fcfcccfd113";
+pub const TAG: &str = "v0.1.3";
 const REPOSITORY: &str = "nan-mu/libbpf-mcu";
 const MAX_ARCHIVE_BYTES: u64 = 1024 * 1024;
 
 #[derive(Clone, Copy, Debug, Default, Deserialize, Eq, PartialEq)]
 pub enum Release {
-    #[default]
     #[serde(rename = "v0.1.1")]
     Linked,
     #[serde(rename = "v0.1.2")]
     Portable,
+    #[default]
+    #[serde(rename = "v0.1.3")]
+    Relocatable,
 }
 
 impl Release {
     pub const fn tag(self) -> &'static str {
         match self {
-            Self::Linked => TAG,
+            Self::Linked => "v0.1.1",
             Self::Portable => "v0.1.2",
+            Self::Relocatable => TAG,
         }
     }
 
-    const fn commit(self) -> &'static str {
+    pub const fn commit(self) -> &'static str {
         match self {
-            Self::Linked => COMMIT,
+            Self::Linked => "07a4ea9a81a7fedf7bef2d6ced8d7fcfcccfd113",
             Self::Portable => "ce6693a5aa8c8dea259e28e5aa4521a162f7f671",
+            Self::Relocatable => "917cceb77ec0016820a0b0092916873111004022",
         }
     }
 
@@ -42,11 +45,12 @@ impl Release {
         match self {
             Self::Linked => include_str!("libbpf-mcu-v0.1.1.sha256"),
             Self::Portable => include_str!("libbpf-mcu-v0.1.2.sha256"),
+            Self::Relocatable => include_str!("libbpf-mcu-v0.1.3.sha256"),
         }
     }
 }
 
-pub const PROGRAMS: [&str; 12] = [
+pub const PROGRAMS: [&str; 13] = [
     "firewall",
     "just_drop",
     "just_tx",
@@ -59,6 +63,7 @@ pub const PROGRAMS: [&str; 12] = [
     "strcmp",
     "case_swap",
     "case_mark",
+    "matmul",
 ];
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Deserialize, Serialize)]
@@ -156,7 +161,13 @@ pub struct Deployment {
 
 pub enum ReleaseImage {
     Linked(xpost_elf::ParsedContainer),
-    Portable { alignment: u32 },
+    Portable {
+        alignment: u32,
+    },
+    Relocatable {
+        layout: mcu_image::Layout,
+        sites: Vec<u32>,
+    },
 }
 
 #[derive(Deserialize)]
@@ -278,7 +289,7 @@ impl ProgramArchive {
             (Mode::Aot, None) | (_, Some(_)) => bail!("invalid native object record"),
             (_, None) => {}
         }
-        if self.release == Release::Portable {
+        if self.release != Release::Linked {
             return self.portable_deployment(mode, row);
         }
         ensure!(
@@ -332,10 +343,10 @@ impl ProgramArchive {
             row.role == role && row.format == format && row.elf.is_none(),
             "invalid portable deployment role, format, or members"
         );
-        ensure!(
-            row.fixup_sites.as_ref().is_some_and(Vec::is_empty),
-            "EXB2 requires an empty indexed fixup list"
-        );
+        let sites = row
+            .fixup_sites
+            .as_ref()
+            .context("missing indexed fixup sites")?;
         let image = row
             .image
             .as_ref()
@@ -350,21 +361,40 @@ impl ProgramArchive {
             layout,
             &format!("images/{mode_name}.json"),
         )?;
-        let metadata: PortableLayout =
-            serde_json::from_slice(&metadata).context("decode portable layout")?;
-        ensure!(
-            metadata.schema == "libbpf-mcu.portable-image.v1"
-                && metadata.program == self.index.program
-                && metadata.mode == mode_name
-                && metadata.base == 0
-                && metadata.entry_offset == 0
-                && metadata.alignment.is_power_of_two()
-                && metadata.alignment >= alignment
-                && metadata.maps.is_empty()
-                && metadata.fixups.is_empty(),
-            "EXB2 requires a zero-based, map-free, fixup-free portable layout"
-        );
-        validate_regions(&bytes, &metadata)?;
+        let release_image = if self.release == Release::Relocatable {
+            let layout: mcu_image::Layout =
+                serde_json::from_slice(&metadata).context("decode portable layout")?;
+            let layout_mode = mode_name.parse()?;
+            layout.validate(&self.index.program, layout_mode, &bytes, sites)?;
+            ensure!(
+                layout.alignment >= alignment,
+                "portable alignment is below the mode minimum"
+            );
+            ReleaseImage::Relocatable {
+                layout,
+                sites: sites.clone(),
+            }
+        } else {
+            let metadata: PortableLayout =
+                serde_json::from_slice(&metadata).context("decode portable layout")?;
+            ensure!(
+                metadata.schema == "libbpf-mcu.portable-image.v1"
+                    && metadata.program == self.index.program
+                    && metadata.mode == mode_name
+                    && metadata.base == 0
+                    && metadata.entry_offset == 0
+                    && metadata.alignment.is_power_of_two()
+                    && metadata.alignment >= alignment
+                    && metadata.maps.is_empty()
+                    && metadata.fixups.is_empty()
+                    && sites.is_empty(),
+                "v0.1.2 requires a zero-based, map-free, fixup-free portable layout"
+            );
+            validate_regions(&bytes, &metadata)?;
+            ReleaseImage::Portable {
+                alignment: metadata.alignment,
+            }
+        };
         let info = DeploymentInfo {
             release: self.release.tag(),
             release_commit: self.release.commit(),
@@ -381,9 +411,7 @@ impl ProgramArchive {
         Ok(Deployment {
             info,
             bytes,
-            image: ReleaseImage::Portable {
-                alignment: metadata.alignment,
-            },
+            image: release_image,
         })
     }
 }
@@ -468,7 +496,7 @@ fn read_cache(path: &Path) -> Result<Option<Vec<u8>>> {
 
 fn download_archive(release: Release, asset: &str) -> Result<Vec<u8>> {
     let output = match release {
-        Release::Portable => Command::new("curl")
+        Release::Portable | Release::Relocatable => Command::new("curl")
             .args([
                 "--fail",
                 "--silent",

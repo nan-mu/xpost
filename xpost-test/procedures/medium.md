@@ -11,11 +11,11 @@ Network attribution must qualify each planned Trace and DROP Metrics cell.
 
 ## Deployment preflight
 
-The Agent pins [libbpf-mcu v0.1.1](https://github.com/nan-mu/libbpf-mcu/releases/tag/v0.1.1) at `07a4ea9a81a7fedf7bef2d6ced8d7fcfcccfd113`.
-The independent inventory checked 36 deployments across 12 archives.
-The earlier 29-cell preflight checked 32 program/mode combinations and prepared 41 XDP ELF targets.
-The 41 targets include separate Metrics and Trace Firmware ELFs for the network programs.
-The phased endpoint checks only the deployments and HAL Firmware ELFs needed by the selected phase.
+The Agent uses [libbpf-mcu v0.1.3](https://github.com/nan-mu/libbpf-mcu/releases/tag/v0.1.3) at `917cceb77ec0016820a0b0092916873111004022`.
+The inventory checks 39 deployments across 13 archives.
+Full preflight checks 35 program and mode pairs and 44 target bindings.
+The bindings include separate Metrics and Trace Firmware ELFs for network programs.
+Medium preflight omits Case.
 The [v0.1.0 ledger](libbpf-mcu-v0.1.0.sha256) records the earlier release with zero deployments.
 
 Run `cargo build-hal-all` from `examples/exec_bench_hal` before preflight.
@@ -28,10 +28,10 @@ The phased preflight checks the linked Wi-Fi input marker before any device writ
 Run these checks from the repository root on the Mac.
 
 ```bash
-cargo run --manifest-path xpost-agent/Cargo.toml -- preflight
-cargo run --manifest-path xpost-agent/Cargo.toml -- preflight --inventory
-cargo run --manifest-path xpost-agent/Cargo.toml -- preflight --xdp just_tx
-cargo run --manifest-path xpost-agent/Cargo.toml -- preflight --xdp case_mark_idle
+cargo run --manifest-path xpost-agent/Cargo.toml --target aarch64-apple-darwin -- preflight --stage full
+cargo run --manifest-path xpost-agent/Cargo.toml --target aarch64-apple-darwin -- preflight --inventory
+cargo run --manifest-path xpost-agent/Cargo.toml --target aarch64-apple-darwin -- preflight --xdp just_tx
+cargo run --manifest-path xpost-agent/Cargo.toml --target aarch64-apple-darwin -- preflight --xdp case_mark_idle
 ```
 
 Preflight can fetch archives. It uses the Agent release cache.
@@ -41,13 +41,12 @@ The output separates the release SHA-256, prepared XDP ELF SHA-256, and image pa
 
 The network and case carriers declare 3584-byte slots.
 Exec has a 12288-byte SRAM slot and a 16384-byte cold storage capacity.
-The released JIT payloads for `log2`, `bsort`, and `strcmp` are 9300, 10264, and 9348 B.
-The published native images link at `0x40380200` and use helper `0x40380000`.
-The pinned case AOT payloads also match direct links at B (`0x40381000`).
-The Agent checks the payload SHA-256, empty map list, helper, and both 3584-byte slots before it prepares B.
-Preparation changes the target address and alias. It keeps the payload bytes.
-The case JIT and rBPF profiles remain available for independent diagnostics.
-Other native slot changes require equivalent evidence or relocation data.
+The v0.1.3 JIT payload for `matmul` is 11808 bytes.
+The Agent binds each image to the linked Firmware ELF.
+It uses the published fixup sites for native images.
+The rBPF payload retains its bytecode and map indexes.
+Case uses `case_swap` in slot A and the `case_mark_idle` alias in slot B.
+The alias uses the payload from `case_mark.7z`.
 
 ## Agent session
 
@@ -69,9 +68,9 @@ Use `all-preflight` to check full deployment and collector readiness from TR3000
 
 | Full phase | Modes | Cells | Planned attempts |
 | --- | --- | ---: | ---: |
-| One | HAL, AOT | 14 | 317 |
-| Two | JIT, rBPF, one separate AOT Case | 15 | 313 |
-| Total | Four modes | 29 | 630 |
+| One | HAL, AOT | 14 | 322 |
+| Two | JIT, rBPF, one separate AOT Case | 15 | 323 |
+| Total | Four modes | 29 | 645 |
 
 Each mode runs 13 target rates from 400 to 4000 pps for each network Metrics experiment.
 Each rate uses three repeats. Send for 30 seconds and observe for one second.
@@ -81,7 +80,7 @@ Disable `rx-gro-list` on that member during the campaign.
 On the bench TR3000, the DUT-facing member is `phy0-ap0`.
 For systems with ethtool, use `ethtool -K phy0-ap0 rx-gro-list off` and restore the prior setting after capture.
 The runner checks the feature before writes and around each Just TX capture.
-EXB2 uses five runs per workload and 100 validated batches per run.
+EXB2 uses five runs per workload and 100 qualified batches per run.
 Prepare both Case images before measuring the one A-to-B switch.
 Traffic and observation alone take 14,508 seconds. The full campaign has no one-hour limit.
 
@@ -93,9 +92,9 @@ Set `run = ["medium"]` for formal execution.
 
 | Phase | Modes | Metrics | Trace | Attempts |
 | --- | --- | ---: | ---: | ---: |
-| One | HAL, AOT | 8 | 6 | 74 |
-| Two | JIT, rBPF | 8 | 6 | 72 |
-| Total | Four modes | 16 | 12 | 146 |
+| One | HAL, AOT | 8 | 6 | 76 |
+| Two | JIT, rBPF | 8 | 6 | 76 |
+| Total | Four modes | 16 | 12 | 152 |
 
 Run `exec_bench`, `firewall`, `just_tx`, and `just_drop` in that order.
 Group Firmware ELFs by digest within each experiment.
@@ -104,7 +103,7 @@ Each phase uses 36 five-second network Metrics windows.
 Each phase uses one tagged Just TX and Just DROP Trace probe per mode.
 Firewall Trace uses one hit and one miss per mode.
 EXB2 measures two batches per workload.
-HAL has eight workloads. AOT, JIT, and rBPF each have seven.
+Each mode runs eight workloads.
 Resume checks the Firmware ELF digest for each HAL workload.
 Keep earlier C HAL attempts under their original campaign ID.
 Start a new campaign ID for the native Rust HAL baseline when the previous campaign used C HAL.
@@ -114,8 +113,8 @@ Set `medium_stage = "jit-rbpf"` for phase two.
 Set `medium_resume_id` to the same campaign UUID.
 Set `medium_resume_experiment` to retry one experiment in that phase.
 Preflight and reconciliation still cover all cells in the phase.
-The runner requires a compatible terminal record for every phase one attempt.
-The runner also requires valid Metrics in each phase one experiment and mode.
+The runner requires a compatible, qualified run for every phase one key.
+It checks the original campaign manifest before it resumes.
 The runner resumes with compatible qualified attempts from the selected phase.
 An explicit replacement analysis identifies its predecessor in `supersedes_analysis_id`.
 Both analyses must use the same raw evidence digest.

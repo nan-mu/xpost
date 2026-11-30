@@ -1053,6 +1053,8 @@ impl Analysis {
             "qualified_loss": self.tx.as_ref().filter(|tx| tx.capture_qualified)
                 .and_then(|tx| ratio(self.sent - tx.returned, self.sent)),
             "trace_events": self.trace.as_ref().map(|trace| trace.events.len()),
+            "helper_calls": self.trace.as_ref().map(DutTrace::helper_calls),
+            "helper_tick_hz": self.trace.as_ref().map(|_| 1_000_000),
             "outcome_proved": self.data_ok,
         })
     }
@@ -1400,9 +1402,11 @@ fn analyze_tx(
     result.tx = Some(tx);
 }
 
-// Network Trace dictionary 3. The ESP32-C3 supplies all ticks in microseconds.
-const TRACE_DICTIONARY: i32 = 3;
-const EVENT_NAMES: [&str; 28] = [
+// Network Trace dictionary 4. The ESP32-C3 supplies all ticks in microseconds.
+const TRACE_DICTIONARY: i32 = 4;
+const HELPER_ENTER: i32 = 36;
+const HELPER_LEAVE: i32 = 37;
+const EVENT_NAMES: [&str; 30] = [
     "driver_rx",
     "xdp_run_enter",
     "xdp_action_pass",
@@ -1431,7 +1435,13 @@ const EVENT_NAMES: [&str; 28] = [
     "driver_packet_fault",
     "driver_tx_enqueued",
     "xdp_policy_returned",
+    "helper_enter",
+    "helper_leave",
 ];
+
+fn trace_event_ids() -> impl Iterator<Item = i32> {
+    (1..=28).chain([HELPER_ENTER, HELPER_LEAVE])
+}
 
 struct DutTrace {
     epoch: u32,
@@ -1458,14 +1468,34 @@ impl DutTrace {
         self.flags == 0 && self.dropped == 0 && !self.events.is_empty()
     }
 
+    fn helper_calls(&self) -> Vec<serde_json::Value> {
+        self.events
+            .windows(2)
+            .filter_map(|pair| {
+                let (begin, end) = (&pair[0], &pair[1]);
+                (begin.id == HELPER_ENTER
+                    && end.id == HELPER_LEAVE
+                    && begin.arg0 == end.arg0
+                    && begin.probe_seq == end.probe_seq)
+                    .then(|| {
+                        json!({ "id": begin.arg0, "probe_seq": begin.probe_seq,
+                    "begin_tick": begin.tick, "end_tick": end.tick })
+                    })
+            })
+            .collect()
+    }
+
     fn proves_path(&self, experiment: Workload, stimulus: Stimulus, hal: bool) -> bool {
         let expected: &[i32] = match (hal, experiment, stimulus) {
             (true, Workload::Firewall, Stimulus::Miss) => &[15, 17],
             (true, Workload::Firewall | Workload::Drop, _) => &[15, 16],
             (true, Workload::Tx, _) => &[15, 21, 18],
-            (false, Workload::Firewall, Stimulus::Miss) => &[1, 2, 3, 28, 7, 23],
-            (false, Workload::Firewall | Workload::Drop, _) => &[1, 2, 4, 28, 8, 25, 23],
-            (false, Workload::Tx, _) => &[1, 2, 5, 28, 27, 23],
+            (false, Workload::Firewall, Stimulus::Miss) => {
+                &[1, 2, HELPER_ENTER, HELPER_LEAVE, 3, 28, 7, 23]
+            }
+            (false, Workload::Firewall, _) => &[1, 2, HELPER_ENTER, HELPER_LEAVE, 4, 28, 8, 25, 23],
+            (false, Workload::Drop, _) => &[1, 2, 4, 28, 8, 25, 23],
+            (false, Workload::Tx, _) => &[1, 2, HELPER_ENTER, HELPER_LEAVE, 5, 28, 27, 23],
         };
         self.complete()
             && self
@@ -1473,6 +1503,11 @@ impl DutTrace {
                 .iter()
                 .map(|event| (event.id, event.probe_seq))
                 .eq(expected.iter().map(|&id| (id, Some(1))))
+            && self
+                .events
+                .iter()
+                .filter(|event| matches!(event.id, HELPER_ENTER | HELPER_LEAVE))
+                .all(|event| event.arg0 == 1 && event.arg1 == 0)
     }
 
     fn decode(
@@ -1527,7 +1562,7 @@ impl DutTrace {
             let probe = u64_at(at + 16);
             let socket = (15..=21).contains(&id);
             ensure!(
-                (1..=EVENT_NAMES.len() as i32).contains(&id)
+                trace_event_ids().any(|event| event == id)
                     && socket == hal
                     && context == if hal { 2 } else { 1 },
                 "unknown Trace event"
@@ -1668,7 +1703,7 @@ mod attribution_tests {
                     context: 1,
                     tick: sequence.to_string(),
                     probe_seq: Some(1),
-                    arg0: 0,
+                    arg0: i64::from(matches!(id, HELPER_ENTER | HELPER_LEAVE)),
                     arg1: 0,
                 })
                 .collect(),
@@ -1684,12 +1719,27 @@ mod attribution_tests {
         ));
         assert!(!trace(&[1, 2, 4, 8, 23]).proves_path(Workload::Drop, Stimulus::Tagged, false));
         assert!(!trace(&[1, 2, 6, 26, 8, 23]).proves_path(Workload::Drop, Stimulus::Tagged, false));
-        assert!(trace(&[1, 2, 3, 28, 7, 23]).proves_path(
+        assert!(!trace(&[1, 2, 3, 28, 7, 23]).proves_path(
             Workload::Firewall,
             Stimulus::Miss,
             false
         ));
-        assert!(trace(&[1, 2, 5, 28, 27, 23]).proves_path(Workload::Tx, Stimulus::Tagged, false));
+        let hit = trace(&[1, 2, 36, 37, 4, 28, 8, 25, 23]);
+        assert!(hit.proves_path(Workload::Firewall, Stimulus::Hit, false));
+        assert_eq!(
+            hit.helper_calls(),
+            [json!({"id":1,"probe_seq":1,"begin_tick":"2","end_tick":"3"})]
+        );
+        assert!(trace(&[1, 2, 36, 37, 3, 28, 7, 23]).proves_path(
+            Workload::Firewall,
+            Stimulus::Miss,
+            false
+        ));
+        assert!(trace(&[1, 2, 36, 37, 5, 28, 27, 23]).proves_path(
+            Workload::Tx,
+            Stimulus::Tagged,
+            false
+        ));
         assert!(!trace(&[1, 2, 5, 28, 12, 23]).proves_path(Workload::Tx, Stimulus::Tagged, false));
     }
 }

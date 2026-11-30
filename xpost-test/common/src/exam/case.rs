@@ -72,7 +72,7 @@ pub(super) async fn run_case(
     );
     let mut client = database.connect().await?;
     let run = Uuid::new_v4();
-    let profile = protocol::digest(b"case-aot-trace-v0.1.1");
+    let profile = protocol::digest(format!("case-aot-trace-{}", super::medium::RELEASE).as_bytes());
     let attempt = match Attempt::start(
         &mut client,
         run,

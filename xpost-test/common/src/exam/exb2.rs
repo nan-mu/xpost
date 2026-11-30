@@ -1,11 +1,11 @@
-//! Medium EXB2 inputs and independent expected responses from v0.1.1.
+//! EXB2 inputs and independent expected responses.
 //!
 //! One sample invokes the engine once with the whole 8258-byte buffer.
 //! Both the input and output digests include the scratch and padding.
 
 use serde_json::{Value, json};
 
-pub(super) const HAL_PROGRAMS: [&str; 8] = [
+pub(super) const PROGRAMS: [&str; 8] = [
     "noop",
     "prime",
     "log2",
@@ -15,12 +15,8 @@ pub(super) const HAL_PROGRAMS: [&str; 8] = [
     "strcmp",
     "matmul",
 ];
-pub(super) fn xdp_programs() -> &'static [&'static str] {
-    &HAL_PROGRAMS[..HAL_PROGRAMS.len() - 1]
-}
-
 pub(super) fn task(program: &str) -> usize {
-    HAL_PROGRAMS
+    PROGRAMS
         .iter()
         .position(|&name| name == program)
         .expect("planned EXB2 workload")
@@ -187,13 +183,13 @@ mod tests {
 
     #[test]
     fn full_sampling_changes_identity_without_changing_workload_vectors() {
-        let medium = conditions(Sampling::MEDIUM, xdp_programs());
-        let full = conditions(Sampling::FULL, xdp_programs());
+        let medium = conditions(Sampling::MEDIUM, &PROGRAMS);
+        let full = conditions(Sampling::FULL, &PROGRAMS);
         assert_eq!(medium["batches_per_program"], 2);
         assert_eq!(full["batches_per_program"], 500);
         assert_eq!(medium["runs_per_program"], 2);
         assert_eq!(full["runs_per_program"], 5);
-        for task in 0..xdp_programs().len() {
+        for task in 0..PROGRAMS.len() {
             let mut full_input = full["workloads"][task].as_object().unwrap().clone();
             assert_eq!(
                 full_input.remove("sampling"),
@@ -228,5 +224,20 @@ mod tests {
             &[0x44, 0x20, 0x82, 0x3c, 0x44, 0x20, 0x82, 0x3c]
         );
         assert!(output[72..].iter().all(|&b| b == 0xcc));
+    }
+
+    #[test]
+    fn matmul_complete_response_matches_the_pinned_producer_fixture() {
+        let (_, _, expected) = request(task("matmul"));
+        assert_eq!(expected.len(), BUF);
+        // libbpf-mcu v0.1.3 tests/fixtures/exb2/matmul.expected.bin.
+        assert_eq!(
+            crate::db::protocol::digest(&expected),
+            "d120e10dd238fb672275debbc681d5fa145d2d188411ca1b219af2b19c002e60"
+        );
+        assert_eq!(
+            &expected[96..112],
+            &[19, 0, 0, 0, 22, 0, 0, 0, 43, 0, 0, 0, 50, 0, 0, 0]
+        );
     }
 }
