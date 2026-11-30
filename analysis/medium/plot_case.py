@@ -34,6 +34,8 @@ def plot_case(data, output):
     if (last_a["version_marker"], first_b["version_marker"]) != (2, 1):
         raise ValueError("Case evidence does not show the A-to-B transition")
     first_b_ns = packet_ns(first_b)
+    reply_gap_ns = first_b_ns - packet_ns(last_a)
+    max_probe_gap_us = max(probe_interval_us)
     print(json.dumps({
         "run_id": run,
         "submitted": len(sends),
@@ -41,8 +43,11 @@ def plot_case(data, output):
         "loss": (len(sends) - len(replies)) / len(sends),
         "duplicates": len(packets) - len(replies),
         "out_of_order": sum(b["seq"] < a["seq"] for a, b in zip(packets, packets[1:])),
-        "max_observed_probe_gap_us": max(probe_interval_us, default=None),
-        "pcap_reply_gap_ns": first_b_ns - packet_ns(last_a),
+        "nominal_probe_interval_us": 2000,
+        "max_observed_probe_gap_us": max_probe_gap_us,
+        "pcap_reply_gap_ns": reply_gap_ns,
+        "reply_gap_minus_one_probe_gap_ns": max(0, reply_gap_ns - round(1000 * max_probe_gap_us)),
+        "uncertainty": "The reply gap includes probe spacing, Wi-Fi delay, and any unrelated losses.",
         "dut_publish_ticks": switch["publish_ticks"],
         "dut_control_ticks": switch["dut_end_tick"] - switch["dut_begin_tick"],
     }))

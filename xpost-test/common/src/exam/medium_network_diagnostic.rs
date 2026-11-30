@@ -82,16 +82,21 @@ impl Setting {
 async fn read_array<const N: usize>(agent: &AgentClient, name: &str) -> Result<[u64; N]> {
     let mut counts = [None; N];
     for entry in agent.get_map(name).await?.entries {
-        let slot = entry.key.parse::<usize>().context("TX ownership slot")?;
-        let cell = counts.get_mut(slot).context("unknown TX ownership slot")?;
+        let slot = entry
+            .key
+            .parse::<usize>()
+            .with_context(|| format!("{name} slot number"))?;
+        let cell = counts
+            .get_mut(slot)
+            .with_context(|| format!("unknown {name} slot {slot}"))?;
         ensure!(
             cell.replace(entry.value.parse()?).is_none(),
-            "duplicate TX ownership slot"
+            "duplicate {name} slot {slot}"
         );
     }
     let mut result = [0; N];
     for (i, count) in counts.into_iter().enumerate() {
-        result[i] = count.context("missing TX ownership slot")?;
+        result[i] = count.with_context(|| format!("missing {name} slot {i}"))?;
     }
     Ok(result)
 }
@@ -153,7 +158,21 @@ fn pairs(experiment: Workload) -> Vec<(i32, Setting, Setting)> {
     }
 }
 
+fn check_clock_probe(sample: [u64; 9]) -> Result<[u64; 9]> {
+    ensure!(
+        sample[8] == 2
+            && sample[0] > 0
+            && sample[4] > 0
+            && sample[5] > 0
+            && sample[6] > sample[4]
+            && sample[7] > sample[5],
+        "incomplete clock probe {sample:?}"
+    );
+    Ok(sample)
+}
+
 pub async fn run(cfg: &FileConfig) -> Result<()> {
+    const REPEATS: i32 = 3;
     let revision = super::super::medium::revision().context("build with xpost-test.fish")?;
     let endpoint = cfg
         .agent
@@ -173,27 +192,33 @@ pub async fn run(cfg: &FileConfig) -> Result<()> {
                 && image.slot == 0,
             "diagnostic binding is incompatible"
         );
-        deployments.push((experiment, image));
+        deployments.push((experiment, image, pairs(experiment)));
     }
+    let planned = deployments
+        .iter()
+        .map(|(_, _, conditions)| conditions.len() as i32 * REPEATS * 2)
+        .sum::<i32>();
     let settings = Database::load()?;
     let collection = settings.prepare_append_only().await?;
     collection.protect(async {
         let mut db = collection.connect().await?;
         let diagnostic_id = Uuid::new_v4();
         collection.lock_campaign(diagnostic_id).await?;
-        println!("XPOST_NETWORK_DIAGNOSTIC_START {}", json!({"id": diagnostic_id, "revision": revision}));
+        println!("XPOST_NETWORK_DIAGNOSTIC_START {}", json!({"id": diagnostic_id, "revision": revision, "planned": planned}));
         let link = Link::from_config(cfg)?;
         let mut order = 0;
         let mut completed = 0;
-        for (experiment, image) in deployments {
+        for (experiment, image, conditions) in deployments {
             agent.install_bound_image(&image, true).await?;
             agent.get_init().await?;
             qualify_group(cfg, &agent, experiment.name(), "aot").await?;
-                let clock_probe = if experiment == Workload::Tx {
-                    Some(read_array::<9>(&agent, "clock_probe").await?)
-                } else {
-                    None
-                };
+            let clock_probe = if experiment == Workload::Tx {
+                let measurement = read_array::<9>(&agent, "clock_probe").await?;
+                println!("XPOST_NETWORK_CLOCK {}", json!({"id": diagnostic_id, "sample": measurement}));
+                Some(check_clock_probe(measurement)?)
+            } else {
+                None
+            };
             let cell = Cell {
                 experiment, mode: "aot", variant: "metrics",
                 firmware: &image.firmware.firmware_profile,
@@ -205,13 +230,13 @@ pub async fn run(cfg: &FileConfig) -> Result<()> {
             } else {
                 Vec::new()
             };
-            for (rate, control, treatment) in pairs(experiment) {
+            for (rate, control, treatment) in conditions {
                 let comparison = if control.lookup_timing == treatment.lookup_timing {
                     "tx_copy"
                 } else {
                     "lookup_timing"
                 };
-                for repeat in 1..=3 {
+                for repeat in 1..=REPEATS {
                     // Alternate order to balance drift during the experiment.
                     let pair = if repeat % 2 == 1 { [control, treatment] } else { [treatment, control] };
                     for setting in pair {
@@ -222,7 +247,7 @@ pub async fn run(cfg: &FileConfig) -> Result<()> {
                             "diagnostic_id": diagnostic_id, "comparison": comparison, "pps": rate,
                             "lookup_timing": setting.lookup_timing, "tx_copy": setting.tx_copy,
                             "deployment": image, "firmware": cell.firmware, "firmware_sha256": cell.firmware_sha256,
-                                "clock_probe": clock_probe,
+                            "clock_probe": clock_probe,
                             "window_ns": cell.timing.window.as_nanos() as u64,
                             "drain_ns": cell.timing.observation.as_nanos() as u64,
                             "port": link.port, "stimulus_source_port": link.sport,
@@ -240,9 +265,9 @@ pub async fn run(cfg: &FileConfig) -> Result<()> {
             }
         }
         println!("XPOST_NETWORK_DIAGNOSTIC_SUMMARY {}", json!({
-            "id": diagnostic_id, "run_count": order, "complete": completed
+            "id": diagnostic_id, "planned": planned, "run_count": order, "complete": completed
         }));
-        ensure!(order == 48 && completed == order, "network diagnostic {diagnostic_id} is incomplete");
+        ensure!(order == planned && completed == planned, "network diagnostic {diagnostic_id} is incomplete");
         Ok(())
     }).await
 }
@@ -250,6 +275,18 @@ pub async fn run(cfg: &FileConfig) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn clock_probe_requires_both_completed_intervals() {
+        let complete = [16_000_000, 12, 26, 1, 101, 1616, 2001, 32016, 2];
+        assert_eq!(check_clock_probe(complete).unwrap(), complete);
+        let mut failed = complete;
+        failed[8] = 1;
+        assert!(check_clock_probe(failed).is_err());
+        failed[8] = 2;
+        failed[0] = 0;
+        assert!(check_clock_probe(failed).is_err());
+    }
 
     #[test]
     fn lookup_report_requires_both_firewall_classes_and_a_timer_sample_per_lookup() {

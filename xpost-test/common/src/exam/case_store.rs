@@ -148,27 +148,23 @@ impl Attempt {
     }
 
     async fn sends(&self, tx: &Transaction<'_>, data: &Evidence) -> Result<()> {
-        let insert = tx
-            .prepare(
-                "INSERT INTO release.bench_send_attempt
+        let rows = data
+            .sends
+            .iter()
+            .map(|send| {
+                json!({
+                    "seq": send.seq, "mono_ns": send.mono_ns.to_string(),
+                    "wall_ns": send.wall_ns.to_string(), "submitted": send.submitted,
+                    "payload": protocol::hex(&send.payload),
+                })
+            })
+            .collect::<Vec<_>>();
+        tx.execute("INSERT INTO release.bench_send_attempt
             (run_id,seq,mono_ns,wall_ns,submitted,traffic_class,payload)
-            VALUES($1,$2,$3::text::release.bench_u64,$4::text::release.bench_u64,$5,'probe',$6)",
-            )
-            .await?;
-        for send in &data.sends {
-            tx.execute(
-                &insert,
-                &[
-                    &self.run,
-                    &send.seq,
-                    &send.mono_ns.to_string(),
-                    &send.wall_ns.to_string(),
-                    &send.submitted,
-                    &send.payload,
-                ],
-            )
-            .await?;
-        }
+            SELECT $1,r.seq,r.mono_ns::release.bench_u64,r.wall_ns::release.bench_u64,
+                r.submitted,'probe',decode(r.payload,'hex')
+            FROM jsonb_to_recordset($2) AS r(seq bigint,mono_ns text,wall_ns text,submitted bool,payload text)",
+            &[&self.run, &Value::Array(rows)]).await?;
         if data.sends.iter().any(|send| send.error.is_some()) {
             self.artifact(
                 tx,

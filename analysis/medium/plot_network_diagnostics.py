@@ -29,6 +29,24 @@ def decode_report(hex_report):
     return {"counters": counters, "lookup": lookup}
 
 
+def clock_probe(sample):
+    hz, fastest, slowest, largest_us_read_delta, us100, ticks100, us2000, ticks2000, completed = sample
+    if hz <= 0 or completed != 2 or not 0 < us100 < us2000 or not 0 < ticks100 < ticks2000:
+        raise ValueError("Incomplete hardware clock probe")
+    return {
+        "raw_hz": hz,
+        "raw_tick_ns": 1e9 / hz,
+        "exported_tick_ns": 1000,
+        "read_pair_raw_ticks": [fastest, slowest],
+        "largest_us_read_delta": largest_us_read_delta,
+        "intervals": [
+            {"timer_group_nominal_us": period, "raw_elapsed_us": ticks * 1e6 / hz,
+             "exported_elapsed_us": observed}
+            for period, ticks, observed in ((100, ticks100, us100), (2000, ticks2000, us2000))
+        ],
+    }
+
+
 def paired_tx(rows, output):
     cases = defaultdict(dict)
     for row in rows:
@@ -87,5 +105,7 @@ if __name__ == "__main__":
     for row in rows:
         if row["report"] is not None:
             row["decoded"] = decode_report(row.pop("report"))
+        if row["condition"].get("clock_probe") is not None:
+            row["clock_calibration"] = clock_probe(row["condition"]["clock_probe"])
     args.decoded.write_text(json.dumps(rows, indent=2) + "\n")
     paired_tx(rows, args.figure)
