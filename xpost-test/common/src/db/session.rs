@@ -19,12 +19,17 @@ pub struct Collection<'a> {
 }
 
 enum Preparation {
+    #[allow(dead_code, reason = "retain the legacy reconciliation API for old workflows")]
     Reconcile,
     AppendOnly,
 }
 
 impl Database {
     /// Reconcile before new collection and keep the schema protected.
+    #[allow(
+        dead_code,
+        reason = "retain the legacy reconciliation API for old workflows"
+    )]
     pub async fn prepare(&self) -> Result<Collection<'_>> {
         self.prepare_with(Preparation::Reconcile).await
     }
