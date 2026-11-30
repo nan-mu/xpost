@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 use anyhow::{Context, Result, bail};
 use serde::Deserialize;
 
-use crate::release::{Mode, TAG};
+use crate::release::{Mode, Release, TAG};
 
 /// `{ cwd, command }` run before flash (paths relative to workspace root).
 #[derive(Debug, Clone, Deserialize, PartialEq, Eq)]
@@ -41,6 +41,8 @@ pub struct XdpProfile {
     pub program: String,
     /// `aot`, `jit`, or `rbpf`. No default.
     pub mode: Mode,
+    #[serde(default)]
+    pub release: Release,
     #[serde(default)]
     pub slot: u8,
     #[serde(default)]

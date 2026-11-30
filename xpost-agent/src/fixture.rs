@@ -176,6 +176,17 @@ impl Fixture {
                 }
             }
             Command::ExecBatchRead { offset, max_bytes } => {
+                if *offset == 0
+                    && std::env::var_os("XPOST_AGENT_TEST_LATE_READ").is_some()
+                    && !std::fs::read_to_string(&self.events)?.contains("late EXB2 reply queued")
+                {
+                    // A full-length frame is available after this deadline.
+                    self.event("late EXB2 reply queued")?;
+                    return Err(io::Error::new(
+                        io::ErrorKind::TimedOut,
+                        "fixture read timed out",
+                    ));
+                }
                 let start = *offset as usize;
                 let end = start + *max_bytes as usize;
                 let blob = EXB2

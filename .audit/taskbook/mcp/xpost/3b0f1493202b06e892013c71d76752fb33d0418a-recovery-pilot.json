@@ -1,0 +1,142 @@
+{
+  "scope": "Isolated TR3000 Medium rBPF strcmp recovery pilot",
+  "run_exit_code": 1,
+  "injected_failure": "The proxy withheld the first successful Metrics release ACK from the runner.",
+  "redaction": "Private proxy address in the first PostgreSQL issue string.",
+  "postgresql_readback": [
+    {
+      "run_id": "5ea19908-bd7a-4a60-a2b5-ff84bc11adcc",
+      "repeat_no": 1,
+      "phase": "pilot",
+      "status": "failed",
+      "boot_id": 2936026054,
+      "issues": [
+        "Metrics session: Metrics release: POST http://[pilot-proxy]/v1/perf/release: HTTP 502 Bad Gateway — injected loss of the Metrics release ACK"
+      ],
+      "plan_id": null,
+      "firmware_sha256": "529c0f3a3c50c58f818048cbbc73921c13b86aa1183453754d454b39bd927c1b",
+      "xdp_elf_sha256": "b78c36bb650eaf9355efb7a573e5155bace606d89f6b8065e299246cb61bfedf",
+      "batch_count": 3,
+      "completed_iterations": 3,
+      "begin_tick": 4663050,
+      "end_tick": 4664254,
+      "execution_return": 2,
+      "clock_domain": "dut",
+      "tick_hz": 1000000,
+      "tick_bits": 64,
+      "output_size_bytes": 8258,
+      "input_sha256": "4165f0d96cb46f9a2309714298eb45c2f99069cfd7f18a8ba1aff938e27e23e0",
+      "expected_sha256": "efda8be4c67f195977a44fec55aadb9c78a26e70c52a12b66fc5846e2b80114a",
+      "actual_sha256": "efda8be4c67f195977a44fec55aadb9c78a26e70c52a12b66fc5846e2b80114a",
+      "bytes_match": true,
+      "baseline_snapshot_id": "8520eeba-0367-4d7f-94f4-a66cdc142bb8",
+      "baseline_artifact_id": "22077c8b-e180-4aa2-83e9-fccaaf1a4a3a",
+      "baseline_epoch": 1,
+      "baseline_tick": 3346555,
+      "final_snapshot_id": "eea45cd7-721d-4c13-9bde-ade68923558e",
+      "final_artifact_id": "844ec66a-f863-4687-9875-49b99b104054",
+      "final_epoch": 1,
+      "final_tick": 5034441,
+      "qualified": false
+    },
+    {
+      "run_id": "e1be7ee1-038e-4943-b9df-3c2fd7b26e55",
+      "repeat_no": 2,
+      "phase": "pilot",
+      "status": "complete",
+      "boot_id": 918472028,
+      "issues": [],
+      "plan_id": null,
+      "firmware_sha256": "529c0f3a3c50c58f818048cbbc73921c13b86aa1183453754d454b39bd927c1b",
+      "xdp_elf_sha256": "b78c36bb650eaf9355efb7a573e5155bace606d89f6b8065e299246cb61bfedf",
+      "batch_count": 3,
+      "completed_iterations": 3,
+      "begin_tick": 4631204,
+      "end_tick": 4632408,
+      "execution_return": 2,
+      "clock_domain": "dut",
+      "tick_hz": 1000000,
+      "tick_bits": 64,
+      "output_size_bytes": 8258,
+      "input_sha256": "4165f0d96cb46f9a2309714298eb45c2f99069cfd7f18a8ba1aff938e27e23e0",
+      "expected_sha256": "efda8be4c67f195977a44fec55aadb9c78a26e70c52a12b66fc5846e2b80114a",
+      "actual_sha256": "efda8be4c67f195977a44fec55aadb9c78a26e70c52a12b66fc5846e2b80114a",
+      "bytes_match": true,
+      "baseline_snapshot_id": "291e49db-2bc9-47f7-adef-216191422cfe",
+      "baseline_artifact_id": "95457ad2-9ef1-4813-9089-c94863df4e06",
+      "baseline_epoch": 1,
+      "baseline_tick": 3324721,
+      "final_snapshot_id": "2fd2ddc0-1e7f-4dcb-b620-945f71a02d61",
+      "final_artifact_id": "994a7dfe-2c64-4193-9a48-ebf002d465cd",
+      "final_epoch": 1,
+      "final_tick": 6264795,
+      "qualified": true
+    }
+  ],
+  "proxy_observations": [
+    {
+      "pilot_batch": 1,
+      "boot_id": 2936026054,
+      "begin_tick": 4663050,
+      "end_tick": 4664254,
+      "execution_return": 2
+    },
+    {
+      "injected_lost_release_ack_epoch": 1
+    },
+    {
+      "pilot_batch": 2,
+      "boot_id": 918472028,
+      "begin_tick": 4631204,
+      "end_tick": 4632408,
+      "execution_return": 2,
+      "observed_host_hold_us": 1260043
+    }
+  ],
+  "agent_device_actions": [
+    {
+      "action": "enter_download",
+      "start_unix_us": 1795910308372116,
+      "duration_us": 382072,
+      "ok": true
+    },
+    {
+      "action": "reset_to_app",
+      "start_unix_us": 1795910332485723,
+      "duration_us": 314123,
+      "ok": true
+    },
+    {
+      "action": "enter_download",
+      "start_unix_us": 1795910338143967,
+      "duration_us": 383023,
+      "ok": true
+    },
+    {
+      "action": "reset_to_app",
+      "start_unix_us": 1795910362251939,
+      "duration_us": 320229,
+      "ok": true
+    }
+  ],
+  "agent_transcript_excerpt": [
+    "2026-11-28T23:58:28.372Z FLASH begin attest deployment",
+    "2026-11-28T23:58:52.878Z [uart] INFO - EXB2 load slot=0 boot=2936026054 us=3706",
+    "2026-11-28T23:58:55.876Z FLASH end attest deployment",
+    "2026-11-28T23:58:55.940Z [uart] OK get xdp 2936026054 255 0 1 0 0 0 0 0",
+    "2026-11-28T23:58:57.354Z [uart] OK exec batch invoke 2936026054 4663050 4664254 2",
+    "2026-11-28T23:58:57.705Z [uart] OK exec batch read 66",
+    "2026-11-28T23:58:57.727Z [uart] OK perf freeze 5034441 0 510 2369911724",
+    "2026-11-28T23:58:57.770Z [uart] OK perf release",
+    "2026-11-28T23:58:57.778Z [cmd] ← OK perf release",
+    "2026-11-28T23:58:58.143Z FLASH begin attest deployment",
+    "2026-11-28T23:59:22.650Z [uart] INFO - EXB2 load slot=0 boot=918472028 us=3707",
+    "2026-11-28T23:59:25.643Z FLASH end attest deployment",
+    "2026-11-28T23:59:25.709Z [uart] OK get xdp 918472028 255 0 1 0 0 0 0 0",
+    "2026-11-28T23:59:27.098Z [uart] OK exec batch invoke 918472028 4631204 4632408 2",
+    "2026-11-28T23:59:27.453Z [uart] OK exec batch read 66",
+    "2026-11-28T23:59:28.763Z [uart] OK perf freeze 6264795 0 510 2965090207",
+    "2026-11-28T23:59:28.828Z [uart] OK perf release",
+    "2026-11-28T23:59:28.836Z [cmd] ← OK perf release"
+  ]
+}

@@ -72,8 +72,11 @@ pub struct SerialHandler {
 impl SerialHandler {
     /// Resolve USB port, bind App + flash worker (no long-lived fd on the port).
     pub fn open(opts: OpenOptions<'_>) -> io::Result<Self> {
-        let port = Arc::new(Port::resolve(opts.port, opts.chip)?);
         let record = SharedRecordInner::create_rotating(opts.log_dir, opts.tee_stdout)?;
+        let port = Arc::new(
+            Port::resolve(opts.port, opts.chip)?
+                .with_action_log(opts.log_dir.join("deployment.jsonl")),
+        );
         let flash = flash::spawn(opts.flash, Arc::clone(&port), Arc::clone(&record));
         Ok(Self {
             link: AppLink::Usb(port),

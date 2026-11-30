@@ -125,6 +125,7 @@ impl AppState {
                     ok: true,
                     message: reply.message,
                     flash: reply.flash,
+                    prepared: None,
                 })
             }
             Err(error) => Json(ApiResp::err(format!("{error:#}"))),
@@ -138,6 +139,8 @@ struct ApiResp {
     message: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     flash: Option<ops::FlashIdentity>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    prepared: Option<crate::deployment::PreparedInfo>,
 }
 
 impl ApiResp {
@@ -146,6 +149,7 @@ impl ApiResp {
             ok: true,
             message: message.into(),
             flash: None,
+            prepared: None,
         }
     }
     fn err(e: impl std::fmt::Display) -> Self {
@@ -153,6 +157,7 @@ impl ApiResp {
             ok: false,
             message: e.to_string(),
             flash: None,
+            prepared: None,
         }
     }
 }
@@ -161,6 +166,13 @@ impl ApiResp {
 struct FlashByNameBody {
     name: String,
     expected_sha256: Option<String>,
+    image: Option<PlannedImageBody>,
+}
+
+#[derive(Deserialize)]
+struct PlannedImageBody {
+    profile: String,
+    sha256: String,
 }
 
 #[derive(Deserialize)]
@@ -170,6 +182,7 @@ struct FlashXdpBody {
     slot: Option<u8>,
     firmware: Option<String>,
     expected_sha256: Option<String>,
+    expected_container_sha256: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -462,7 +475,11 @@ async fn v1_xdp_preflight(
     })
     .await
     {
-        Ok(Ok(report)) => Json(ApiResp::ok(report.container_sha256)),
+        Ok(Ok(report)) => {
+            let mut response = ApiResp::ok(report.container_sha256.clone());
+            response.prepared = Some(report);
+            Json(response)
+        }
         Ok(Err(error)) => Json(ApiResp::err(format!("{error:#}"))),
         Err(error) => Json(ApiResp::err(format!("join: {error}"))),
     }
@@ -485,6 +502,10 @@ async fn v1_flash_fw(
             shared.as_ref(),
             &name,
             body.expected_sha256.as_deref(),
+            body.image.as_ref().map(|image| ops::PlannedImage {
+                profile: &image.profile,
+                sha256: &image.sha256,
+            }),
             "http",
         )
     })
@@ -497,8 +518,12 @@ async fn v1_flash_xdp(State(st): State<AppState>, Json(body): Json<FlashXdpBody>
     let slot = body.slot;
     st.reply(move || {
         let planned = match (body.firmware.as_deref(), body.expected_sha256.as_deref()) {
-            (Some(firmware), Some(sha256)) => Some(ops::XdpTarget { firmware, sha256 }),
-            (None, None) => None,
+            (Some(firmware), Some(sha256)) => Some(ops::XdpTarget {
+                firmware,
+                sha256,
+                container_sha256: body.expected_container_sha256.as_deref(),
+            }),
+            (None, None) if body.expected_container_sha256.is_none() => None,
             _ => bail!("firmware and expected_sha256 must be provided together"),
         };
         ops::flash_xdp_checked(shared.as_ref(), &name, slot, planned, "http")

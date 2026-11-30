@@ -260,4 +260,14 @@ with tempfile.TemporaryDirectory(prefix="xpost-agent-serve-") as temp:
         unknown = cli(base, "exec", "batch", "--input-hex", EXB2.hex(), success=False)
         assert "EXB2 invocation outcome unknown" in unknown["message"]
         assert events().count("exec invoke") == 1
+    before = len(events())
+    with daemon(a, {**env, "XPOST_AGENT_TEST_LATE_READ": "1"}) as (_, base):
+        expired = cli(base, "exec", "batch", "--input-hex", EXB2.hex(), success=False)
+        assert "read EXB2 result at offset 0 after invoke" in expired["message"]
+        assert "late EXB2 reply queued" in events()
+        # The next command would receive the same length and reply type.
+        blocked = cli(base, "exec", "batch", "--input-hex", EXB2.hex(), success=False)
+        assert "needs a device reset and deployment attestation" in blocked["message"]
+        assert events()[before:].count("exec invoke") == 1
+        assert events()[before:].count("exec reset") == 1
     print("Board Info failure, alias lock release, HTTP timeout and busy/idle, SIGTERM drain, and EXB2 unknown outcome passed")

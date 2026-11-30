@@ -105,24 +105,33 @@ async fn main(spawner: Spawner) -> ! {
             ReportItem::Map(ty, name) => info!("report map {ty:?} {name}"),
         }
     }
-    if n_images > 0 {
+    let resident = if n_images > 0 {
         #[cfg(feature = "diag")]
         let map_bindings = Some(&maps);
         #[cfg(not(feature = "diag"))]
         let map_bindings = None;
+        let started = exec_metrics::now();
         match rt.switch(0, 0, map_bindings) {
-            Ok(()) => info!("xdp switched, not leased"),
-            Err(e) => error!("xdp switch failed: {e:?}"),
+            Ok(()) => {
+                let elapsed = exec_metrics::now() - started;
+                info!("EXB2 load slot=0 boot={boot_id} us={elapsed}");
+                true
+            }
+            Err(e) => {
+                error!("xdp switch failed: {e:?}");
+                false
+            }
         }
     } else {
-        error!("xdp cold empty — flash an xdp image into the xdp partition");
-    }
+        error!("EXB2 has no cold image");
+        false
+    };
     drop(rt);
     drop(maps);
 
     // The single serial task owns the staging buffer for the rest of this boot.
     let batch = unsafe { &mut *addr_of_mut!(EXEC_BATCH) };
-    spawner.spawn(control_serial(usb_rx, batch, boot_id).unwrap());
+    spawner.spawn(control_serial(usb_rx, batch, boot_id, resident).unwrap());
 
     loop {
         Timer::after(Duration::from_secs(60)).await;
@@ -134,6 +143,7 @@ serial_task! {
         rx: esp_hal::usb_serial_jtag::UsbSerialJtagRx<'static, esp_hal::Blocking>,
         batch: &'static mut ExecBatch,
         boot_id: u32,
+        resident: bool,
     ) {
         let mut rx = rx;
         let builder = SerialHandler::builder(
@@ -154,6 +164,25 @@ serial_task! {
         })
         .on_disable_xdp(|reply: ReplyWriter<'_>| match app_ctrl::disable_xdp() {
             Ok(()) => reply.ok(OkReply::DisableXdp),
+            Err(e) => reply_xdp_err(reply, e),
+        })
+        .on_get_xdp_status(move |reply: ReplyWriter<'_>| match app_ctrl::xdp_status() {
+            Ok(status) => {
+                // EXB2 selects one image at boot. Generation 1 identifies the
+                // resident selection while it is between invocation leases.
+                let active = status.active_slot.map_or(255, |slot| slot as u8);
+                reply.ok(OkReply::GetXdpStatus {
+                    boot_id,
+                    active_slot: active,
+                    staged_slot: if resident && active == 255 { 0 } else { 255 },
+                    generation: u32::from(resident),
+                    updating: u8::from(status.updating),
+                    severe: u8::from(status.severe),
+                    quiesce_drop: status.quiesce_drop,
+                    quiesce_pass: status.quiesce_pass,
+                    last_error: status.last_error,
+                });
+            }
             Err(e) => reply_xdp_err(reply, e),
         })
         .on_exec_batch(move |command, reply| batch.handle(command, reply, boot_id, run_exec_batch));

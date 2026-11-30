@@ -14,7 +14,9 @@ use xpost_serial::client::FirmwareExpectation;
 use xpost_serial::client::flash::{DEFAULT_XDP_PARTITION, XdpTable, xdp_table_from_bin};
 
 use crate::profiles::{FwProfile, XdpProfile, abs_under_root};
-use crate::release::{Deployment, DeploymentInfo, Mode, ProgramArchive, TAG, format_sha256};
+use crate::release::{
+    Deployment, DeploymentInfo, Mode, ProgramArchive, ReleaseImage, TAG, format_sha256,
+};
 
 pub struct Target {
     pub snapshot: FirmwareExpectation,
@@ -41,7 +43,8 @@ impl Target {
     pub fn prepare(&self, deployment: Deployment, profile: &XdpProfile) -> Result<PreparedImage> {
         self.prepare_inner(deployment, profile).with_context(|| {
             format!(
-                "libbpf-mcu {TAG} program {} mode {} profile {}",
+                "libbpf-mcu {} program {} mode {} profile {}",
+                profile.release.tag(),
                 profile.program,
                 profile.mode.as_str(),
                 profile.name
@@ -107,73 +110,59 @@ impl Target {
             profile.mode.as_str()
         );
         ensure!(
-            deployment.info.mode == profile.mode && deployment.info.program == profile.program,
+            deployment.info.mode == profile.mode
+                && deployment.info.program == profile.program
+                && deployment.info.release == profile.release.tag(),
             "release deployment identity does not match the profile"
         );
-        let container = deployment.container;
-        ensure!(
-            container.helper_address == map.helper_addr as usize,
-            "firmware helper at {:#x}; release deployment uses {:#x}",
-            map.helper_addr,
-            container.helper_address
-        );
-        let same_slot = container.slot_address == address as usize;
-        let payload_sha256 = format_sha256(&container.digest);
-        if !same_slot
-            && profile.mode != Mode::Rbpf
-            && !verified_case_slot_b(
+        let (bytes, payload_sha256) = match deployment.image {
+            ReleaseImage::Portable { alignment } => {
+                ensure!(
+                    address % alignment == 0,
+                    "SRAM slot must align to {alignment} bytes"
+                );
+                let slot_end = address
+                    .checked_add(capacity)
+                    .context("invalid SRAM slot range")?;
+                ensure!(
+                    !(address..slot_end).contains(&map.helper_addr),
+                    "SRAM slot overlaps the helper dispatcher"
+                );
+                let bytes = bind_payload(
+                    &deployment.bytes,
+                    profile,
+                    address,
+                    capacity,
+                    map.helper_addr,
+                    Vec::new(),
+                )?;
+                let xpost_elf::ScanOutcome::Ok(bound) =
+                    xpost_elf::scan_at(&mut bytes.as_slice(), 0)
+                else {
+                    bail!("invalid bound XDP ELF");
+                };
+                let digest = format_sha256(&bound.digest);
+                ensure!(
+                    bound.file_len == bytes.len()
+                        && bound.name.as_str() == profile.name
+                        && bound.slot_address == address as usize
+                        && bound.helper_address == map.helper_addr as usize
+                        && bound.image_size == deployment.bytes.len()
+                        && bound.maps.is_empty()
+                        && digest == deployment.info.release_sha256,
+                    "bound XDP ELF metadata or payload mismatch"
+                );
+                (bytes, digest)
+            }
+            ReleaseImage::Linked(container) => bind_linked(
                 &deployment.info,
-                &container,
-                &payload_sha256,
+                deployment.bytes,
+                container,
+                profile,
                 address,
                 capacity,
-                map.slot_addr,
-                map.slot_len,
-            )
-        {
-            bail!(
-                "slot {} at {address:#x}; release deployment links at {:#x}. No relocation data or matching payload and layout evidence is available",
-                profile.slot,
-                container.slot_address
-            );
-        }
-        ensure!(
-            container.image_size <= capacity as usize,
-            "image size {} exceeds SRAM slot capacity {capacity}",
-            container.image_size
-        );
-        let bytes = if same_slot && container.name.as_str() == profile.name {
-            deployment.bytes
-        } else {
-            // For this release, rBPF carries map indexes in its instructions.
-            // Moving those instructions leaves map resolution to the interpreter.
-            // Verified case AOT images also retain their exact payload on slot B.
-            let maps = container
-                .maps
-                .into_iter()
-                .map(|entry| MapDescriptorV0 {
-                    name: entry.name,
-                    map_type: entry.map_type,
-                    len: entry.len,
-                    map_vma: entry.vma,
-                    key_layout: entry.key,
-                    value_layout: entry.value,
-                })
-                .collect();
-            let metadata = ImageMetadataV0 {
-                slot_address: address,
-                helper_address: map.helper_addr,
-                machine: 1,
-                name: profile
-                    .name
-                    .as_str()
-                    .try_into()
-                    .map_err(|_| anyhow::anyhow!("invalid XDP alias"))?,
-                maps,
-            };
-            let image = &deployment.bytes[container.image_offset..][..container.image_size];
-            build_container(image, &metadata, Some(capacity))
-                .map_err(|error| anyhow::anyhow!("encode XDP ELF for alias: {error:?}"))?
+                &map,
+            )?,
         };
         ensure!(
             bytes.len() <= table.image_capacity,
@@ -200,6 +189,89 @@ impl Target {
     }
 }
 
+fn bind_linked(
+    info: &DeploymentInfo,
+    bytes: Vec<u8>,
+    container: ParsedContainer,
+    profile: &XdpProfile,
+    address: u32,
+    capacity: u32,
+    map: &xpost_elf::MemMapV0,
+) -> Result<(Vec<u8>, String)> {
+    ensure!(
+        container.helper_address == map.helper_addr as usize,
+        "firmware helper at {:#x}; release deployment uses {:#x}",
+        map.helper_addr,
+        container.helper_address
+    );
+    let same_slot = container.slot_address == address as usize;
+    let payload_sha256 = format_sha256(&container.digest);
+    if !same_slot
+        && profile.mode != Mode::Rbpf
+        && !verified_case_slot_b(
+            info,
+            &container,
+            &payload_sha256,
+            address,
+            capacity,
+            map.slot_addr,
+            map.slot_len,
+        )
+    {
+        bail!(
+            "slot {} at {address:#x}; release deployment links at {:#x}. No relocation data or matching payload and layout evidence is available",
+            profile.slot,
+            container.slot_address
+        );
+    }
+    ensure!(
+        container.image_size <= capacity as usize,
+        "image size {} exceeds SRAM slot capacity {capacity}",
+        container.image_size
+    );
+    let bytes = if same_slot && container.name.as_str() == profile.name {
+        bytes
+    } else {
+        // For this release, rBPF carries map indexes in its instructions.
+        // Moving those instructions leaves map resolution to the interpreter.
+        // Verified case AOT images also retain their exact payload on slot B.
+        let maps = container.maps.into_iter().map(|entry| MapDescriptorV0 {
+            name: entry.name,
+            map_type: entry.map_type,
+            len: entry.len,
+            map_vma: entry.vma,
+            key_layout: entry.key,
+            value_layout: entry.value,
+        });
+        let image = &bytes[container.image_offset..][..container.image_size];
+        bind_payload(image, profile, address, capacity, map.helper_addr, maps)?
+    };
+    Ok((bytes, payload_sha256))
+}
+
+fn bind_payload(
+    image: &[u8],
+    profile: &XdpProfile,
+    address: u32,
+    capacity: u32,
+    helper_address: u32,
+    maps: impl IntoIterator<Item = MapDescriptorV0>,
+) -> Result<Vec<u8>> {
+    let metadata = ImageMetadataV0 {
+        slot_address: address,
+        helper_address,
+        machine: 1,
+        name: profile
+            .name
+            .as_str()
+            .try_into()
+            .map_err(|_| anyhow::anyhow!("invalid XDP alias"))?,
+        maps: maps.into_iter().collect(),
+    };
+    build_container(image, &metadata, Some(capacity))
+        .map_err(|error| anyhow::anyhow!("encode XDP ELF: {error:?}"))
+}
+
 fn verified_case_slot_b(
     info: &DeploymentInfo,
     container: &ParsedContainer,
@@ -215,7 +287,7 @@ fn verified_case_slot_b(
         "case_mark" => "7d74289e391827fedef4a6d56f62412323de79ab34dd87037721c2fb7a7464f5",
         _ => return false,
     };
-    TAG == "v0.1.1"
+    info.release == TAG
         && info.mode == Mode::Aot
         && payload_sha256 == expected
         && container.image_size == 432
@@ -247,13 +319,14 @@ pub struct PreparedImage {
 }
 
 pub fn prepare(root: &Path, target: &Target, profile: &XdpProfile) -> Result<PreparedImage> {
-    let archive = ProgramArchive::open(root, &profile.program).with_context(|| {
-        format!(
-            "mode {} for profile {}",
-            profile.mode.as_str(),
-            profile.name
-        )
-    })?;
+    let archive =
+        ProgramArchive::open(root, profile.release, &profile.program).with_context(|| {
+            format!(
+                "mode {} for profile {}",
+                profile.mode.as_str(),
+                profile.name
+            )
+        })?;
     let deployment = archive.deployment(profile.mode)?;
     target.prepare(deployment, profile)
 }

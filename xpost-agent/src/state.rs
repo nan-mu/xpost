@@ -133,6 +133,7 @@ pub struct AgentState {
     pub profiles: Profiles,
     pub root: PathBuf,
     pub last_noisy_log: Option<Instant>,
+    pub exec_recovery_required: bool,
 }
 
 pub type SharedState = Arc<Mutex<AgentState>>;
@@ -149,6 +150,7 @@ pub fn open(root: PathBuf, profiles: Profiles, log_dir: &Path) -> Result<SharedS
         profiles,
         root,
         last_noisy_log: None,
+        exec_recovery_required: false,
     })))
 }
 

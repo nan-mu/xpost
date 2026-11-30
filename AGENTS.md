@@ -28,7 +28,7 @@ Do not record ordinary code facts as user decisions.
 
 Read [Deployment design](docs/deployment-design.md) when changing release selection, firmware binding, cold installation, or SRAM preload.
 
-The Agent uses `libbpf-mcu v0.1.1` and the pinned asset digests.
+Use the release and pinned asset digests for the target profile.
 Use the v3 index to select deployment members.
 The Agent does not build XDP.
 Use `fw.artifact` for the linked Firmware ELF.

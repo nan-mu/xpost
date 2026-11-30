@@ -268,3 +268,24 @@ Initialize an empty schema. Check an existing schema without changing its tables
 This limit overrides general Protocol V1 reconciliation for this collection.
 
 Reason. The PR #42 revision authorizes automatic Full collection for the eight HAL workloads.
+
+## 2026-11-29 Standalone XPOST EXB2 Full collection
+
+Use libbpf-mcu v0.1.2 for the EXB2 XDP profiles.
+Keep the configured release for other profiles.
+Measure five runs per workload in each of AOT, JIT, and rBPF.
+Use 100 batches per run and three rounds per batch.
+Store the results in `experiments.release` with append-only preparation.
+This extends the standalone Full collection rule to the three XPOST modes.
+Keep the earlier HAL collection and records.
+
+Reason. The `mcp/xpost:pr47` taskbook requests a comparison across the seven common workloads.
+
+## 2026-11-29 EXB2 HAL timing comparison
+
+Report the seven common workloads alongside the existing HAL Full records.
+Label each timing boundary.
+Cite the applicable run IDs.
+Use a shared timing boundary for speedup calculations.
+
+Reason. The review found that HAL includes validation and response publication. XPOST measures the engine call. The maintainer chose to report the existing measurements.

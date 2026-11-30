@@ -12,8 +12,39 @@ use sha2::{Digest, Sha256};
 pub const TAG: &str = "v0.1.1";
 pub const COMMIT: &str = "07a4ea9a81a7fedf7bef2d6ced8d7fcfcccfd113";
 const REPOSITORY: &str = "nan-mu/libbpf-mcu";
-const ASSETS: &str = include_str!("libbpf-mcu-v0.1.1.sha256");
 const MAX_ARCHIVE_BYTES: u64 = 1024 * 1024;
+
+#[derive(Clone, Copy, Debug, Default, Deserialize, Eq, PartialEq)]
+pub enum Release {
+    #[default]
+    #[serde(rename = "v0.1.1")]
+    Linked,
+    #[serde(rename = "v0.1.2")]
+    Portable,
+}
+
+impl Release {
+    pub const fn tag(self) -> &'static str {
+        match self {
+            Self::Linked => TAG,
+            Self::Portable => "v0.1.2",
+        }
+    }
+
+    const fn commit(self) -> &'static str {
+        match self {
+            Self::Linked => COMMIT,
+            Self::Portable => "ce6693a5aa8c8dea259e28e5aa4521a162f7f671",
+        }
+    }
+
+    const fn assets(self) -> &'static str {
+        match self {
+            Self::Linked => include_str!("libbpf-mcu-v0.1.1.sha256"),
+            Self::Portable => include_str!("libbpf-mcu-v0.1.2.sha256"),
+        }
+    }
+}
 
 pub const PROGRAMS: [&str; 12] = [
     "firewall",
@@ -81,8 +112,11 @@ struct DeploymentRecord {
     name: String,
     role: String,
     format: String,
-    elf: Member,
+    elf: Option<Member>,
     object: Option<Member>,
+    image: Option<Member>,
+    layout: Option<Member>,
+    fixup_sites: Option<Vec<u32>>,
 }
 
 #[derive(Deserialize)]
@@ -96,10 +130,13 @@ pub struct ProgramArchive {
     file: tempfile::NamedTempFile,
     index: Index,
     asset_sha256: &'static str,
+    release: Release,
 }
 
 #[derive(Serialize)]
 pub struct DeploymentInfo {
+    pub release: &'static str,
+    pub release_commit: &'static str,
     pub program: String,
     pub mode: Mode,
     pub member: String,
@@ -114,27 +151,54 @@ pub struct DeploymentInfo {
 pub struct Deployment {
     pub info: DeploymentInfo,
     pub bytes: Vec<u8>,
-    pub container: xpost_elf::ParsedContainer,
+    pub image: ReleaseImage,
+}
+
+pub enum ReleaseImage {
+    Linked(xpost_elf::ParsedContainer),
+    Portable { alignment: u32 },
+}
+
+#[derive(Deserialize)]
+struct PortableLayout {
+    schema: String,
+    program: String,
+    mode: String,
+    base: u32,
+    entry_offset: u32,
+    alignment: u32,
+    regions: Vec<Region>,
+    maps: Vec<serde_json::Value>,
+    fixups: Vec<serde_json::Value>,
+}
+
+#[derive(Deserialize)]
+struct Region {
+    kind: String,
+    offset: usize,
+    size: usize,
+    alignment: usize,
 }
 
 impl ProgramArchive {
-    pub fn open(root: &Path, program: &str) -> Result<Self> {
-        Self::open_inner(root, program)
-            .with_context(|| format!("{REPOSITORY} {TAG} program {program}"))
+    pub fn open(root: &Path, release: Release, program: &str) -> Result<Self> {
+        Self::open_inner(root, release, program)
+            .with_context(|| format!("{REPOSITORY} {} program {program}", release.tag()))
     }
 
-    fn open_inner(root: &Path, program: &str) -> Result<Self> {
+    fn open_inner(root: &Path, release: Release, program: &str) -> Result<Self> {
         let asset_name = format!("{program}.7z");
-        let asset_sha256 = ASSETS
+        let asset_sha256 = release
+            .assets()
             .lines()
             .filter_map(|line| line.split_once("  "))
             .find_map(|(digest, name)| (name == asset_name).then_some(digest))
             .context("program archive is absent from the pinned release")?;
-        let cache = cache_directory(root)?;
+        let cache = cache_directory(root, release)?;
         let cache_path = cache.join(format!("{asset_sha256}.7z"));
         let (bytes, downloaded) = match read_cache(&cache_path)? {
             Some(bytes) => (bytes, false),
-            None => (download_archive(&asset_name)?, true),
+            None => (download_archive(release, &asset_name)?, true),
         };
         ensure!(
             digest(&bytes) == asset_sha256,
@@ -182,13 +246,15 @@ impl ProgramArchive {
             file,
             index,
             asset_sha256,
+            release,
         })
     }
 
     pub fn deployment(&self, mode: Mode) -> Result<Deployment> {
         self.deployment_inner(mode).with_context(|| {
             format!(
-                "{REPOSITORY} {TAG} program {} mode {}",
+                "{REPOSITORY} {} program {} mode {}",
+                self.release.tag(),
                 self.index.program,
                 mode.as_str()
             )
@@ -203,10 +269,6 @@ impl ProgramArchive {
             .iter()
             .find(|row| row.name == mode.index_name())
             .with_context(|| format!("no {} deployment in the v3 index", mode.index_name()))?;
-        ensure!(
-            row.role == "xpost_container" && row.format == "xpost-compact-elf-v0",
-            "invalid deployment role or format"
-        );
         match (mode, &row.object) {
             (Mode::Aot, Some(member)) => {
                 let path = format!("objects/{program}_rv32.o");
@@ -216,23 +278,37 @@ impl ProgramArchive {
             (Mode::Aot, None) | (_, Some(_)) => bail!("invalid native object record"),
             (_, None) => {}
         }
+        if self.release == Release::Portable {
+            return self.portable_deployment(mode, row);
+        }
+        ensure!(
+            row.role == "xpost_container"
+                && row.format == "xpost-compact-elf-v0"
+                && row.image.is_none()
+                && row.layout.is_none()
+                && row.fixup_sites.is_none(),
+            "invalid linked deployment role, format, or members"
+        );
+        let member = row.elf.as_ref().context("missing indexed XDP ELF")?;
         let expected = format!("containers/{program}-vm-{}.elf", mode.suffix());
-        let bytes = checked_member(self.file.path(), &row.elf, &expected)?;
+        let bytes = checked_member(self.file.path(), member, &expected)?;
         let xpost_elf::ScanOutcome::Ok(container) = xpost_elf::scan_at(&mut bytes.as_slice(), 0)
         else {
-            bail!("invalid XDP ELF in {}", row.elf.path);
+            bail!("invalid XDP ELF in {}", member.path);
         };
         ensure!(
             container.file_len == bytes.len() && container.name.as_str() == program,
             "XDP ELF size or embedded program name mismatch in {}",
-            row.elf.path
+            member.path
         );
         let info = DeploymentInfo {
+            release: self.release.tag(),
+            release_commit: self.release.commit(),
             program: program.clone(),
             mode,
-            member: row.elf.path.clone(),
+            member: member.path.clone(),
             asset_sha256: self.asset_sha256,
-            release_sha256: row.elf.sha256.clone(),
+            release_sha256: member.sha256.clone(),
             size_bytes: bytes.len(),
             image_size: container.image_size,
             slot_address: container.slot_address,
@@ -241,9 +317,113 @@ impl ProgramArchive {
         Ok(Deployment {
             info,
             bytes,
-            container,
+            image: ReleaseImage::Linked(container),
         })
     }
+
+    fn portable_deployment(&self, mode: Mode, row: &DeploymentRecord) -> Result<Deployment> {
+        let mode_name = mode.index_name();
+        let (role, format, alignment) = match mode {
+            Mode::Aot => ("native_image", "rv32imc-le", 2),
+            Mode::Jit => ("native_image", "rv32im-le", 4),
+            Mode::Rbpf => ("interpreter_image", "rbpf-map-index-le", 8),
+        };
+        ensure!(
+            row.role == role && row.format == format && row.elf.is_none(),
+            "invalid portable deployment role, format, or members"
+        );
+        ensure!(
+            row.fixup_sites.as_ref().is_some_and(Vec::is_empty),
+            "EXB2 requires an empty indexed fixup list"
+        );
+        let image = row
+            .image
+            .as_ref()
+            .context("missing indexed portable payload")?;
+        let layout = row
+            .layout
+            .as_ref()
+            .context("missing indexed portable layout")?;
+        let bytes = checked_member(self.file.path(), image, &format!("images/{mode_name}.bin"))?;
+        let metadata = checked_member(
+            self.file.path(),
+            layout,
+            &format!("images/{mode_name}.json"),
+        )?;
+        let metadata: PortableLayout =
+            serde_json::from_slice(&metadata).context("decode portable layout")?;
+        ensure!(
+            metadata.schema == "libbpf-mcu.portable-image.v1"
+                && metadata.program == self.index.program
+                && metadata.mode == mode_name
+                && metadata.base == 0
+                && metadata.entry_offset == 0
+                && metadata.alignment.is_power_of_two()
+                && metadata.alignment >= alignment
+                && metadata.maps.is_empty()
+                && metadata.fixups.is_empty(),
+            "EXB2 requires a zero-based, map-free, fixup-free portable layout"
+        );
+        validate_regions(&bytes, &metadata)?;
+        let info = DeploymentInfo {
+            release: self.release.tag(),
+            release_commit: self.release.commit(),
+            program: self.index.program.clone(),
+            mode,
+            member: image.path.clone(),
+            asset_sha256: self.asset_sha256,
+            release_sha256: image.sha256.clone(),
+            size_bytes: bytes.len(),
+            image_size: bytes.len(),
+            slot_address: 0,
+            helper_address: 0,
+        };
+        Ok(Deployment {
+            info,
+            bytes,
+            image: ReleaseImage::Portable {
+                alignment: metadata.alignment,
+            },
+        })
+    }
+}
+
+fn validate_regions(bytes: &[u8], layout: &PortableLayout) -> Result<()> {
+    ensure!(
+        layout
+            .regions
+            .first()
+            .is_some_and(|region| region.offset == 0 && region.kind == "code"),
+        "portable payload has no code at the entry offset"
+    );
+    let mut end = 0;
+    for region in &layout.regions {
+        let start = region.offset;
+        let limit = start
+            .checked_add(region.size)
+            .context("portable region overflow")?;
+        ensure!(
+            start >= end
+                && limit <= bytes.len()
+                && region.size != 0
+                && region.alignment.is_power_of_two()
+                && region.alignment <= layout.alignment as usize
+                && start % region.alignment == 0
+                && matches!(region.kind.as_str(), "code" | "data" | "zero"),
+            "invalid portable region at {start:#x}"
+        );
+        ensure!(
+            bytes[end..start].iter().all(|&byte| byte == 0)
+                && (region.kind != "zero" || bytes[start..limit].iter().all(|&byte| byte == 0)),
+            "nonzero padding or zero-fill region at {start:#x}"
+        );
+        end = limit;
+    }
+    ensure!(
+        bytes[end..].iter().all(|&byte| byte == 0),
+        "nonzero data past portable regions"
+    );
+    Ok(())
 }
 
 pub fn format_sha256(bytes: &[u8; 32]) -> String {
@@ -254,9 +434,9 @@ fn digest(bytes: &[u8]) -> String {
     format_sha256(&Sha256::digest(bytes).into())
 }
 
-fn cache_directory(root: &Path) -> Result<PathBuf> {
+fn cache_directory(root: &Path, release: Release) -> Result<PathBuf> {
     let mut path = fs::canonicalize(root)?;
-    for component in [".cache", "xpost-agent", "releases", TAG] {
+    for component in [".cache", "xpost-agent", "releases", release.tag()] {
         path.push(component);
         match fs::create_dir(&path) {
             Ok(()) => {}
@@ -286,22 +466,39 @@ fn read_cache(path: &Path) -> Result<Option<Vec<u8>>> {
     Ok(Some(fs::read(path)?))
 }
 
-fn download_archive(asset: &str) -> Result<Vec<u8>> {
-    let output = Command::new("gh")
-        .args([
-            "release",
-            "download",
-            TAG,
-            "--repo",
-            REPOSITORY,
-            "--pattern",
-            asset,
-            "--output",
-            "-",
-        ])
-        .env("GH_PROMPT_DISABLED", "1")
-        .output()
-        .context("run gh to download the release archive")?;
+fn download_archive(release: Release, asset: &str) -> Result<Vec<u8>> {
+    let output = match release {
+        Release::Portable => Command::new("curl")
+            .args([
+                "--fail",
+                "--silent",
+                "--show-error",
+                "--location",
+                "--max-time",
+                "60",
+            ])
+            .arg(format!(
+                "https://github.com/{REPOSITORY}/releases/download/{}/{asset}",
+                release.tag()
+            ))
+            .output()
+            .context("run curl to download the portable release archive")?,
+        Release::Linked => Command::new("gh")
+            .args([
+                "release",
+                "download",
+                release.tag(),
+                "--repo",
+                REPOSITORY,
+                "--pattern",
+                asset,
+                "--output",
+                "-",
+            ])
+            .env("GH_PROMPT_DISABLED", "1")
+            .output()
+            .context("run gh to download the linked release archive")?,
+    };
     ensure!(
         output.status.success(),
         "download {asset}: {}",
@@ -373,13 +570,13 @@ mod tests {
     #[test]
     fn damaged_cache_fails_before_archive_use() {
         let root = tempfile::tempdir().unwrap();
-        let cache = cache_directory(root.path()).unwrap();
+        let cache = cache_directory(root.path(), Release::Linked).unwrap();
         fs::write(
             cache.join("4288a9611cd12b3759c9d1256304a68d855ce3df7e13ad9ffb564fe8a3fe34a8.7z"),
             b"changed archive bytes",
         )
         .unwrap();
-        let Err(error) = ProgramArchive::open(root.path(), "just_tx") else {
+        let Err(error) = ProgramArchive::open(root.path(), Release::Linked, "just_tx") else {
             panic!("a corrupted archive became available");
         };
         let message = format!("{error:#}");
@@ -403,6 +600,7 @@ bpf = { path = "objects/just_tx_bpf.o", size_bytes = 1, sha256 = "fixture" }
             file,
             index,
             asset_sha256: "fixture",
+            release: Release::Linked,
         };
         let Err(error) = archive.deployment(Mode::Jit) else {
             panic!("a missing mode became available");

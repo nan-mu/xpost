@@ -6,7 +6,7 @@ use std::net::Ipv4Addr;
 
 use anyhow::{Context, Result, bail};
 use base64::{Engine, engine::general_purpose::STANDARD};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use tokio::time::Duration;
 
 #[derive(Clone)]
@@ -20,6 +20,7 @@ struct ApiResp {
     ok: bool,
     message: String,
     flash: Option<serde_json::Value>,
+    prepared: Option<PreparedDeployment>,
 }
 
 #[derive(Deserialize)]
@@ -41,7 +42,7 @@ pub struct DeploymentReport {
     pub hal_firmware: Vec<FirmwareIdentity>,
 }
 
-#[derive(Deserialize)]
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 pub struct PreparedDeployment {
     pub program: String,
     pub mode: String,
@@ -49,11 +50,25 @@ pub struct PreparedDeployment {
     pub slot: u8,
     #[serde(default)]
     pub container_sha256: String,
+    #[serde(default)]
+    pub release: String,
+    #[serde(default)]
+    pub release_commit: String,
+    #[serde(default)]
+    pub asset_sha256: String,
+    #[serde(default)]
+    pub payload_sha256: String,
+    #[serde(default)]
+    pub target_address: u32,
+    #[serde(default)]
+    pub slot_capacity: u32,
+    #[serde(default)]
+    pub cold_capacity: usize,
     #[serde(flatten)]
     pub firmware: FirmwareIdentity,
 }
 
-#[derive(Deserialize)]
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 pub struct FirmwareIdentity {
     pub firmware_profile: String,
     pub firmware_sha256: String,
@@ -164,6 +179,21 @@ impl AgentClient {
 
     pub async fn preflight_xdp(&self, name: &str) -> Result<String> {
         self.preflight_digest("xdp", name).await
+    }
+
+    pub async fn preflight_exec_image(&self, name: &str) -> Result<PreparedDeployment> {
+        let result: ApiResp = self
+            .http
+            .get(format!("{}/v1/preflight/xdp/{name}", self.base))
+            .send()
+            .await?
+            .error_for_status()?
+            .json()
+            .await?;
+        anyhow::ensure!(result.ok, "{}", result.message);
+        result
+            .prepared
+            .context("Agent returned no prepared EXB2 identity")
     }
 
     pub async fn preflight_hal_exec(&self, name: &str) -> Result<String> {
@@ -350,6 +380,75 @@ impl AgentClient {
         let message = self.post_json("/v1/flash/xdp", &body).await?;
         log::info!("bind_xdp: {message}");
         Ok(())
+    }
+
+    pub async fn install_exec_image(
+        &self,
+        image: &PreparedDeployment,
+        write_firmware: bool,
+    ) -> Result<()> {
+        use serde_json::json;
+        let firmware = &image.firmware.firmware_profile;
+        let fw_sha = &image.firmware.firmware_sha256;
+        let (route, body) = if write_firmware {
+            (
+                "/v1/flash/fw",
+                json!({
+                    "name": firmware, "expected_sha256": fw_sha,
+                    "image": { "profile": image.profile, "sha256": image.container_sha256 },
+                }),
+            )
+        } else {
+            (
+                "/v1/flash/xdp",
+                json!({
+                    "name": image.profile, "firmware": firmware,
+                    "expected_sha256": fw_sha, "expected_container_sha256": image.container_sha256,
+                }),
+            )
+        };
+        let evidence = self
+            .post_response(route, &body)
+            .await?
+            .flash
+            .context("Agent returned no EXB2 install identity")?;
+        let installed: Vec<PreparedDeployment> =
+            serde_json::from_value(evidence["containers"].clone())?;
+        anyhow::ensure!(
+            evidence["firmware_profile"] == *firmware
+                && evidence["firmware_sha256"] == *fw_sha
+                && installed.as_slice() == std::slice::from_ref(image),
+            "Agent installed a different EXB2 identity"
+        );
+        Ok(())
+    }
+
+    pub async fn exec_resident_boot(&self, slot: u8) -> Result<u64> {
+        let reply = self.xdp_status().await?;
+        let parts: Vec<_> = reply.split_whitespace().collect();
+        let [
+            "OK",
+            "get",
+            "xdp",
+            boot,
+            "255",
+            staged,
+            "1",
+            "0",
+            "0",
+            _,
+            _,
+            "0",
+        ] = parts.as_slice()
+        else {
+            bail!("EXB2 has no confirmed idle resident image: {reply}");
+        };
+        let boot: u64 = boot.parse()?;
+        anyhow::ensure!(
+            boot != 0 && staged.parse::<u8>()? == slot,
+            "EXB2 resident boot or slot mismatch"
+        );
+        Ok(boot)
     }
 
     /// `POST /v1/flash/xdp` with `slot`. Copies an image already in the cold

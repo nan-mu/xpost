@@ -159,14 +159,21 @@ impl Uart {
 
 fn reader_loop(port: Box<dyn AppBytePort>, record: SharedRecord, stop: Arc<AtomicBool>) {
     let mut reader = BufReader::new(port);
-    let mut buf = String::new();
+    let mut buf = Vec::new();
     while !stop.load(Ordering::Acquire) {
-        buf.clear();
-        match reader.read_line(&mut buf) {
+        // read_until keeps bytes already read when a poll times out.
+        match reader.read_until(b'\n', &mut buf) {
             Ok(0) => break,
             Ok(_) => {
-                let line = buf.trim_end_matches(['\r', '\n', '\0']).to_string();
+                if buf.last() != Some(&b'\n') {
+                    break;
+                }
+                let Ok(line) = std::str::from_utf8(&buf) else {
+                    break;
+                };
+                let line = line.trim_end_matches(['\r', '\n', '\0']);
                 if line.is_empty() {
+                    buf.clear();
                     continue;
                 }
                 let line_b = line.as_bytes();
@@ -183,6 +190,7 @@ fn reader_loop(port: Box<dyn AppBytePort>, record: SharedRecord, stop: Arc<Atomi
                 } else {
                     record.uart(line_b);
                 }
+                buf.clear();
             }
             Err(e) if e.kind() == std::io::ErrorKind::TimedOut => continue,
             Err(_) => break,
@@ -224,6 +232,7 @@ mod tests {
     use super::*;
     use crate::client::record::{Found, SharedRecordInner};
     use crate::tests::harness::TestError;
+    use std::collections::VecDeque;
     use std::time::Duration;
 
     struct ReplyDuringFlush(SharedRecord);
@@ -245,6 +254,8 @@ mod tests {
 
         fn flush(&mut self) -> io::Result<()> {
             // Replay the valid DUT reply while the host is still flushing the write.
+            // Leave one clock tick between the request cutoff and this reply.
+            std::thread::sleep(Duration::from_millis(1));
             self.0
                 .uart(b"OK exec batch invoke 903449073 88323818 88323822 0");
             Ok(())
@@ -259,6 +270,89 @@ mod tests {
         fn set_timeout(&mut self, _: Duration) -> io::Result<()> {
             Ok(())
         }
+    }
+
+    #[derive(Clone)]
+    struct SplitReply(VecDeque<Option<&'static [u8]>>);
+
+    impl Read for SplitReply {
+        fn read(&mut self, target: &mut [u8]) -> io::Result<usize> {
+            match self.0.pop_front() {
+                None => Ok(0),
+                Some(None) => Err(io::ErrorKind::TimedOut.into()),
+                Some(Some(bytes)) => {
+                    let count = bytes.len().min(target.len());
+                    target[..count].copy_from_slice(&bytes[..count]);
+                    if count != bytes.len() {
+                        self.0.push_front(Some(&bytes[count..]));
+                    }
+                    Ok(count)
+                }
+            }
+        }
+    }
+
+    impl Write for SplitReply {
+        fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+            Ok(bytes.len())
+        }
+
+        fn flush(&mut self) -> io::Result<()> {
+            Ok(())
+        }
+    }
+
+    impl AppBytePort for SplitReply {
+        fn try_clone_box(&self) -> io::Result<Box<dyn AppBytePort>> {
+            Ok(Box::new(self.clone()))
+        }
+
+        fn set_timeout(&mut self, _: Duration) -> io::Result<()> {
+            Ok(())
+        }
+    }
+
+    #[tokio::test]
+    async fn a_poll_timeout_preserves_a_split_exb2_reply_header_and_body() {
+        use crate::command::Command;
+        use crate::reply::OkReply;
+
+        // Inject poll timeouts between header and body fragments. The newline
+        // inside the declared body belongs to that body, not the next line.
+        let record = SharedRecordInner::create_memory();
+        let before = SystemTime::now();
+        let script = [
+            Some(b"OK exec batch re".as_slice()),
+            None,
+            Some(b"ad 4\r\n\x00\n"),
+            None,
+            Some(b"\xff\x01OK p"),
+            None,
+            Some(b"ing\r\n"),
+        ];
+        let _uart = Uart::open_port(Box::new(SplitReply(script.into())), record.clone()).unwrap();
+        let command = Command::ExecBatchRead {
+            offset: 11,
+            max_bytes: 4,
+        };
+        let (found, _) = tokio::time::timeout(
+            Duration::from_millis(300),
+            record.wait_reply::<TestError>(&command, before),
+        )
+        .await
+        .expect("complete EXB2 reply with a split header")
+        .unwrap();
+        assert!(matches!(
+            record.materialize_ok::<TestError>(&found).unwrap(),
+            OkReply::ExecBatchRead { blob } if blob == b"\x00\n\xff\x01"
+        ));
+        tokio::time::timeout(
+            Duration::from_millis(300),
+            record.wait_reply::<TestError>(&Command::Ping, before),
+        )
+        .await
+        .expect("ordinary reply survives a split")
+        .unwrap();
     }
 
     #[tokio::test]

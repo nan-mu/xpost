@@ -8,7 +8,9 @@ use serde::{Deserialize, Serialize};
 
 use crate::deployment::{self, PreparedInfo, Target};
 use crate::profiles::{FwProfile, Profiles, XdpProfile, abs_under_root};
-use crate::release::{COMMIT, DeploymentInfo, Mode, PROGRAMS, ProgramArchive, TAG, format_sha256};
+use crate::release::{
+    COMMIT, DeploymentInfo, Mode, PROGRAMS, ProgramArchive, Release, TAG, format_sha256,
+};
 
 const NETWORK_HAL_FIRMWARE: [&str; 3] = ["firewall-hal", "just-drop-hal", "just-tx-hal"];
 
@@ -46,7 +48,8 @@ pub fn profile(root: &Path, profiles: &Profiles, name: &str) -> Result<PreparedI
         .with_context(|| format!("unknown fw `{}`", xdp.fw))?;
     let target = Target::read(root, fw).with_context(|| {
         format!(
-            "libbpf-mcu {TAG} program {} mode {} target {}",
+            "libbpf-mcu {} program {} mode {} target {}",
+            xdp.release.tag(),
             xdp.program,
             xdp.mode.as_str(),
             fw.name
@@ -171,7 +174,14 @@ fn inspect(root: &Path, profiles: Option<&Profiles>, scope: Scope) -> Medium {
                 .map(|&mode| 1 + usize::from(trace_carrier(program, mode).is_some()))
                 .sum::<usize>();
         }
-        let archive = match ProgramArchive::open(root, program) {
+        let release = profiles
+            .and_then(|profiles| {
+                modes
+                    .iter()
+                    .find_map(|&mode| profiles.xdp(&profile_name(program, mode)))
+            })
+            .map_or(Release::Linked, |profile| profile.release);
+        let archive = match ProgramArchive::open(root, release, program) {
             Ok(archive) => archive,
             Err(error) => {
                 for mode in modes {
@@ -319,7 +329,7 @@ fn check_target(
         Ok(image) => report.prepared.push(image),
         Err(error) => report
             .issues
-            .push(format!("{TAG} {program}/{}: {error:#}", mode.as_str())),
+            .push(format!("{program}/{}: {error:#}", mode.as_str())),
     }
 }
 
