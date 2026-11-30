@@ -3,7 +3,7 @@
 use std::time::SystemTime;
 
 use crate::client::error::{ParseError, RequestError};
-use crate::client::record::{Entry, SharedRecordInner};
+use crate::client::record::{Entry, ReplyAfter, SharedRecordInner};
 use crate::client::reply;
 use crate::r#type::command::Command;
 use crate::r#type::reply::{MapError, OkReply, PerfError, ServerError, SyntaxError};
@@ -95,7 +95,7 @@ pub(crate) enum Found {
 pub(crate) async fn wait_reply<E>(
     record: &SharedRecordInner,
     cmd: &Command<'_>,
-    after: SystemTime,
+    after: ReplyAfter,
 ) -> core::result::Result<(Found, SystemTime), E>
 where
     E: RequestError,
@@ -113,7 +113,7 @@ where
 fn scan_once<E>(
     record: &SharedRecordInner,
     cmd: &Command<'_>,
-    after: SystemTime,
+    after: ReplyAfter,
 ) -> core::result::Result<Option<(Found, SystemTime)>, E>
 where
     E: RequestError,
@@ -145,7 +145,7 @@ where
 fn scan_simple<E>(
     guard: &std::sync::MutexGuard<'_, crate::client::record::Record>,
     cmd: &Command<'_>,
-    after: SystemTime,
+    after: ReplyAfter,
 ) -> core::result::Result<Option<(Found, SystemTime)>, E>
 where
     E: RequestError,
@@ -194,7 +194,7 @@ where
 fn scan_blob_framed<E>(
     guard: &std::sync::MutexGuard<'_, crate::client::record::Record>,
     cmd: &Command<'_>,
-    after: SystemTime,
+    after: ReplyAfter,
     header_len: impl Fn(&[u8]) -> Option<usize>,
     found: impl Fn(usize) -> Found,
 ) -> core::result::Result<Option<(Found, SystemTime)>, E>
@@ -230,7 +230,7 @@ where
 fn scan_perf_read<E>(
     guard: &std::sync::MutexGuard<'_, crate::client::record::Record>,
     cmd: &Command<'_>,
-    after: SystemTime,
+    after: ReplyAfter,
 ) -> core::result::Result<Option<(Found, SystemTime)>, E>
 where
     E: RequestError,

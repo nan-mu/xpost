@@ -145,15 +145,26 @@ impl Uart {
     ///
     /// Return the time before the newline as the lower bound for matching replies.
     pub fn write_command<C: Command + ?Sized>(&mut self, cmd: &C) -> io::Result<SystemTime> {
+        self.write_with_cutoff(cmd, SystemTime::now)
+    }
+
+    pub(crate) fn write_with_cutoff<C, T>(
+        &mut self,
+        cmd: &C,
+        cutoff: impl FnOnce() -> T,
+    ) -> io::Result<T>
+    where
+        C: Command + ?Sized,
+    {
         let Some(w) = self.writer.as_mut() else {
             return Err(std::io::Error::other("uart closed"));
         };
         w.write_all(cmd.to_serial_buf())?;
         // The DUT can reply as soon as it receives the newline, while flush is pending.
-        let sent = SystemTime::now();
+        let after = cutoff();
         w.write_all(b"\n")?;
         w.flush()?;
-        Ok(sent)
+        Ok(after)
     }
 }
 
@@ -230,7 +241,7 @@ fn read_exact_wake(
 #[cfg(all(test, feature = "dev", feature = "server"))]
 mod tests {
     use super::*;
-    use crate::client::record::{Found, SharedRecordInner};
+    use crate::client::record::{Found, ReplyAfter, SharedRecordInner};
     use crate::tests::harness::TestError;
     use std::collections::VecDeque;
     use std::time::Duration;
@@ -246,18 +257,22 @@ mod tests {
     impl Write for ReplyDuringFlush {
         fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
             if bytes != b"\n" {
-                // This reply arrived before the new command was terminated.
-                self.0.uart(b"OK exec batch invoke 1 10 11 0");
+                // This stale reply entered the transcript before the command was terminated.
+                self.0.lock().uart_at(
+                    b"OK exec batch invoke 1 10 11 0",
+                    SystemTime::now() + Duration::from_secs(60),
+                );
             }
             Ok(bytes.len())
         }
 
         fn flush(&mut self) -> io::Result<()> {
-            // Replay the valid DUT reply while the host is still flushing the write.
-            // Leave one clock tick between the request cutoff and this reply.
-            std::thread::sleep(Duration::from_millis(1));
-            self.0
-                .uart(b"OK exec batch invoke 903449073 88323818 88323822 0");
+            // The live reply arrives after the newline and during the flush.
+            // Its wall-clock timestamp precedes the command after a clock step.
+            self.0.lock().uart_at(
+                b"OK exec batch invoke 903449073 88323818 88323822 0",
+                SystemTime::now() - Duration::from_secs(60),
+            );
             Ok(())
         }
     }
@@ -337,7 +352,7 @@ mod tests {
         };
         let (found, _) = tokio::time::timeout(
             Duration::from_millis(300),
-            record.wait_reply::<TestError>(&command, before),
+            record.wait_reply::<TestError>(&command, ReplyAfter::Wall(before)),
         )
         .await
         .expect("complete EXB2 reply with a split header")
@@ -348,7 +363,7 @@ mod tests {
         ));
         tokio::time::timeout(
             Duration::from_millis(300),
-            record.wait_reply::<TestError>(&Command::Ping, before),
+            record.wait_reply::<TestError>(&Command::Ping, ReplyAfter::Wall(before)),
         )
         .await
         .expect("ordinary reply survives a split")
@@ -356,12 +371,16 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn invoke_accepts_a_reply_received_before_flush_returns() {
+    async fn invoke_uses_transcript_order_when_the_wall_clock_rewinds_during_flush() {
         let record = SharedRecordInner::create_memory();
         let mut uart =
             Uart::open_port(Box::new(ReplyDuringFlush(record.clone())), record.clone()).unwrap();
         let command = crate::command::Command::ExecBatchInvoke;
-        let sent = uart.write_command(command.to_string().as_str()).unwrap();
+        let sent = uart
+            .write_with_cutoff(command.to_string().as_str(), || {
+                record.lock().reply_cursor()
+            })
+            .unwrap();
         let (found, _) = tokio::time::timeout(
             Duration::from_millis(30),
             record.wait_reply::<TestError>(&command, sent),
