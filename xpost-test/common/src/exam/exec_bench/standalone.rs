@@ -60,49 +60,50 @@ pub(super) async fn run(
             .copied()
             .find(|program| *program == image.program)
             .context("EXB2 plan names an unknown workload")?;
-        let (n, input, expected) = exb2::request(exb2::task(program));
-        let sample = Sample {
-            mode,
-            program,
-            n,
-            input,
-            expected,
-            profile: parse_sha256(&image.firmware.firmware_sha256)?,
-            medium_id: None,
-            sampling,
-        };
-        for repeat in 1..=sampling.runs {
-            let key = slot(image, repeat);
-            let retry_of = plan
-                .as_ref()
-                .and_then(|plan| plan.retries.get(&key).copied());
-            if !retry_ids.is_empty() && retry_of.is_none() {
-                continue;
-            }
-            let boot = device
-                .prepare(agent, image, None)
-                .await
-                .with_context(|| format!("prepare {}/{program} repeat {repeat}", image.mode))?;
-            let attempt = Attempt {
-                id: Uuid::new_v4(),
-                order,
-                repeat,
-                config: Uuid::new_v4(),
-                retry_of,
-                medium_identity: None,
-                deployment: Some(ImageAttempt {
-                    plan: plan.as_ref().map(|plan| plan.id),
-                    image,
-                    boot,
-                }),
+        for (n, input, expected) in exb2::requests(program, sampling) {
+            let sample = Sample {
+                mode,
+                program,
+                n,
+                input,
+                expected,
+                profile: parse_sha256(&image.firmware.firmware_sha256)?,
+                medium_id: None,
+                sampling,
             };
-            order += 1;
-            let outcome = run_attempt(agent, &mut db, database, &sample, &attempt).await?;
-            if !outcome.clean {
-                device.recover = true;
-            }
-            if !outcome.qualified {
-                failed.push((key, attempt.id));
+            for repeat in 1..=sampling.runs {
+                let key = slot(image, repeat);
+                let retry_of = plan
+                    .as_ref()
+                    .and_then(|plan| plan.retries.get(&key).copied());
+                if !retry_ids.is_empty() && retry_of.is_none() {
+                    continue;
+                }
+                let boot = device
+                    .prepare(agent, image, None)
+                    .await
+                    .with_context(|| format!("prepare {}/{program} repeat {repeat}", image.mode))?;
+                let attempt = Attempt {
+                    id: Uuid::new_v4(),
+                    order,
+                    repeat,
+                    config: Uuid::new_v4(),
+                    retry_of,
+                    medium_identity: None,
+                    deployment: Some(ImageAttempt {
+                        plan: plan.as_ref().map(|plan| plan.id),
+                        image,
+                        boot,
+                    }),
+                };
+                order += 1;
+                let outcome = run_attempt(agent, &mut db, database, &sample, &attempt).await?;
+                if !outcome.clean {
+                    device.recover = true;
+                }
+                if !outcome.qualified {
+                    failed.push((key, n, attempt.id));
+                }
             }
         }
     }

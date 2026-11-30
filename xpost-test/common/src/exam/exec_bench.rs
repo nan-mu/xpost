@@ -196,6 +196,13 @@ fn standalone_sampling(config: &ExecBenchConfig) -> Result<Sampling> {
             );
             Ok(Sampling::FULL)
         }
+        ExecBenchSampling::Scale => {
+            ensure!(
+                config.retry_run_ids.is_empty(),
+                "EXB2 retries require Full sampling"
+            );
+            Ok(Sampling::SCALE)
+        }
     }
 }
 
@@ -425,48 +432,49 @@ pub(super) async fn run_mode(
             }
             None => None,
         };
-        let (n, input, expected) = exb2::request(exb2::task(program));
-        let sample = Sample {
-            mode,
-            program,
-            n,
-            input,
-            expected,
-            profile,
-            medium_id,
-            sampling,
-        };
-        for repeat in repeats {
-            let deployment = match (&image, &mut plan) {
-                (Some(image), TrialPlan::Campaign(_, device, actions)) => {
-                    let boot = device.prepare(agent, image, Some(actions)).await?;
-                    Some(ImageAttempt {
-                        plan: None,
-                        image,
-                        boot,
-                    })
+        for (n, input, expected) in exb2::requests(program, sampling) {
+            let sample = Sample {
+                mode,
+                program,
+                n,
+                input,
+                expected,
+                profile,
+                medium_id,
+                sampling,
+            };
+            for repeat in repeats.iter().copied() {
+                let deployment = match (&image, &mut plan) {
+                    (Some(image), TrialPlan::Campaign(_, device, actions)) => {
+                        let boot = device.prepare(agent, image, Some(actions)).await?;
+                        Some(ImageAttempt {
+                            plan: None,
+                            image,
+                            boot,
+                        })
+                    }
+                    _ => None,
+                };
+                let attempt = Attempt {
+                    id: Uuid::new_v4(),
+                    order: *order,
+                    repeat,
+                    config: Uuid::new_v4(),
+                    retry_of: plan.retry_of(mode, program, repeat),
+                    medium_identity: plan.medium_identity(mode, program, repeat),
+                    deployment,
+                };
+                *order += 1;
+                let outcome = run_attempt(agent, db, database, &sample, &attempt).await?;
+                let run_id = attempt.id;
+                if !outcome.qualified {
+                    failed.push(run_id);
                 }
-                _ => None,
-            };
-            let attempt = Attempt {
-                id: Uuid::new_v4(),
-                order: *order,
-                repeat,
-                config: Uuid::new_v4(),
-                retry_of: plan.retry_of(mode, program, repeat),
-                medium_identity: plan.medium_identity(mode, program, repeat),
-                deployment,
-            };
-            *order += 1;
-            let outcome = run_attempt(agent, db, database, &sample, &attempt).await?;
-            let run_id = attempt.id;
-            if !outcome.qualified {
-                failed.push(run_id);
-            }
-            if !outcome.clean {
-                match (&image, &mut plan) {
-                    (Some(_), TrialPlan::Campaign(_, device, _)) => device.recover = true,
-                    _ => bail!("EXB2 run_id={run_id} perf session needs recovery"),
+                if !outcome.clean {
+                    match (&image, &mut plan) {
+                        (Some(_), TrialPlan::Campaign(_, device, _)) => device.recover = true,
+                        _ => bail!("EXB2 run_id={run_id} perf session needs recovery"),
+                    }
                 }
             }
         }
@@ -805,6 +813,7 @@ fn result_event(
     let mut event = json!({ "run_id": attempt.id.to_string(), "experiment": "exec_bench", "mode": sample.mode.as_str(),
         "variant": "metrics", "phase": sample.phase(), "medium_id": sample.medium_id, "stage": sample.medium_id.map(|_| crate::config::MediumStage::for_mode(sample.mode.as_str())), "retry_of": attempt.retry_of, "input": { "program": sample.program, "n": sample.n, "batch_count": ROUNDS, "seed": SEED },
         "repeat": attempt.repeat, "status": status, "database_status": database_status, "issues": issues,
+        "sampling": sample.sampling.name(),
         "firmware_sha256": protocol::hex(&sample.profile), "hal_build": sample.hal_build(),
         "batch_us": batch_us, "us_per_round": us_per_round, "execution_return": single.map(|reply| reply.execution_return),
         "batches_expected": sample.sampling.samples, "batches_completed": completed,
@@ -878,6 +887,7 @@ async fn start(db: &mut Client, attempt: &Attempt<'_>, sample: &Sample) -> Resul
     let config = attempt.config;
     let tx = db.transaction().await?;
     let mut parameters = json!({ "workload": sample.program, "n": sample.n, "batch_count": ROUNDS, "seed": SEED, "medium_id": sample.medium_id, "stage": sample.medium_id.map(|_| crate::config::MediumStage::for_mode(mode)), "medium_identity": attempt.medium_identity, "retry_of": attempt.retry_of });
+    parameters["sampling"] = json!(sample.sampling.name());
     if let Some(build) = sample.hal_build() {
         parameters["hal_build"] = build;
     }

@@ -124,6 +124,7 @@ pub enum ExecBenchSampling {
     #[default]
     Medium,
     Full,
+    Scale,
 }
 
 /// Standalone EXB2 selection. Legacy `arms` remains a read alias.

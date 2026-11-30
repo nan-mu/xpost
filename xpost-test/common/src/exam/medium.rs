@@ -940,9 +940,15 @@ async fn attempt_rows(
             AND EXISTS(SELECT 1 FROM release.aot_case_trace_data t WHERE t.run_id=r.run_id
                 AND t.complete AND t.qualified)
             AND EXISTS(SELECT 1 FROM release.bench_capture p WHERE p.run_id=r.run_id AND p.complete)
-        ELSE
+        WHEN 'just_tx' THEN
             EXISTS(SELECT 1 FROM release.bench_capture p WHERE p.run_id=r.run_id AND p.complete)
             AND EXISTS(SELECT 1 FROM release.bench_send_attempt p WHERE p.run_id=r.run_id AND p.submitted)
+        ELSE
+            EXISTS(SELECT 1 FROM release.bench_send_attempt p WHERE p.run_id=r.run_id AND p.submitted)
+            AND EXISTS(SELECT 1 FROM release.bench_run_artifact ra WHERE ra.run_id=r.run_id
+              AND ra.role=CASE r.variant WHEN 'trace' THEN 'network_trace' ELSE 'network_metrics' END)
+            AND EXISTS(SELECT 1 FROM release.bench_run_artifact ra WHERE ra.run_id=r.run_id
+              AND ra.role='network_observation')
         END evidence
         FROM release.bench_run r JOIN release.bench_condition c USING(condition_id)
         WHERE r.phase='formal' AND c.parameters->>'medium_id'=$1
