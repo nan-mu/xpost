@@ -1,0 +1,2169 @@
+{
+  "campaign": "ff28f885-7771-4d18-939f-c6945d63e4f5",
+  "stage": "jit-rbpf",
+  "source_revision": "56757711d43f0fa4d1361d01d943b3616725cdac",
+  "profile_sha256": "694ec6a765f6ff78ee6d172b88fa790ffce9c9b614fcaeac498028dca636ba58",
+  "runner_sha256": "a483e118a6092e8b6c12c43869f634444732f0e979a714970de4179378fde2f5",
+  "formal_runner_exit": 0,
+  "runner_summary": {
+    "actions": {
+      "cold_install_confirmed": 28,
+      "cold_install_s": 384.5344261470001,
+      "firmware_flash_confirmed": 14,
+      "firmware_flash_s": 991.88367675,
+      "measured_publish_confirmed": 0,
+      "preparation_publish_confirmed": 0,
+      "sram_preload_confirmed": 0
+    },
+    "audit": {
+      "accepted_run_ids": {
+        "exec_bench/jit/metrics/bsort/1": "52bd39ab-3508-4280-b7de-8a12a2da0a41",
+        "exec_bench/jit/metrics/bsort/2": "87ede66d-f738-4aeb-ae77-d2381def7a57",
+        "exec_bench/jit/metrics/copy/1": "99acbd59-7cea-4da1-b2a8-2d9ff8ebda8b",
+        "exec_bench/jit/metrics/copy/2": "c9836f6d-5a07-45ad-b19c-d7f986972a02",
+        "exec_bench/jit/metrics/fletcher32/1": "51ca2b3e-0327-46af-9511-fcd7906caa26",
+        "exec_bench/jit/metrics/fletcher32/2": "65af4032-7b45-4fe9-8ce1-f603c8c721ed",
+        "exec_bench/jit/metrics/log2/1": "7b338335-c209-486a-a11f-8ebc5166d0e4",
+        "exec_bench/jit/metrics/log2/2": "a9ba9901-7850-43ad-b086-f5c191ac5777",
+        "exec_bench/jit/metrics/matmul/1": "0dbf0c6e-1c78-463c-a9a0-e65909e897d4",
+        "exec_bench/jit/metrics/matmul/2": "a95125b5-801a-4e5b-aa66-b5c76534c400",
+        "exec_bench/jit/metrics/noop/1": "05aa462e-fa8d-4a9b-9993-ee00d542bc7b",
+        "exec_bench/jit/metrics/noop/2": "fa8b8f0b-664f-496b-b6f8-84ab5ec4c3df",
+        "exec_bench/jit/metrics/prime/1": "4cf70d23-98f3-458b-a83b-336e1f1f6b80",
+        "exec_bench/jit/metrics/prime/2": "6adca2b9-01ec-45b7-97e0-b689bfd19142",
+        "exec_bench/jit/metrics/strcmp/1": "dddd2755-c81f-4c9a-9636-250310620ac7",
+        "exec_bench/jit/metrics/strcmp/2": "a96e30ff-c11a-4cdc-ab28-d3b0474fb04b",
+        "exec_bench/rbpf/metrics/bsort/1": "7f9ea019-a82d-4d7f-b5ac-0bc35ea66230",
+        "exec_bench/rbpf/metrics/bsort/2": "4efe419f-7154-4522-af05-136d16f9f05a",
+        "exec_bench/rbpf/metrics/copy/1": "e6fa8a46-3cd1-4a7e-8880-a22c4a82e2d0",
+        "exec_bench/rbpf/metrics/copy/2": "6bac15b2-19cd-447e-a68b-f6b75b00f837",
+        "exec_bench/rbpf/metrics/fletcher32/1": "33afb017-2d6d-4f46-9f26-fd0546dc2478",
+        "exec_bench/rbpf/metrics/fletcher32/2": "440cd40c-8726-4387-aff6-c6eb8d2b5418",
+        "exec_bench/rbpf/metrics/log2/1": "84ada8fd-9979-47c5-abb2-a743ca89c0d1",
+        "exec_bench/rbpf/metrics/log2/2": "ab4d0f8d-0c70-4833-9c0c-32d57d03f209",
+        "exec_bench/rbpf/metrics/matmul/1": "ded13390-0d36-430e-8260-d1b1927d8146",
+        "exec_bench/rbpf/metrics/matmul/2": "b322c86f-58b9-45ef-a4c1-8af24f5795a6",
+        "exec_bench/rbpf/metrics/noop/1": "d5be1538-c84a-4a5d-b8fb-79bd941492a7",
+        "exec_bench/rbpf/metrics/noop/2": "fc101647-b492-4a96-860b-cc64068035e1",
+        "exec_bench/rbpf/metrics/prime/1": "89caed9c-175c-4426-91d2-85c383190881",
+        "exec_bench/rbpf/metrics/prime/2": "d7095067-587f-4c0e-b8d2-c53b6ec79ff8",
+        "exec_bench/rbpf/metrics/strcmp/1": "8d6f4615-4acf-4869-8b62-fe964bd03bd6",
+        "exec_bench/rbpf/metrics/strcmp/2": "a393cec0-ce9e-4e9f-bb71-c4c0447cfaa0",
+        "firewall/jit/metrics/1400/1": "27e04254-1824-40be-82ba-c4dfeac76d30",
+        "firewall/jit/metrics/1400/2": "2080f753-33bc-4a17-b8ae-72409d65d2b6",
+        "firewall/jit/metrics/400/1": "8c344e10-78ef-4e25-9734-724cbc3b9914",
+        "firewall/jit/metrics/400/2": "ee7af545-5401-4de1-a127-dbbc608dee50",
+        "firewall/jit/metrics/4000/1": "e1a2abb2-d9ca-4f4d-80c6-f4685a17c7ba",
+        "firewall/jit/metrics/4000/2": "3001575a-8c28-4987-8aed-137ebd11ef7e",
+        "firewall/jit/trace/hit/1": "b2448535-c43a-4737-80e7-8c38052a42ab",
+        "firewall/jit/trace/miss/1": "84aad81c-557a-44c0-9f59-056121287d08",
+        "firewall/rbpf/metrics/1400/1": "94fcb296-1d3a-4303-b41c-3ca454b6223a",
+        "firewall/rbpf/metrics/1400/2": "bbf6b620-a236-4717-85e3-ed3ed441ed34",
+        "firewall/rbpf/metrics/400/1": "2159106b-749e-4384-9679-8ed7095c0d94",
+        "firewall/rbpf/metrics/400/2": "ec85f455-a0a2-43c0-810b-f56c3997ca8b",
+        "firewall/rbpf/metrics/4000/1": "ee5c11bb-04e5-46b2-9ae1-56541d6cf616",
+        "firewall/rbpf/metrics/4000/2": "0c7db2b0-2604-4816-b5cf-143d4fa6423a",
+        "firewall/rbpf/trace/hit/1": "03fb3fb1-41ae-4faa-a473-128770ab36da",
+        "firewall/rbpf/trace/miss/1": "1205a91d-8fda-4f39-b54c-1ad9186119bd",
+        "just_drop/jit/metrics/1400/1": "fa33c266-3c42-41f2-9f37-b840aae43a31",
+        "just_drop/jit/metrics/1400/2": "2e8bdbad-663d-4e4f-bc13-487c3e587e1c",
+        "just_drop/jit/metrics/400/1": "4c5b7736-cf82-44c0-9214-e528730d506e",
+        "just_drop/jit/metrics/400/2": "9d3231e4-071d-47f0-9d9c-0941f52c1343",
+        "just_drop/jit/metrics/4000/1": "e6a58be1-d319-40a8-9139-2df4f2c90707",
+        "just_drop/jit/metrics/4000/2": "6c8dbc15-5673-4078-8714-b54cd14e450d",
+        "just_drop/jit/trace/tagged/1": "8cc0712d-f096-4643-a291-0381e8b334ea",
+        "just_drop/rbpf/metrics/1400/1": "5d8ed8b5-5cbc-4953-8517-63641d95db6d",
+        "just_drop/rbpf/metrics/1400/2": "da2e8fb0-8480-44c1-8096-99323f4f5951",
+        "just_drop/rbpf/metrics/400/1": "9703e7b8-3f36-4e23-adee-2c90183fea19",
+        "just_drop/rbpf/metrics/400/2": "f35e9e8b-11aa-4e1b-abb2-5bc90e62fba9",
+        "just_drop/rbpf/metrics/4000/1": "9fb91375-f411-4a09-928c-9c0dde0643a1",
+        "just_drop/rbpf/metrics/4000/2": "237b2654-2998-4d33-9c10-7ea6d8dd1792",
+        "just_drop/rbpf/trace/tagged/1": "42fddb1b-df5b-4623-aae0-c32c49e1ffd2",
+        "just_tx/jit/metrics/1400/1": "13e21795-ee1b-425c-8537-7bfbe9867f09",
+        "just_tx/jit/metrics/1400/2": "8be52ad1-b85a-4fc8-9a19-d2e50f51a715",
+        "just_tx/jit/metrics/400/1": "448d0105-75a4-436c-afbb-f167932a4fe5",
+        "just_tx/jit/metrics/400/2": "034b0050-3806-4cf7-be76-fa312c84c168",
+        "just_tx/jit/metrics/4000/1": "90d733ef-7edd-40d0-a181-ca073662d5fd",
+        "just_tx/jit/metrics/4000/2": "30890e7f-b463-447c-b766-8d70d560ec6f",
+        "just_tx/jit/trace/tagged/1": "e4c4bfd3-8068-4cfa-a81b-a7228c538be1",
+        "just_tx/rbpf/metrics/1400/1": "41882030-ffa4-4c8d-9f4e-00b274f1898e",
+        "just_tx/rbpf/metrics/1400/2": "2889fad3-91f2-4aaa-b90a-0867ddb66c01",
+        "just_tx/rbpf/metrics/400/1": "4b71ce65-a7e1-4da1-9069-a69a518edd20",
+        "just_tx/rbpf/metrics/400/2": "d24ce45f-62b5-4411-9015-fcc9cbf30088",
+        "just_tx/rbpf/metrics/4000/1": "8c80e6b8-290b-4e12-a4ae-f60998f12478",
+        "just_tx/rbpf/metrics/4000/2": "8e9fdc74-c0c2-4771-b211-faab94ac94ea",
+        "just_tx/rbpf/trace/tagged/1": "ba653cc3-be07-445d-a3d0-cc4330e14e3a"
+      },
+      "completed": 76,
+      "duplicate": [],
+      "extra": [],
+      "incompatible": [],
+      "missing": [],
+      "planned": 76,
+      "status_counts": {
+        "complete": 76
+      },
+      "unrecorded": []
+    },
+    "elapsed_s": 1923.178229375,
+    "medium_id": "ff28f885-7771-4d18-939f-c6945d63e4f5",
+    "problems": [],
+    "stage": "jit-rbpf",
+    "volume": "medium"
+  },
+  "independent_queries": "analysis/medium/full-keys.sql (-v volume=medium)",
+  "db_readback": [
+    {
+      "key": "exec_bench/jit/metrics/bsort/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/jit/metrics/bsort/1",
+          "mode": "jit",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "52bd39ab-3508-4280-b7de-8a12a2da0a41",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 471437619,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 35.333333333333336,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "74fc4eb40c07df96159b3667d29eb397db9b8d17c7afe0497100fd3f955a9ed3",
+          "release_member": "images/jit.bin",
+          "firmware_sha256": "de4e05f39e76adeb90ce9aab1881915f51a7462e2a0c2756af63de66096cb91c",
+          "container_sha256": "32db99983961d1f67ac9d34880e0005fd373211fd7af2a54e78066f82565f29f"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/jit/metrics/bsort/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/jit/metrics/bsort/2",
+          "mode": "jit",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "87ede66d-f738-4aeb-ae77-d2381def7a57",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 471437619,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 34.666666666666664,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "74fc4eb40c07df96159b3667d29eb397db9b8d17c7afe0497100fd3f955a9ed3",
+          "release_member": "images/jit.bin",
+          "firmware_sha256": "de4e05f39e76adeb90ce9aab1881915f51a7462e2a0c2756af63de66096cb91c",
+          "container_sha256": "32db99983961d1f67ac9d34880e0005fd373211fd7af2a54e78066f82565f29f"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/jit/metrics/copy/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/jit/metrics/copy/1",
+          "mode": "jit",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "99acbd59-7cea-4da1-b2a8-2d9ff8ebda8b",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 1346947445,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 8.333333333333334,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "8559fefa77a6687b953849874de796fc01b7009edd36c3f2189cc85f49686f58",
+          "release_member": "images/jit.bin",
+          "firmware_sha256": "de4e05f39e76adeb90ce9aab1881915f51a7462e2a0c2756af63de66096cb91c",
+          "container_sha256": "947ec22de967386a959d4865a3078f600b1e4d636b8d8fe6ef4582556ee39f78"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/jit/metrics/copy/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/jit/metrics/copy/2",
+          "mode": "jit",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "c9836f6d-5a07-45ad-b19c-d7f986972a02",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 1346947445,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 7.666666666666667,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "8559fefa77a6687b953849874de796fc01b7009edd36c3f2189cc85f49686f58",
+          "release_member": "images/jit.bin",
+          "firmware_sha256": "de4e05f39e76adeb90ce9aab1881915f51a7462e2a0c2756af63de66096cb91c",
+          "container_sha256": "947ec22de967386a959d4865a3078f600b1e4d636b8d8fe6ef4582556ee39f78"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/jit/metrics/fletcher32/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/jit/metrics/fletcher32/1",
+          "mode": "jit",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "51ca2b3e-0327-46af-9511-fcd7906caa26",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 54494224,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 8,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "bf9e1b18c060bcf8024b30a059499b1943a14df52deaf31df40a85bdce5d0ebb",
+          "release_member": "images/jit.bin",
+          "firmware_sha256": "de4e05f39e76adeb90ce9aab1881915f51a7462e2a0c2756af63de66096cb91c",
+          "container_sha256": "33aa56017124505be595e27305a00c62143f7718c48f361826a667ec16fdea99"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/jit/metrics/fletcher32/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/jit/metrics/fletcher32/2",
+          "mode": "jit",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "65af4032-7b45-4fe9-8ce1-f603c8c721ed",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 54494224,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 7.333333333333333,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "bf9e1b18c060bcf8024b30a059499b1943a14df52deaf31df40a85bdce5d0ebb",
+          "release_member": "images/jit.bin",
+          "firmware_sha256": "de4e05f39e76adeb90ce9aab1881915f51a7462e2a0c2756af63de66096cb91c",
+          "container_sha256": "33aa56017124505be595e27305a00c62143f7718c48f361826a667ec16fdea99"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/jit/metrics/log2/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/jit/metrics/log2/1",
+          "mode": "jit",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "7b338335-c209-486a-a11f-8ebc5166d0e4",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 2588534649,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 16,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "8c04776220f0d97019adb64c174a2409e1917dbe7b414eb99f15b7df2da24b24",
+          "release_member": "images/jit.bin",
+          "firmware_sha256": "de4e05f39e76adeb90ce9aab1881915f51a7462e2a0c2756af63de66096cb91c",
+          "container_sha256": "b4632995407f3a3dd9bda71e8825e25319b15b402c141241c15b98ef492082e7"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/jit/metrics/log2/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/jit/metrics/log2/2",
+          "mode": "jit",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "a9ba9901-7850-43ad-b086-f5c191ac5777",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 2588534649,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 15.333333333333334,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "8c04776220f0d97019adb64c174a2409e1917dbe7b414eb99f15b7df2da24b24",
+          "release_member": "images/jit.bin",
+          "firmware_sha256": "de4e05f39e76adeb90ce9aab1881915f51a7462e2a0c2756af63de66096cb91c",
+          "container_sha256": "b4632995407f3a3dd9bda71e8825e25319b15b402c141241c15b98ef492082e7"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/jit/metrics/matmul/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/jit/metrics/matmul/1",
+          "mode": "jit",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "0dbf0c6e-1c78-463c-a9a0-e65909e897d4",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 3083820316,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 31.333333333333332,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "8704613b8e28dcd5a6884d6e69df4a55b2e44441f8b02c982d9ba7ecb12b563e",
+          "release_member": "images/jit.bin",
+          "firmware_sha256": "de4e05f39e76adeb90ce9aab1881915f51a7462e2a0c2756af63de66096cb91c",
+          "container_sha256": "9c327dd5afc0304cd6b86593ecaf2c214ebbaf99b3f1d1ed2b61557173024461"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/jit/metrics/matmul/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/jit/metrics/matmul/2",
+          "mode": "jit",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "a95125b5-801a-4e5b-aa66-b5c76534c400",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 3083820316,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 30.666666666666668,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "8704613b8e28dcd5a6884d6e69df4a55b2e44441f8b02c982d9ba7ecb12b563e",
+          "release_member": "images/jit.bin",
+          "firmware_sha256": "de4e05f39e76adeb90ce9aab1881915f51a7462e2a0c2756af63de66096cb91c",
+          "container_sha256": "9c327dd5afc0304cd6b86593ecaf2c214ebbaf99b3f1d1ed2b61557173024461"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/jit/metrics/noop/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/jit/metrics/noop/1",
+          "mode": "jit",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "05aa462e-fa8d-4a9b-9993-ee00d542bc7b",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 145007289,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 4.333333333333333,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "ad01864f33920b21d9070a036a48cd7061bf784a91011b4f291e1482068e8380",
+          "release_member": "images/jit.bin",
+          "firmware_sha256": "de4e05f39e76adeb90ce9aab1881915f51a7462e2a0c2756af63de66096cb91c",
+          "container_sha256": "0a423ed3334a24b18e9b720585395fb8befbae6d61d176fceac2ea534e514a3b"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/jit/metrics/noop/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/jit/metrics/noop/2",
+          "mode": "jit",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "fa8b8f0b-664f-496b-b6f8-84ab5ec4c3df",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 145007289,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 3.3333333333333335,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "ad01864f33920b21d9070a036a48cd7061bf784a91011b4f291e1482068e8380",
+          "release_member": "images/jit.bin",
+          "firmware_sha256": "de4e05f39e76adeb90ce9aab1881915f51a7462e2a0c2756af63de66096cb91c",
+          "container_sha256": "0a423ed3334a24b18e9b720585395fb8befbae6d61d176fceac2ea534e514a3b"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/jit/metrics/prime/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/jit/metrics/prime/1",
+          "mode": "jit",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "4cf70d23-98f3-458b-a83b-336e1f1f6b80",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 3347794597,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 22,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "a27fc3335e856700323de10887438f8a4a134dd5c2ab67f67e455acf714fe4a7",
+          "release_member": "images/jit.bin",
+          "firmware_sha256": "de4e05f39e76adeb90ce9aab1881915f51a7462e2a0c2756af63de66096cb91c",
+          "container_sha256": "8b312b0c1a056d9577ef6ea99ffd47851ef939ee1c051c3e22b8b7f0e4e3aa55"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/jit/metrics/prime/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/jit/metrics/prime/2",
+          "mode": "jit",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "6adca2b9-01ec-45b7-97e0-b689bfd19142",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 3347794597,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 21.333333333333332,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "a27fc3335e856700323de10887438f8a4a134dd5c2ab67f67e455acf714fe4a7",
+          "release_member": "images/jit.bin",
+          "firmware_sha256": "de4e05f39e76adeb90ce9aab1881915f51a7462e2a0c2756af63de66096cb91c",
+          "container_sha256": "8b312b0c1a056d9577ef6ea99ffd47851ef939ee1c051c3e22b8b7f0e4e3aa55"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/jit/metrics/strcmp/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/jit/metrics/strcmp/1",
+          "mode": "jit",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "dddd2755-c81f-4c9a-9636-250310620ac7",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 2471427175,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 12.666666666666666,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "140f9728182e54577470f4f32c7ea41dfbf40e19a6c39aaba6db88cfbcd5d50f",
+          "release_member": "images/jit.bin",
+          "firmware_sha256": "de4e05f39e76adeb90ce9aab1881915f51a7462e2a0c2756af63de66096cb91c",
+          "container_sha256": "23413beee380fe24b421167ec7eb692139e1055a7b9294e60cc9a4564a63d11c"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/jit/metrics/strcmp/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/jit/metrics/strcmp/2",
+          "mode": "jit",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "a96e30ff-c11a-4cdc-ab28-d3b0474fb04b",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 2471427175,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 12,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "140f9728182e54577470f4f32c7ea41dfbf40e19a6c39aaba6db88cfbcd5d50f",
+          "release_member": "images/jit.bin",
+          "firmware_sha256": "de4e05f39e76adeb90ce9aab1881915f51a7462e2a0c2756af63de66096cb91c",
+          "container_sha256": "23413beee380fe24b421167ec7eb692139e1055a7b9294e60cc9a4564a63d11c"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/rbpf/metrics/bsort/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/rbpf/metrics/bsort/1",
+          "mode": "rbpf",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "7f9ea019-a82d-4d7f-b5ac-0bc35ea66230",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 407405504,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 910.6666666666666,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "74fc4eb40c07df96159b3667d29eb397db9b8d17c7afe0497100fd3f955a9ed3",
+          "release_member": "images/ebpf.bin",
+          "firmware_sha256": "38c0e44205875e70a551ce91353e034a178b3e324561bcb203999da32f960f88",
+          "container_sha256": "a9e1aae992dbc69dbb89877124147320b6fa68ecdf1424fe62522fd5473377cd"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/rbpf/metrics/bsort/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/rbpf/metrics/bsort/2",
+          "mode": "rbpf",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "4efe419f-7154-4522-af05-136d16f9f05a",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 407405504,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 882.6666666666666,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "74fc4eb40c07df96159b3667d29eb397db9b8d17c7afe0497100fd3f955a9ed3",
+          "release_member": "images/ebpf.bin",
+          "firmware_sha256": "38c0e44205875e70a551ce91353e034a178b3e324561bcb203999da32f960f88",
+          "container_sha256": "a9e1aae992dbc69dbb89877124147320b6fa68ecdf1424fe62522fd5473377cd"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/rbpf/metrics/copy/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/rbpf/metrics/copy/1",
+          "mode": "rbpf",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "e6fa8a46-3cd1-4a7e-8880-a22c4a82e2d0",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 2088445535,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 354.6666666666667,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "8559fefa77a6687b953849874de796fc01b7009edd36c3f2189cc85f49686f58",
+          "release_member": "images/ebpf.bin",
+          "firmware_sha256": "38c0e44205875e70a551ce91353e034a178b3e324561bcb203999da32f960f88",
+          "container_sha256": "871ba17fea87703812b7232b5104275d9063a9d8591a528d87f4a94336bc4e23"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/rbpf/metrics/copy/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/rbpf/metrics/copy/2",
+          "mode": "rbpf",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "6bac15b2-19cd-447e-a68b-f6b75b00f837",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 2088445535,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 328,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "8559fefa77a6687b953849874de796fc01b7009edd36c3f2189cc85f49686f58",
+          "release_member": "images/ebpf.bin",
+          "firmware_sha256": "38c0e44205875e70a551ce91353e034a178b3e324561bcb203999da32f960f88",
+          "container_sha256": "871ba17fea87703812b7232b5104275d9063a9d8591a528d87f4a94336bc4e23"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/rbpf/metrics/fletcher32/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/rbpf/metrics/fletcher32/1",
+          "mode": "rbpf",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "33afb017-2d6d-4f46-9f26-fd0546dc2478",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 1005435191,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 355,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "bf9e1b18c060bcf8024b30a059499b1943a14df52deaf31df40a85bdce5d0ebb",
+          "release_member": "images/ebpf.bin",
+          "firmware_sha256": "38c0e44205875e70a551ce91353e034a178b3e324561bcb203999da32f960f88",
+          "container_sha256": "21af9e99df39fa20711b0fe5231694baaa9c04f13d9cf4758b60e8d5b5a0ca95"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/rbpf/metrics/fletcher32/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/rbpf/metrics/fletcher32/2",
+          "mode": "rbpf",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "440cd40c-8726-4387-aff6-c6eb8d2b5418",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 1005435191,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 326.3333333333333,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "bf9e1b18c060bcf8024b30a059499b1943a14df52deaf31df40a85bdce5d0ebb",
+          "release_member": "images/ebpf.bin",
+          "firmware_sha256": "38c0e44205875e70a551ce91353e034a178b3e324561bcb203999da32f960f88",
+          "container_sha256": "21af9e99df39fa20711b0fe5231694baaa9c04f13d9cf4758b60e8d5b5a0ca95"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/rbpf/metrics/log2/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/rbpf/metrics/log2/1",
+          "mode": "rbpf",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "84ada8fd-9979-47c5-abb2-a743ca89c0d1",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 2482037176,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 555,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "8c04776220f0d97019adb64c174a2409e1917dbe7b414eb99f15b7df2da24b24",
+          "release_member": "images/ebpf.bin",
+          "firmware_sha256": "38c0e44205875e70a551ce91353e034a178b3e324561bcb203999da32f960f88",
+          "container_sha256": "79ccd4e87d979ddb3c5244aa3960387b9c0cd87db569c0c4e450794d0a438a14"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/rbpf/metrics/log2/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/rbpf/metrics/log2/2",
+          "mode": "rbpf",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "ab4d0f8d-0c70-4833-9c0c-32d57d03f209",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 2482037176,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 522,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "8c04776220f0d97019adb64c174a2409e1917dbe7b414eb99f15b7df2da24b24",
+          "release_member": "images/ebpf.bin",
+          "firmware_sha256": "38c0e44205875e70a551ce91353e034a178b3e324561bcb203999da32f960f88",
+          "container_sha256": "79ccd4e87d979ddb3c5244aa3960387b9c0cd87db569c0c4e450794d0a438a14"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/rbpf/metrics/matmul/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/rbpf/metrics/matmul/1",
+          "mode": "rbpf",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "ded13390-0d36-430e-8260-d1b1927d8146",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 1473373093,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 943.3333333333334,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "8704613b8e28dcd5a6884d6e69df4a55b2e44441f8b02c982d9ba7ecb12b563e",
+          "release_member": "images/ebpf.bin",
+          "firmware_sha256": "38c0e44205875e70a551ce91353e034a178b3e324561bcb203999da32f960f88",
+          "container_sha256": "5ab9216206212bbc32dac1da495e3755e59e2b988a1bf6806f6db912ac7fcc5a"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/rbpf/metrics/matmul/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/rbpf/metrics/matmul/2",
+          "mode": "rbpf",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "b322c86f-58b9-45ef-a4c1-8af24f5795a6",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 1473373093,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 910.3333333333334,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "8704613b8e28dcd5a6884d6e69df4a55b2e44441f8b02c982d9ba7ecb12b563e",
+          "release_member": "images/ebpf.bin",
+          "firmware_sha256": "38c0e44205875e70a551ce91353e034a178b3e324561bcb203999da32f960f88",
+          "container_sha256": "5ab9216206212bbc32dac1da495e3755e59e2b988a1bf6806f6db912ac7fcc5a"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/rbpf/metrics/noop/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/rbpf/metrics/noop/1",
+          "mode": "rbpf",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "d5be1538-c84a-4a5d-b8fb-79bd941492a7",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 3450998456,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 229,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "ad01864f33920b21d9070a036a48cd7061bf784a91011b4f291e1482068e8380",
+          "release_member": "images/ebpf.bin",
+          "firmware_sha256": "38c0e44205875e70a551ce91353e034a178b3e324561bcb203999da32f960f88",
+          "container_sha256": "2fc87073346d1fa8cf427fe972133e54a56e6ea49d759f56f0cca6e29d1d6843"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/rbpf/metrics/noop/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/rbpf/metrics/noop/2",
+          "mode": "rbpf",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "fc101647-b492-4a96-860b-cc64068035e1",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 3450998456,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 196.33333333333334,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "ad01864f33920b21d9070a036a48cd7061bf784a91011b4f291e1482068e8380",
+          "release_member": "images/ebpf.bin",
+          "firmware_sha256": "38c0e44205875e70a551ce91353e034a178b3e324561bcb203999da32f960f88",
+          "container_sha256": "2fc87073346d1fa8cf427fe972133e54a56e6ea49d759f56f0cca6e29d1d6843"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/rbpf/metrics/prime/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/rbpf/metrics/prime/1",
+          "mode": "rbpf",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "89caed9c-175c-4426-91d2-85c383190881",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 1443932232,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 568,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "a27fc3335e856700323de10887438f8a4a134dd5c2ab67f67e455acf714fe4a7",
+          "release_member": "images/ebpf.bin",
+          "firmware_sha256": "38c0e44205875e70a551ce91353e034a178b3e324561bcb203999da32f960f88",
+          "container_sha256": "a0b675841713bd6304bdf852ff2ca02ddf67c62af8adf1bde27707e231386842"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/rbpf/metrics/prime/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/rbpf/metrics/prime/2",
+          "mode": "rbpf",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "d7095067-587f-4c0e-b8d2-c53b6ec79ff8",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 1443932232,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 542.3333333333334,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "a27fc3335e856700323de10887438f8a4a134dd5c2ab67f67e455acf714fe4a7",
+          "release_member": "images/ebpf.bin",
+          "firmware_sha256": "38c0e44205875e70a551ce91353e034a178b3e324561bcb203999da32f960f88",
+          "container_sha256": "a0b675841713bd6304bdf852ff2ca02ddf67c62af8adf1bde27707e231386842"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/rbpf/metrics/strcmp/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/rbpf/metrics/strcmp/1",
+          "mode": "rbpf",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "8d6f4615-4acf-4869-8b62-fe964bd03bd6",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 1650432517,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 401,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "140f9728182e54577470f4f32c7ea41dfbf40e19a6c39aaba6db88cfbcd5d50f",
+          "release_member": "images/ebpf.bin",
+          "firmware_sha256": "38c0e44205875e70a551ce91353e034a178b3e324561bcb203999da32f960f88",
+          "container_sha256": "b78c36bb650eaf9355efb7a573e5155bace606d89f6b8065e299246cb61bfedf"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/rbpf/metrics/strcmp/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/rbpf/metrics/strcmp/2",
+          "mode": "rbpf",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "a393cec0-ce9e-4e9f-bb71-c4c0447cfaa0",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 1650432517,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 373.3333333333333,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "140f9728182e54577470f4f32c7ea41dfbf40e19a6c39aaba6db88cfbcd5d50f",
+          "release_member": "images/ebpf.bin",
+          "firmware_sha256": "38c0e44205875e70a551ce91353e034a178b3e324561bcb203999da32f960f88",
+          "container_sha256": "b78c36bb650eaf9355efb7a573e5155bace606d89f6b8065e299246cb61bfedf"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "firewall/jit/metrics/1400/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "firewall/jit/metrics/1400/1",
+          "mode": "jit",
+          "issues": [],
+          "rounds": null,
+          "run_id": "27e04254-1824-40be-82ba-c4dfeac76d30",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 2367397947,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "6fad1d8d2373c66b94df606ab17f330dbc4be5a964a56d83573318dc41957069",
+          "release_member": "images/jit.bin",
+          "firmware_sha256": "acf4c61bacaa296a4646e65cb0e25318e4de4f3cab4669f93595c72aca2e485d",
+          "container_sha256": "ad80d5efcddf41f566d1134d5f08073305161d7b9721a0468603f10aa198f183"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "firewall/jit/metrics/1400/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "firewall/jit/metrics/1400/2",
+          "mode": "jit",
+          "issues": [],
+          "rounds": null,
+          "run_id": "2080f753-33bc-4a17-b8ae-72409d65d2b6",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 2367397947,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "6fad1d8d2373c66b94df606ab17f330dbc4be5a964a56d83573318dc41957069",
+          "release_member": "images/jit.bin",
+          "firmware_sha256": "acf4c61bacaa296a4646e65cb0e25318e4de4f3cab4669f93595c72aca2e485d",
+          "container_sha256": "ad80d5efcddf41f566d1134d5f08073305161d7b9721a0468603f10aa198f183"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "firewall/jit/metrics/4000/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "firewall/jit/metrics/4000/1",
+          "mode": "jit",
+          "issues": [],
+          "rounds": null,
+          "run_id": "e1a2abb2-d9ca-4f4d-80c6-f4685a17c7ba",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 2367397947,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "6fad1d8d2373c66b94df606ab17f330dbc4be5a964a56d83573318dc41957069",
+          "release_member": "images/jit.bin",
+          "firmware_sha256": "acf4c61bacaa296a4646e65cb0e25318e4de4f3cab4669f93595c72aca2e485d",
+          "container_sha256": "ad80d5efcddf41f566d1134d5f08073305161d7b9721a0468603f10aa198f183"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "firewall/jit/metrics/4000/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "firewall/jit/metrics/4000/2",
+          "mode": "jit",
+          "issues": [],
+          "rounds": null,
+          "run_id": "3001575a-8c28-4987-8aed-137ebd11ef7e",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 2367397947,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "6fad1d8d2373c66b94df606ab17f330dbc4be5a964a56d83573318dc41957069",
+          "release_member": "images/jit.bin",
+          "firmware_sha256": "acf4c61bacaa296a4646e65cb0e25318e4de4f3cab4669f93595c72aca2e485d",
+          "container_sha256": "ad80d5efcddf41f566d1134d5f08073305161d7b9721a0468603f10aa198f183"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "firewall/jit/metrics/400/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "firewall/jit/metrics/400/1",
+          "mode": "jit",
+          "issues": [],
+          "rounds": null,
+          "run_id": "8c344e10-78ef-4e25-9734-724cbc3b9914",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 2367397947,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "6fad1d8d2373c66b94df606ab17f330dbc4be5a964a56d83573318dc41957069",
+          "release_member": "images/jit.bin",
+          "firmware_sha256": "acf4c61bacaa296a4646e65cb0e25318e4de4f3cab4669f93595c72aca2e485d",
+          "container_sha256": "ad80d5efcddf41f566d1134d5f08073305161d7b9721a0468603f10aa198f183"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "firewall/jit/metrics/400/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "firewall/jit/metrics/400/2",
+          "mode": "jit",
+          "issues": [],
+          "rounds": null,
+          "run_id": "ee7af545-5401-4de1-a127-dbbc608dee50",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 2367397947,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "6fad1d8d2373c66b94df606ab17f330dbc4be5a964a56d83573318dc41957069",
+          "release_member": "images/jit.bin",
+          "firmware_sha256": "acf4c61bacaa296a4646e65cb0e25318e4de4f3cab4669f93595c72aca2e485d",
+          "container_sha256": "ad80d5efcddf41f566d1134d5f08073305161d7b9721a0468603f10aa198f183"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "firewall/jit/trace/hit/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "firewall/jit/trace/hit/1",
+          "mode": "jit",
+          "issues": [],
+          "rounds": null,
+          "run_id": "b2448535-c43a-4737-80e7-8c38052a42ab",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 3516367302,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "6fad1d8d2373c66b94df606ab17f330dbc4be5a964a56d83573318dc41957069",
+          "release_member": "images/jit.bin",
+          "firmware_sha256": "60504727d713271b9e7645b08eef8d17d62592f72ef0aca01cf3b371aeb89477",
+          "container_sha256": "ad80d5efcddf41f566d1134d5f08073305161d7b9721a0468603f10aa198f183"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "firewall/jit/trace/miss/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "firewall/jit/trace/miss/1",
+          "mode": "jit",
+          "issues": [],
+          "rounds": null,
+          "run_id": "84aad81c-557a-44c0-9f59-056121287d08",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 3516367302,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "6fad1d8d2373c66b94df606ab17f330dbc4be5a964a56d83573318dc41957069",
+          "release_member": "images/jit.bin",
+          "firmware_sha256": "60504727d713271b9e7645b08eef8d17d62592f72ef0aca01cf3b371aeb89477",
+          "container_sha256": "ad80d5efcddf41f566d1134d5f08073305161d7b9721a0468603f10aa198f183"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "firewall/rbpf/metrics/1400/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "firewall/rbpf/metrics/1400/1",
+          "mode": "rbpf",
+          "issues": [],
+          "rounds": null,
+          "run_id": "94fcb296-1d3a-4303-b41c-3ca454b6223a",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 1495661091,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "6fad1d8d2373c66b94df606ab17f330dbc4be5a964a56d83573318dc41957069",
+          "release_member": "images/ebpf.bin",
+          "firmware_sha256": "f531c7df56aaf7a71792614b6c5e0b83cb2ccd87501fb0d2e385294b9f5eec96",
+          "container_sha256": "542a1bfc17166be14537cf47f191cc45535f3cc05a6f54743eb1a7b6ecc54ebc"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "firewall/rbpf/metrics/1400/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "firewall/rbpf/metrics/1400/2",
+          "mode": "rbpf",
+          "issues": [],
+          "rounds": null,
+          "run_id": "bbf6b620-a236-4717-85e3-ed3ed441ed34",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 1495661091,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "6fad1d8d2373c66b94df606ab17f330dbc4be5a964a56d83573318dc41957069",
+          "release_member": "images/ebpf.bin",
+          "firmware_sha256": "f531c7df56aaf7a71792614b6c5e0b83cb2ccd87501fb0d2e385294b9f5eec96",
+          "container_sha256": "542a1bfc17166be14537cf47f191cc45535f3cc05a6f54743eb1a7b6ecc54ebc"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "firewall/rbpf/metrics/4000/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "firewall/rbpf/metrics/4000/1",
+          "mode": "rbpf",
+          "issues": [],
+          "rounds": null,
+          "run_id": "ee5c11bb-04e5-46b2-9ae1-56541d6cf616",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 1495661091,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "6fad1d8d2373c66b94df606ab17f330dbc4be5a964a56d83573318dc41957069",
+          "release_member": "images/ebpf.bin",
+          "firmware_sha256": "f531c7df56aaf7a71792614b6c5e0b83cb2ccd87501fb0d2e385294b9f5eec96",
+          "container_sha256": "542a1bfc17166be14537cf47f191cc45535f3cc05a6f54743eb1a7b6ecc54ebc"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "firewall/rbpf/metrics/4000/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "firewall/rbpf/metrics/4000/2",
+          "mode": "rbpf",
+          "issues": [],
+          "rounds": null,
+          "run_id": "0c7db2b0-2604-4816-b5cf-143d4fa6423a",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 1495661091,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "6fad1d8d2373c66b94df606ab17f330dbc4be5a964a56d83573318dc41957069",
+          "release_member": "images/ebpf.bin",
+          "firmware_sha256": "f531c7df56aaf7a71792614b6c5e0b83cb2ccd87501fb0d2e385294b9f5eec96",
+          "container_sha256": "542a1bfc17166be14537cf47f191cc45535f3cc05a6f54743eb1a7b6ecc54ebc"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "firewall/rbpf/metrics/400/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "firewall/rbpf/metrics/400/1",
+          "mode": "rbpf",
+          "issues": [],
+          "rounds": null,
+          "run_id": "2159106b-749e-4384-9679-8ed7095c0d94",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 1495661091,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "6fad1d8d2373c66b94df606ab17f330dbc4be5a964a56d83573318dc41957069",
+          "release_member": "images/ebpf.bin",
+          "firmware_sha256": "f531c7df56aaf7a71792614b6c5e0b83cb2ccd87501fb0d2e385294b9f5eec96",
+          "container_sha256": "542a1bfc17166be14537cf47f191cc45535f3cc05a6f54743eb1a7b6ecc54ebc"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "firewall/rbpf/metrics/400/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "firewall/rbpf/metrics/400/2",
+          "mode": "rbpf",
+          "issues": [],
+          "rounds": null,
+          "run_id": "ec85f455-a0a2-43c0-810b-f56c3997ca8b",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 1495661091,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "6fad1d8d2373c66b94df606ab17f330dbc4be5a964a56d83573318dc41957069",
+          "release_member": "images/ebpf.bin",
+          "firmware_sha256": "f531c7df56aaf7a71792614b6c5e0b83cb2ccd87501fb0d2e385294b9f5eec96",
+          "container_sha256": "542a1bfc17166be14537cf47f191cc45535f3cc05a6f54743eb1a7b6ecc54ebc"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "firewall/rbpf/trace/hit/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "firewall/rbpf/trace/hit/1",
+          "mode": "rbpf",
+          "issues": [],
+          "rounds": null,
+          "run_id": "03fb3fb1-41ae-4faa-a473-128770ab36da",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 3978476134,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "6fad1d8d2373c66b94df606ab17f330dbc4be5a964a56d83573318dc41957069",
+          "release_member": "images/ebpf.bin",
+          "firmware_sha256": "c9477623357d036e95231a5250acb3bff42952895191b052c9fcc3618740c383",
+          "container_sha256": "542a1bfc17166be14537cf47f191cc45535f3cc05a6f54743eb1a7b6ecc54ebc"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "firewall/rbpf/trace/miss/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "firewall/rbpf/trace/miss/1",
+          "mode": "rbpf",
+          "issues": [],
+          "rounds": null,
+          "run_id": "1205a91d-8fda-4f39-b54c-1ad9186119bd",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 3978476134,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "6fad1d8d2373c66b94df606ab17f330dbc4be5a964a56d83573318dc41957069",
+          "release_member": "images/ebpf.bin",
+          "firmware_sha256": "c9477623357d036e95231a5250acb3bff42952895191b052c9fcc3618740c383",
+          "container_sha256": "542a1bfc17166be14537cf47f191cc45535f3cc05a6f54743eb1a7b6ecc54ebc"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "just_drop/jit/metrics/1400/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "just_drop/jit/metrics/1400/1",
+          "mode": "jit",
+          "issues": [],
+          "rounds": null,
+          "run_id": "fa33c266-3c42-41f2-9f37-b840aae43a31",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 3966425,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "16e3ddb4b85a19b96c42341a463d632caefac6b93a3c28ff971c623a75244e99",
+          "release_member": "images/jit.bin",
+          "firmware_sha256": "54b1220c1ea3cdd1a2fb5612d59837f02891e586a55a11817d08d4fb6d67659d",
+          "container_sha256": "3e5de136f473d0ce8fbfde8fa2a540d9da4e3e43309aaebc07dc2509704dc03a"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "just_drop/jit/metrics/1400/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "just_drop/jit/metrics/1400/2",
+          "mode": "jit",
+          "issues": [],
+          "rounds": null,
+          "run_id": "2e8bdbad-663d-4e4f-bc13-487c3e587e1c",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 3966425,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "16e3ddb4b85a19b96c42341a463d632caefac6b93a3c28ff971c623a75244e99",
+          "release_member": "images/jit.bin",
+          "firmware_sha256": "54b1220c1ea3cdd1a2fb5612d59837f02891e586a55a11817d08d4fb6d67659d",
+          "container_sha256": "3e5de136f473d0ce8fbfde8fa2a540d9da4e3e43309aaebc07dc2509704dc03a"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "just_drop/jit/metrics/4000/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "just_drop/jit/metrics/4000/1",
+          "mode": "jit",
+          "issues": [],
+          "rounds": null,
+          "run_id": "e6a58be1-d319-40a8-9139-2df4f2c90707",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 3966425,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "16e3ddb4b85a19b96c42341a463d632caefac6b93a3c28ff971c623a75244e99",
+          "release_member": "images/jit.bin",
+          "firmware_sha256": "54b1220c1ea3cdd1a2fb5612d59837f02891e586a55a11817d08d4fb6d67659d",
+          "container_sha256": "3e5de136f473d0ce8fbfde8fa2a540d9da4e3e43309aaebc07dc2509704dc03a"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "just_drop/jit/metrics/4000/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "just_drop/jit/metrics/4000/2",
+          "mode": "jit",
+          "issues": [],
+          "rounds": null,
+          "run_id": "6c8dbc15-5673-4078-8714-b54cd14e450d",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 3966425,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "16e3ddb4b85a19b96c42341a463d632caefac6b93a3c28ff971c623a75244e99",
+          "release_member": "images/jit.bin",
+          "firmware_sha256": "54b1220c1ea3cdd1a2fb5612d59837f02891e586a55a11817d08d4fb6d67659d",
+          "container_sha256": "3e5de136f473d0ce8fbfde8fa2a540d9da4e3e43309aaebc07dc2509704dc03a"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "just_drop/jit/metrics/400/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "just_drop/jit/metrics/400/1",
+          "mode": "jit",
+          "issues": [],
+          "rounds": null,
+          "run_id": "4c5b7736-cf82-44c0-9214-e528730d506e",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 3966425,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "16e3ddb4b85a19b96c42341a463d632caefac6b93a3c28ff971c623a75244e99",
+          "release_member": "images/jit.bin",
+          "firmware_sha256": "54b1220c1ea3cdd1a2fb5612d59837f02891e586a55a11817d08d4fb6d67659d",
+          "container_sha256": "3e5de136f473d0ce8fbfde8fa2a540d9da4e3e43309aaebc07dc2509704dc03a"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "just_drop/jit/metrics/400/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "just_drop/jit/metrics/400/2",
+          "mode": "jit",
+          "issues": [],
+          "rounds": null,
+          "run_id": "9d3231e4-071d-47f0-9d9c-0941f52c1343",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 3966425,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "16e3ddb4b85a19b96c42341a463d632caefac6b93a3c28ff971c623a75244e99",
+          "release_member": "images/jit.bin",
+          "firmware_sha256": "54b1220c1ea3cdd1a2fb5612d59837f02891e586a55a11817d08d4fb6d67659d",
+          "container_sha256": "3e5de136f473d0ce8fbfde8fa2a540d9da4e3e43309aaebc07dc2509704dc03a"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "just_drop/jit/trace/tagged/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "just_drop/jit/trace/tagged/1",
+          "mode": "jit",
+          "issues": [],
+          "rounds": null,
+          "run_id": "8cc0712d-f096-4643-a291-0381e8b334ea",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 480992892,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "16e3ddb4b85a19b96c42341a463d632caefac6b93a3c28ff971c623a75244e99",
+          "release_member": "images/jit.bin",
+          "firmware_sha256": "bc14020e904af93bfd5c7c37d1c94805a45f96a82a71b4dee9cf19433ba52067",
+          "container_sha256": "3e5de136f473d0ce8fbfde8fa2a540d9da4e3e43309aaebc07dc2509704dc03a"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "just_drop/rbpf/metrics/1400/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "just_drop/rbpf/metrics/1400/1",
+          "mode": "rbpf",
+          "issues": [],
+          "rounds": null,
+          "run_id": "5d8ed8b5-5cbc-4953-8517-63641d95db6d",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 830953854,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "16e3ddb4b85a19b96c42341a463d632caefac6b93a3c28ff971c623a75244e99",
+          "release_member": "images/ebpf.bin",
+          "firmware_sha256": "f53932f7593713738fdfc582408fe0fb90c9eaee6f51af68415defd444a7d752",
+          "container_sha256": "5ce67d39f0649b578e4f402a5a7e3fa229e080581ef20fdd89098d84943cb947"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "just_drop/rbpf/metrics/1400/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "just_drop/rbpf/metrics/1400/2",
+          "mode": "rbpf",
+          "issues": [],
+          "rounds": null,
+          "run_id": "da2e8fb0-8480-44c1-8096-99323f4f5951",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 830953854,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "16e3ddb4b85a19b96c42341a463d632caefac6b93a3c28ff971c623a75244e99",
+          "release_member": "images/ebpf.bin",
+          "firmware_sha256": "f53932f7593713738fdfc582408fe0fb90c9eaee6f51af68415defd444a7d752",
+          "container_sha256": "5ce67d39f0649b578e4f402a5a7e3fa229e080581ef20fdd89098d84943cb947"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "just_drop/rbpf/metrics/4000/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "just_drop/rbpf/metrics/4000/1",
+          "mode": "rbpf",
+          "issues": [],
+          "rounds": null,
+          "run_id": "9fb91375-f411-4a09-928c-9c0dde0643a1",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 830953854,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "16e3ddb4b85a19b96c42341a463d632caefac6b93a3c28ff971c623a75244e99",
+          "release_member": "images/ebpf.bin",
+          "firmware_sha256": "f53932f7593713738fdfc582408fe0fb90c9eaee6f51af68415defd444a7d752",
+          "container_sha256": "5ce67d39f0649b578e4f402a5a7e3fa229e080581ef20fdd89098d84943cb947"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "just_drop/rbpf/metrics/4000/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "just_drop/rbpf/metrics/4000/2",
+          "mode": "rbpf",
+          "issues": [],
+          "rounds": null,
+          "run_id": "237b2654-2998-4d33-9c10-7ea6d8dd1792",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 830953854,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "16e3ddb4b85a19b96c42341a463d632caefac6b93a3c28ff971c623a75244e99",
+          "release_member": "images/ebpf.bin",
+          "firmware_sha256": "f53932f7593713738fdfc582408fe0fb90c9eaee6f51af68415defd444a7d752",
+          "container_sha256": "5ce67d39f0649b578e4f402a5a7e3fa229e080581ef20fdd89098d84943cb947"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "just_drop/rbpf/metrics/400/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "just_drop/rbpf/metrics/400/1",
+          "mode": "rbpf",
+          "issues": [],
+          "rounds": null,
+          "run_id": "9703e7b8-3f36-4e23-adee-2c90183fea19",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 830953854,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "16e3ddb4b85a19b96c42341a463d632caefac6b93a3c28ff971c623a75244e99",
+          "release_member": "images/ebpf.bin",
+          "firmware_sha256": "f53932f7593713738fdfc582408fe0fb90c9eaee6f51af68415defd444a7d752",
+          "container_sha256": "5ce67d39f0649b578e4f402a5a7e3fa229e080581ef20fdd89098d84943cb947"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "just_drop/rbpf/metrics/400/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "just_drop/rbpf/metrics/400/2",
+          "mode": "rbpf",
+          "issues": [],
+          "rounds": null,
+          "run_id": "f35e9e8b-11aa-4e1b-abb2-5bc90e62fba9",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 830953854,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "16e3ddb4b85a19b96c42341a463d632caefac6b93a3c28ff971c623a75244e99",
+          "release_member": "images/ebpf.bin",
+          "firmware_sha256": "f53932f7593713738fdfc582408fe0fb90c9eaee6f51af68415defd444a7d752",
+          "container_sha256": "5ce67d39f0649b578e4f402a5a7e3fa229e080581ef20fdd89098d84943cb947"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "just_drop/rbpf/trace/tagged/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "just_drop/rbpf/trace/tagged/1",
+          "mode": "rbpf",
+          "issues": [],
+          "rounds": null,
+          "run_id": "42fddb1b-df5b-4623-aae0-c32c49e1ffd2",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 4001459852,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "16e3ddb4b85a19b96c42341a463d632caefac6b93a3c28ff971c623a75244e99",
+          "release_member": "images/ebpf.bin",
+          "firmware_sha256": "d9932fc741ff90a8262e1aee29c30dace80b6c04fe31e29a61a4d7e8082c30b3",
+          "container_sha256": "5ce67d39f0649b578e4f402a5a7e3fa229e080581ef20fdd89098d84943cb947"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "just_tx/jit/metrics/1400/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "just_tx/jit/metrics/1400/1",
+          "mode": "jit",
+          "issues": [],
+          "rounds": null,
+          "run_id": "13e21795-ee1b-425c-8537-7bfbe9867f09",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 272578581,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "d15d08295b90a9ffe0d17102121c250408f65976f561237c7b2a683332e25348",
+          "release_member": "images/jit.bin",
+          "firmware_sha256": "54b1220c1ea3cdd1a2fb5612d59837f02891e586a55a11817d08d4fb6d67659d",
+          "container_sha256": "63283d21249533b21c00729afa7e658bcbb0ad1db5ab693f415ee36d85026332"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "just_tx/jit/metrics/1400/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "just_tx/jit/metrics/1400/2",
+          "mode": "jit",
+          "issues": [],
+          "rounds": null,
+          "run_id": "8be52ad1-b85a-4fc8-9a19-d2e50f51a715",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 272578581,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "d15d08295b90a9ffe0d17102121c250408f65976f561237c7b2a683332e25348",
+          "release_member": "images/jit.bin",
+          "firmware_sha256": "54b1220c1ea3cdd1a2fb5612d59837f02891e586a55a11817d08d4fb6d67659d",
+          "container_sha256": "63283d21249533b21c00729afa7e658bcbb0ad1db5ab693f415ee36d85026332"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "just_tx/jit/metrics/4000/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "just_tx/jit/metrics/4000/1",
+          "mode": "jit",
+          "issues": [],
+          "rounds": null,
+          "run_id": "90d733ef-7edd-40d0-a181-ca073662d5fd",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 272578581,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "d15d08295b90a9ffe0d17102121c250408f65976f561237c7b2a683332e25348",
+          "release_member": "images/jit.bin",
+          "firmware_sha256": "54b1220c1ea3cdd1a2fb5612d59837f02891e586a55a11817d08d4fb6d67659d",
+          "container_sha256": "63283d21249533b21c00729afa7e658bcbb0ad1db5ab693f415ee36d85026332"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "just_tx/jit/metrics/4000/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "just_tx/jit/metrics/4000/2",
+          "mode": "jit",
+          "issues": [],
+          "rounds": null,
+          "run_id": "30890e7f-b463-447c-b766-8d70d560ec6f",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 272578581,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "d15d08295b90a9ffe0d17102121c250408f65976f561237c7b2a683332e25348",
+          "release_member": "images/jit.bin",
+          "firmware_sha256": "54b1220c1ea3cdd1a2fb5612d59837f02891e586a55a11817d08d4fb6d67659d",
+          "container_sha256": "63283d21249533b21c00729afa7e658bcbb0ad1db5ab693f415ee36d85026332"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "just_tx/jit/metrics/400/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "just_tx/jit/metrics/400/1",
+          "mode": "jit",
+          "issues": [],
+          "rounds": null,
+          "run_id": "448d0105-75a4-436c-afbb-f167932a4fe5",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 272578581,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "d15d08295b90a9ffe0d17102121c250408f65976f561237c7b2a683332e25348",
+          "release_member": "images/jit.bin",
+          "firmware_sha256": "54b1220c1ea3cdd1a2fb5612d59837f02891e586a55a11817d08d4fb6d67659d",
+          "container_sha256": "63283d21249533b21c00729afa7e658bcbb0ad1db5ab693f415ee36d85026332"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "just_tx/jit/metrics/400/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "just_tx/jit/metrics/400/2",
+          "mode": "jit",
+          "issues": [],
+          "rounds": null,
+          "run_id": "034b0050-3806-4cf7-be76-fa312c84c168",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 272578581,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "d15d08295b90a9ffe0d17102121c250408f65976f561237c7b2a683332e25348",
+          "release_member": "images/jit.bin",
+          "firmware_sha256": "54b1220c1ea3cdd1a2fb5612d59837f02891e586a55a11817d08d4fb6d67659d",
+          "container_sha256": "63283d21249533b21c00729afa7e658bcbb0ad1db5ab693f415ee36d85026332"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "just_tx/jit/trace/tagged/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "just_tx/jit/trace/tagged/1",
+          "mode": "jit",
+          "issues": [],
+          "rounds": null,
+          "run_id": "e4c4bfd3-8068-4cfa-a81b-a7228c538be1",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 3080861671,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "d15d08295b90a9ffe0d17102121c250408f65976f561237c7b2a683332e25348",
+          "release_member": "images/jit.bin",
+          "firmware_sha256": "bc14020e904af93bfd5c7c37d1c94805a45f96a82a71b4dee9cf19433ba52067",
+          "container_sha256": "63283d21249533b21c00729afa7e658bcbb0ad1db5ab693f415ee36d85026332"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "just_tx/rbpf/metrics/1400/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "just_tx/rbpf/metrics/1400/1",
+          "mode": "rbpf",
+          "issues": [],
+          "rounds": null,
+          "run_id": "41882030-ffa4-4c8d-9f4e-00b274f1898e",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 431961710,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "d15d08295b90a9ffe0d17102121c250408f65976f561237c7b2a683332e25348",
+          "release_member": "images/ebpf.bin",
+          "firmware_sha256": "f53932f7593713738fdfc582408fe0fb90c9eaee6f51af68415defd444a7d752",
+          "container_sha256": "bcfa39491d897c878169a42b113759ed3376749c96525d7175fab5cb3511afb0"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "just_tx/rbpf/metrics/1400/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "just_tx/rbpf/metrics/1400/2",
+          "mode": "rbpf",
+          "issues": [],
+          "rounds": null,
+          "run_id": "2889fad3-91f2-4aaa-b90a-0867ddb66c01",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 431961710,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "d15d08295b90a9ffe0d17102121c250408f65976f561237c7b2a683332e25348",
+          "release_member": "images/ebpf.bin",
+          "firmware_sha256": "f53932f7593713738fdfc582408fe0fb90c9eaee6f51af68415defd444a7d752",
+          "container_sha256": "bcfa39491d897c878169a42b113759ed3376749c96525d7175fab5cb3511afb0"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "just_tx/rbpf/metrics/4000/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "just_tx/rbpf/metrics/4000/1",
+          "mode": "rbpf",
+          "issues": [],
+          "rounds": null,
+          "run_id": "8c80e6b8-290b-4e12-a4ae-f60998f12478",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 431961710,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "d15d08295b90a9ffe0d17102121c250408f65976f561237c7b2a683332e25348",
+          "release_member": "images/ebpf.bin",
+          "firmware_sha256": "f53932f7593713738fdfc582408fe0fb90c9eaee6f51af68415defd444a7d752",
+          "container_sha256": "bcfa39491d897c878169a42b113759ed3376749c96525d7175fab5cb3511afb0"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "just_tx/rbpf/metrics/4000/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "just_tx/rbpf/metrics/4000/2",
+          "mode": "rbpf",
+          "issues": [],
+          "rounds": null,
+          "run_id": "8e9fdc74-c0c2-4771-b211-faab94ac94ea",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 431961710,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "d15d08295b90a9ffe0d17102121c250408f65976f561237c7b2a683332e25348",
+          "release_member": "images/ebpf.bin",
+          "firmware_sha256": "f53932f7593713738fdfc582408fe0fb90c9eaee6f51af68415defd444a7d752",
+          "container_sha256": "bcfa39491d897c878169a42b113759ed3376749c96525d7175fab5cb3511afb0"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "just_tx/rbpf/metrics/400/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "just_tx/rbpf/metrics/400/1",
+          "mode": "rbpf",
+          "issues": [],
+          "rounds": null,
+          "run_id": "4b71ce65-a7e1-4da1-9069-a69a518edd20",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 431961710,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "d15d08295b90a9ffe0d17102121c250408f65976f561237c7b2a683332e25348",
+          "release_member": "images/ebpf.bin",
+          "firmware_sha256": "f53932f7593713738fdfc582408fe0fb90c9eaee6f51af68415defd444a7d752",
+          "container_sha256": "bcfa39491d897c878169a42b113759ed3376749c96525d7175fab5cb3511afb0"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "just_tx/rbpf/metrics/400/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "just_tx/rbpf/metrics/400/2",
+          "mode": "rbpf",
+          "issues": [],
+          "rounds": null,
+          "run_id": "d24ce45f-62b5-4411-9015-fcc9cbf30088",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 431961710,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "d15d08295b90a9ffe0d17102121c250408f65976f561237c7b2a683332e25348",
+          "release_member": "images/ebpf.bin",
+          "firmware_sha256": "f53932f7593713738fdfc582408fe0fb90c9eaee6f51af68415defd444a7d752",
+          "container_sha256": "bcfa39491d897c878169a42b113759ed3376749c96525d7175fab5cb3511afb0"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "just_tx/rbpf/trace/tagged/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "just_tx/rbpf/trace/tagged/1",
+          "mode": "rbpf",
+          "issues": [],
+          "rounds": null,
+          "run_id": "ba653cc3-be07-445d-a3d0-cc4330e14e3a",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 739148124,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "archive_sha256": "d15d08295b90a9ffe0d17102121c250408f65976f561237c7b2a683332e25348",
+          "release_member": "images/ebpf.bin",
+          "firmware_sha256": "d9932fc741ff90a8262e1aee29c30dace80b6c04fe31e29a61a4d7e8082c30b3",
+          "container_sha256": "bcfa39491d897c878169a42b113759ed3376749c96525d7175fab5cb3511afb0"
+        }
+      ],
+      "qualified_count": 1
+    }
+  ]
+}

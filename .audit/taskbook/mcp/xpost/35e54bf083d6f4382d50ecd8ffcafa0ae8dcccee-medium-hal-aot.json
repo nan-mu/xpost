@@ -1,0 +1,1865 @@
+{
+  "campaign": "ff28f885-7771-4d18-939f-c6945d63e4f5",
+  "stage": "hal-aot",
+  "source_revision": "56757711d43f0fa4d1361d01d943b3616725cdac",
+  "profile_sha256": "38dcb756a5f1513129049410473a95964fd53271a691c996342ee274088ed8de",
+  "runner_sha256": "36bba7fc2957bcafe6b5b3abda3e34ab12ebd7a1e2644b8e3d727a3c9741a6db",
+  "formal_runner_exit": 0,
+  "runner_summary": {
+    "actions": {
+      "cold_install_confirmed": 14,
+      "cold_install_s": 184.376216651,
+      "firmware_flash_confirmed": 18,
+      "firmware_flash_s": 583.4176506640001,
+      "measured_publish_confirmed": 0,
+      "preparation_publish_confirmed": 0,
+      "sram_preload_confirmed": 0
+    },
+    "audit": {
+      "accepted_run_ids": {
+        "exec_bench/aot/metrics/bsort/1": "a593396e-d4a6-4f52-9909-634c87e05c10",
+        "exec_bench/aot/metrics/bsort/2": "436baa68-356b-46bd-ab28-c37527c60659",
+        "exec_bench/aot/metrics/copy/1": "a5527c2e-99ea-46ad-bdc6-f1634a3d3153",
+        "exec_bench/aot/metrics/copy/2": "08b89eca-b0af-4541-85d3-19c8903accac",
+        "exec_bench/aot/metrics/fletcher32/1": "a5e8fea5-8b4d-4060-9e43-953127de8c5d",
+        "exec_bench/aot/metrics/fletcher32/2": "00077830-0af0-4932-a87b-81087c56fa70",
+        "exec_bench/aot/metrics/log2/1": "586c66f5-23a3-4463-90b5-95c81d790100",
+        "exec_bench/aot/metrics/log2/2": "0756c7ec-ba9e-4841-a185-a46c4d71ffed",
+        "exec_bench/aot/metrics/matmul/1": "a37fa55d-f488-45a8-8914-7cd9b4e7cafa",
+        "exec_bench/aot/metrics/matmul/2": "4ff71f4c-40a1-4aef-a019-e40d7c4e64ff",
+        "exec_bench/aot/metrics/noop/1": "f7708013-9094-4fac-a866-a6d90588e2e8",
+        "exec_bench/aot/metrics/noop/2": "ca5cd837-108e-49fe-957e-1b739755f7d1",
+        "exec_bench/aot/metrics/prime/1": "d15d7bca-7070-4e04-812d-695e059ab971",
+        "exec_bench/aot/metrics/prime/2": "78f4e322-bc0e-42d2-8c93-422e59d0c1a2",
+        "exec_bench/aot/metrics/strcmp/1": "9b10469d-05d9-406a-8c8f-66b016e136c8",
+        "exec_bench/aot/metrics/strcmp/2": "22085a89-8a04-4cde-aa77-6df8f1805acc",
+        "exec_bench/hal/metrics/bsort/1": "43bded9c-9252-4b12-aaf2-c909b3b92a84",
+        "exec_bench/hal/metrics/bsort/2": "f2d011d4-7369-4dcd-b685-b460d828abb6",
+        "exec_bench/hal/metrics/copy/1": "7986cf5b-3afa-4e80-9b98-3f4ceba4b59e",
+        "exec_bench/hal/metrics/copy/2": "6829fb20-890d-4be8-9ede-6efbd135cc5e",
+        "exec_bench/hal/metrics/fletcher32/1": "f3cf17b8-9681-420e-bef9-dd19e4fcd85c",
+        "exec_bench/hal/metrics/fletcher32/2": "6591513f-e59d-44a2-9bb6-5fb5efcd1dcb",
+        "exec_bench/hal/metrics/log2/1": "227482db-5505-4f81-a703-25b97fb9171b",
+        "exec_bench/hal/metrics/log2/2": "b04ebda1-93ab-4c9e-89a2-3ce3dddb7f95",
+        "exec_bench/hal/metrics/matmul/1": "c2951a93-4783-4fab-a9a9-1516dea42511",
+        "exec_bench/hal/metrics/matmul/2": "1f706e7f-fb40-4dba-823b-5bdaf70b8f54",
+        "exec_bench/hal/metrics/noop/1": "ba499c26-cf0e-4cf0-b24d-b02b572e2afd",
+        "exec_bench/hal/metrics/noop/2": "7c49a40e-7f83-4a4f-b9aa-f7d7b9a61d86",
+        "exec_bench/hal/metrics/prime/1": "d988f619-9ddc-4cf0-b6d8-65f1b0911248",
+        "exec_bench/hal/metrics/prime/2": "bd7ea2ea-9891-4c22-b08d-8f34f6f141ff",
+        "exec_bench/hal/metrics/strcmp/1": "0680aecb-04d7-4a06-ab92-907a1bda5bc5",
+        "exec_bench/hal/metrics/strcmp/2": "359537d4-6b58-47bb-9b31-0aa0ebf795ec",
+        "firewall/aot/metrics/1400/1": "99657814-4b84-4cfb-8c5e-4c82528987fd",
+        "firewall/aot/metrics/1400/2": "55b39422-5fa8-4fda-90ee-c84ac5d187e0",
+        "firewall/aot/metrics/400/1": "63f12cb1-6ac8-4b43-a87b-422f41bcd256",
+        "firewall/aot/metrics/400/2": "4f1d711b-6e5d-46fe-945e-31bf86acc137",
+        "firewall/aot/metrics/4000/1": "2a08ca13-d2e0-4b43-91c5-71b7233c0557",
+        "firewall/aot/metrics/4000/2": "3355fe0a-b011-4f08-a06e-124b2f1f5a26",
+        "firewall/aot/trace/hit/1": "3ce88bb5-3991-411f-ae12-a90963ce8c44",
+        "firewall/aot/trace/miss/1": "027473f8-324e-4352-9d65-d246935f62a1",
+        "firewall/hal/metrics/1400/1": "2603a03f-fabe-4fbc-94ed-8a1dea3d4639",
+        "firewall/hal/metrics/1400/2": "cc21ff8c-2555-4813-94d4-6a238ffe2ef1",
+        "firewall/hal/metrics/400/1": "1568eee2-3d72-423a-911b-93f7b4f31147",
+        "firewall/hal/metrics/400/2": "68400ca6-ea20-494f-8878-4d080360806a",
+        "firewall/hal/metrics/4000/1": "46094aa3-6743-43d9-86e7-5399b3048ea6",
+        "firewall/hal/metrics/4000/2": "eea6a3be-60fa-4776-b0f0-dcd5d45cc1ec",
+        "firewall/hal/trace/hit/1": "a4ae92aa-b72c-402f-8d2d-cb58efcae13a",
+        "firewall/hal/trace/miss/1": "36f1b697-3344-4fd9-b795-ecb511b8a7ee",
+        "just_drop/aot/metrics/1400/1": "924794b5-a459-4617-84c7-b1a844cd58fe",
+        "just_drop/aot/metrics/1400/2": "8f1cce33-ab74-4f43-ad53-2aa82ca4434d",
+        "just_drop/aot/metrics/400/1": "4c0caa34-40cf-4f6f-9fd1-bcf81f358d17",
+        "just_drop/aot/metrics/400/2": "d12f187d-8580-46d3-9bf1-6c577916dc59",
+        "just_drop/aot/metrics/4000/1": "9ae68e6b-4b93-43e2-88cb-a4dbdd88330b",
+        "just_drop/aot/metrics/4000/2": "8d4a0d65-1a8e-443c-8eb5-d04efd22439d",
+        "just_drop/aot/trace/tagged/1": "e3bfc96d-7668-49e6-af4b-6513d07e56d7",
+        "just_drop/hal/metrics/1400/1": "4b65bb26-a278-42a5-84bb-62c3754cfad7",
+        "just_drop/hal/metrics/1400/2": "636cd694-2937-4806-af26-3b5553f7b052",
+        "just_drop/hal/metrics/400/1": "76a2b70a-d70b-47c0-8bcd-e1223ca90341",
+        "just_drop/hal/metrics/400/2": "66cdf730-90da-4e3e-9ec3-59f3ac66bb55",
+        "just_drop/hal/metrics/4000/1": "196a842b-3da2-47dd-879b-c437cc78fefc",
+        "just_drop/hal/metrics/4000/2": "74acaa8c-fd6d-4e7c-9d66-8d4c23eea885",
+        "just_drop/hal/trace/tagged/1": "efc79509-baec-4d77-a0b1-7204509c1715",
+        "just_tx/aot/metrics/1400/1": "23d05d58-db7d-45b5-8b2c-13325739ee6c",
+        "just_tx/aot/metrics/1400/2": "b6e62c2f-309a-4149-a2c8-73f56facb44d",
+        "just_tx/aot/metrics/400/1": "6a693809-9b6e-443c-95fe-9f7496708e34",
+        "just_tx/aot/metrics/400/2": "4a76f76b-68f7-4b20-adf5-b847e8312b71",
+        "just_tx/aot/metrics/4000/1": "07127794-8aa6-44c9-b6ef-0d83effd21ec",
+        "just_tx/aot/metrics/4000/2": "55c2b416-f118-43de-82c9-f95ce0e837ed",
+        "just_tx/aot/trace/tagged/1": "025ca048-3c8f-4e1d-bc6c-906c20cfb9bd",
+        "just_tx/hal/metrics/1400/1": "91aa5cde-7225-44a8-adaf-5762b05a9891",
+        "just_tx/hal/metrics/1400/2": "24898c47-7463-47e5-9a17-4498e844c287",
+        "just_tx/hal/metrics/400/1": "41414006-5936-4517-9a4c-257130b6fa54",
+        "just_tx/hal/metrics/400/2": "dc02d73d-8105-409f-9b92-ad3709da0400",
+        "just_tx/hal/metrics/4000/1": "972e0fe8-40b6-4c2f-b236-103c3cbc3225",
+        "just_tx/hal/metrics/4000/2": "b25c0262-cb2f-4c8a-811c-8d7a97362ff5",
+        "just_tx/hal/trace/tagged/1": "42ca0b6a-cc5e-412c-be94-f32b757bfa48"
+      },
+      "completed": 76,
+      "duplicate": [],
+      "extra": [],
+      "incompatible": [],
+      "missing": [],
+      "planned": 76,
+      "status_counts": {
+        "complete": 76
+      },
+      "unrecorded": []
+    },
+    "elapsed_s": 1229.629880499,
+    "medium_id": "ff28f885-7771-4d18-939f-c6945d63e4f5",
+    "problems": [],
+    "stage": "hal-aot",
+    "volume": "medium"
+  },
+  "independent_queries": "analysis/medium/full-keys.sql (-v volume=medium)",
+  "db_readback": [
+    {
+      "key": "exec_bench/aot/metrics/bsort/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/aot/metrics/bsort/1",
+          "mode": "aot",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "a593396e-d4a6-4f52-9909-634c87e05c10",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 895663144,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 5.333333333333333,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/aot/metrics/bsort/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/aot/metrics/bsort/2",
+          "mode": "aot",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "436baa68-356b-46bd-ab28-c37527c60659",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 895663144,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 4.666666666666667,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/aot/metrics/copy/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/aot/metrics/copy/1",
+          "mode": "aot",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "a5527c2e-99ea-46ad-bdc6-f1634a3d3153",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 407862592,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 2.6666666666666665,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/aot/metrics/copy/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/aot/metrics/copy/2",
+          "mode": "aot",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "08b89eca-b0af-4541-85d3-19c8903accac",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 407862592,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 2,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/aot/metrics/fletcher32/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/aot/metrics/fletcher32/1",
+          "mode": "aot",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "a5e8fea5-8b4d-4060-9e43-953127de8c5d",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 873459573,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 2.6666666666666665,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/aot/metrics/fletcher32/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/aot/metrics/fletcher32/2",
+          "mode": "aot",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "00077830-0af0-4932-a87b-81087c56fa70",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 873459573,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 2,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/aot/metrics/log2/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/aot/metrics/log2/1",
+          "mode": "aot",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "586c66f5-23a3-4463-90b5-95c81d790100",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 3933218156,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 3.6666666666666665,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/aot/metrics/log2/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/aot/metrics/log2/2",
+          "mode": "aot",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "0756c7ec-ba9e-4841-a185-a46c4d71ffed",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 3933218156,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 3,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/aot/metrics/matmul/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/aot/metrics/matmul/1",
+          "mode": "aot",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "a37fa55d-f488-45a8-8914-7cd9b4e7cafa",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 2461663336,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 5.666666666666667,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/aot/metrics/matmul/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/aot/metrics/matmul/2",
+          "mode": "aot",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "4ff71f4c-40a1-4aef-a019-e40d7c4e64ff",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 2461663336,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 5,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/aot/metrics/noop/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/aot/metrics/noop/1",
+          "mode": "aot",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "f7708013-9094-4fac-a866-a6d90588e2e8",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 350488890,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 2,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/aot/metrics/noop/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/aot/metrics/noop/2",
+          "mode": "aot",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "ca5cd837-108e-49fe-957e-1b739755f7d1",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 350488890,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 1.3333333333333333,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/aot/metrics/prime/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/aot/metrics/prime/1",
+          "mode": "aot",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "d15d7bca-7070-4e04-812d-695e059ab971",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 3225016868,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 11.666666666666666,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/aot/metrics/prime/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/aot/metrics/prime/2",
+          "mode": "aot",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "78f4e322-bc0e-42d2-8c93-422e59d0c1a2",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 3225016868,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 11.333333333333334,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/aot/metrics/strcmp/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/aot/metrics/strcmp/1",
+          "mode": "aot",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "9b10469d-05d9-406a-8c8f-66b016e136c8",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 2641231150,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 2.6666666666666665,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/aot/metrics/strcmp/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/aot/metrics/strcmp/2",
+          "mode": "aot",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "22085a89-8a04-4cde-aa77-6df8f1805acc",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 2641231150,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 1.6666666666666667,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/hal/metrics/bsort/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/hal/metrics/bsort/1",
+          "mode": "hal",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "43bded9c-9252-4b12-aaf2-c909b3b92a84",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 3248587315,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 36,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": null
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/hal/metrics/bsort/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/hal/metrics/bsort/2",
+          "mode": "hal",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "f2d011d4-7369-4dcd-b685-b460d828abb6",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 3248587315,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 8,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": null
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/hal/metrics/copy/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/hal/metrics/copy/1",
+          "mode": "hal",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "7986cf5b-3afa-4e80-9b98-3f4ceba4b59e",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 1532565987,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 17.666666666666668,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": null
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/hal/metrics/copy/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/hal/metrics/copy/2",
+          "mode": "hal",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "6829fb20-890d-4be8-9ede-6efbd135cc5e",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 1532565987,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 4.666666666666667,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": null
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/hal/metrics/fletcher32/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/hal/metrics/fletcher32/1",
+          "mode": "hal",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "f3cf17b8-9681-420e-bef9-dd19e4fcd85c",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 2609329744,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 28.666666666666668,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": null
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/hal/metrics/fletcher32/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/hal/metrics/fletcher32/2",
+          "mode": "hal",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "6591513f-e59d-44a2-9bb6-5fb5efcd1dcb",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 2609329744,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 13,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": null
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/hal/metrics/log2/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/hal/metrics/log2/1",
+          "mode": "hal",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "227482db-5505-4f81-a703-25b97fb9171b",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 3142477947,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 33.333333333333336,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": null
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/hal/metrics/log2/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/hal/metrics/log2/2",
+          "mode": "hal",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "b04ebda1-93ab-4c9e-89a2-3ce3dddb7f95",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 3142477947,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 19.333333333333332,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": null
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/hal/metrics/matmul/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/hal/metrics/matmul/1",
+          "mode": "hal",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "c2951a93-4783-4fab-a9a9-1516dea42511",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 187061642,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 40.333333333333336,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": null
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/hal/metrics/matmul/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/hal/metrics/matmul/2",
+          "mode": "hal",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "1f706e7f-fb40-4dba-823b-5bdaf70b8f54",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 187061642,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 26.333333333333332,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": null
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/hal/metrics/noop/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/hal/metrics/noop/1",
+          "mode": "hal",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "ba499c26-cf0e-4cf0-b24d-b02b572e2afd",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 2263347537,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 15.333333333333334,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": null
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/hal/metrics/noop/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/hal/metrics/noop/2",
+          "mode": "hal",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "7c49a40e-7f83-4a4f-b9aa-f7d7b9a61d86",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 2263347537,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 0.6666666666666666,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": null
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/hal/metrics/prime/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/hal/metrics/prime/1",
+          "mode": "hal",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "d988f619-9ddc-4cf0-b6d8-65f1b0911248",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 3527633149,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 26,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": null
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/hal/metrics/prime/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/hal/metrics/prime/2",
+          "mode": "hal",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "bd7ea2ea-9891-4c22-b08d-8f34f6f141ff",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 3527633149,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 12.333333333333334,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": null
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/hal/metrics/strcmp/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/hal/metrics/strcmp/1",
+          "mode": "hal",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "0680aecb-04d7-4a06-ab92-907a1bda5bc5",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 338265854,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 30.666666666666668,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": null
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "exec_bench/hal/metrics/strcmp/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "exec_bench/hal/metrics/strcmp/2",
+          "mode": "hal",
+          "issues": [],
+          "rounds": 3,
+          "run_id": "359537d4-6b58-47bb-9b31-0aa0ebf795ec",
+          "status": "complete",
+          "batches": 1,
+          "boot_id": 338265854,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": 10,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": null
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "firewall/aot/metrics/1400/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "firewall/aot/metrics/1400/1",
+          "mode": "aot",
+          "issues": [],
+          "rounds": null,
+          "run_id": "99657814-4b84-4cfb-8c5e-4c82528987fd",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 910888578,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "firewall/aot/metrics/1400/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "firewall/aot/metrics/1400/2",
+          "mode": "aot",
+          "issues": [],
+          "rounds": null,
+          "run_id": "55b39422-5fa8-4fda-90ee-c84ac5d187e0",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 910888578,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "firewall/aot/metrics/4000/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "firewall/aot/metrics/4000/1",
+          "mode": "aot",
+          "issues": [],
+          "rounds": null,
+          "run_id": "2a08ca13-d2e0-4b43-91c5-71b7233c0557",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 910888578,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "firewall/aot/metrics/4000/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "firewall/aot/metrics/4000/2",
+          "mode": "aot",
+          "issues": [],
+          "rounds": null,
+          "run_id": "3355fe0a-b011-4f08-a06e-124b2f1f5a26",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 910888578,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "firewall/aot/metrics/400/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "firewall/aot/metrics/400/1",
+          "mode": "aot",
+          "issues": [],
+          "rounds": null,
+          "run_id": "63f12cb1-6ac8-4b43-a87b-422f41bcd256",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 910888578,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "firewall/aot/metrics/400/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "firewall/aot/metrics/400/2",
+          "mode": "aot",
+          "issues": [],
+          "rounds": null,
+          "run_id": "4f1d711b-6e5d-46fe-945e-31bf86acc137",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 910888578,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "firewall/aot/trace/hit/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "firewall/aot/trace/hit/1",
+          "mode": "aot",
+          "issues": [],
+          "rounds": null,
+          "run_id": "3ce88bb5-3991-411f-ae12-a90963ce8c44",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 493542283,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "firewall/aot/trace/miss/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "firewall/aot/trace/miss/1",
+          "mode": "aot",
+          "issues": [],
+          "rounds": null,
+          "run_id": "027473f8-324e-4352-9d65-d246935f62a1",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 493542283,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "firewall/hal/metrics/1400/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "firewall/hal/metrics/1400/1",
+          "mode": "hal",
+          "issues": [],
+          "rounds": null,
+          "run_id": "2603a03f-fabe-4fbc-94ed-8a1dea3d4639",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 2532212011,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": null
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "firewall/hal/metrics/1400/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "firewall/hal/metrics/1400/2",
+          "mode": "hal",
+          "issues": [],
+          "rounds": null,
+          "run_id": "cc21ff8c-2555-4813-94d4-6a238ffe2ef1",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 2532212011,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": null
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "firewall/hal/metrics/4000/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "firewall/hal/metrics/4000/1",
+          "mode": "hal",
+          "issues": [],
+          "rounds": null,
+          "run_id": "46094aa3-6743-43d9-86e7-5399b3048ea6",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 2532212011,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": null
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "firewall/hal/metrics/4000/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "firewall/hal/metrics/4000/2",
+          "mode": "hal",
+          "issues": [],
+          "rounds": null,
+          "run_id": "eea6a3be-60fa-4776-b0f0-dcd5d45cc1ec",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 2532212011,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": null
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "firewall/hal/metrics/400/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "firewall/hal/metrics/400/1",
+          "mode": "hal",
+          "issues": [],
+          "rounds": null,
+          "run_id": "1568eee2-3d72-423a-911b-93f7b4f31147",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 2532212011,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": null
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "firewall/hal/metrics/400/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "firewall/hal/metrics/400/2",
+          "mode": "hal",
+          "issues": [],
+          "rounds": null,
+          "run_id": "68400ca6-ea20-494f-8878-4d080360806a",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 2532212011,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": null
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "firewall/hal/trace/hit/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "firewall/hal/trace/hit/1",
+          "mode": "hal",
+          "issues": [],
+          "rounds": null,
+          "run_id": "a4ae92aa-b72c-402f-8d2d-cb58efcae13a",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 2532212011,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": null
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "firewall/hal/trace/miss/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "firewall/hal/trace/miss/1",
+          "mode": "hal",
+          "issues": [],
+          "rounds": null,
+          "run_id": "36f1b697-3344-4fd9-b795-ecb511b8a7ee",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 2532212011,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": null
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "just_drop/aot/metrics/1400/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "just_drop/aot/metrics/1400/1",
+          "mode": "aot",
+          "issues": [],
+          "rounds": null,
+          "run_id": "924794b5-a459-4617-84c7-b1a844cd58fe",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 3019347752,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "just_drop/aot/metrics/1400/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "just_drop/aot/metrics/1400/2",
+          "mode": "aot",
+          "issues": [],
+          "rounds": null,
+          "run_id": "8f1cce33-ab74-4f43-ad53-2aa82ca4434d",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 3019347752,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "just_drop/aot/metrics/4000/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "just_drop/aot/metrics/4000/1",
+          "mode": "aot",
+          "issues": [],
+          "rounds": null,
+          "run_id": "9ae68e6b-4b93-43e2-88cb-a4dbdd88330b",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 3019347752,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "just_drop/aot/metrics/4000/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "just_drop/aot/metrics/4000/2",
+          "mode": "aot",
+          "issues": [],
+          "rounds": null,
+          "run_id": "8d4a0d65-1a8e-443c-8eb5-d04efd22439d",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 3019347752,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "just_drop/aot/metrics/400/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "just_drop/aot/metrics/400/1",
+          "mode": "aot",
+          "issues": [],
+          "rounds": null,
+          "run_id": "4c0caa34-40cf-4f6f-9fd1-bcf81f358d17",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 3019347752,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "just_drop/aot/metrics/400/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "just_drop/aot/metrics/400/2",
+          "mode": "aot",
+          "issues": [],
+          "rounds": null,
+          "run_id": "d12f187d-8580-46d3-9bf1-6c577916dc59",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 3019347752,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "just_drop/aot/trace/tagged/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "just_drop/aot/trace/tagged/1",
+          "mode": "aot",
+          "issues": [],
+          "rounds": null,
+          "run_id": "e3bfc96d-7668-49e6-af4b-6513d07e56d7",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 2841902855,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "just_drop/hal/metrics/1400/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "just_drop/hal/metrics/1400/1",
+          "mode": "hal",
+          "issues": [],
+          "rounds": null,
+          "run_id": "4b65bb26-a278-42a5-84bb-62c3754cfad7",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 1831660019,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": null
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "just_drop/hal/metrics/1400/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "just_drop/hal/metrics/1400/2",
+          "mode": "hal",
+          "issues": [],
+          "rounds": null,
+          "run_id": "636cd694-2937-4806-af26-3b5553f7b052",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 1831660019,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": null
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "just_drop/hal/metrics/4000/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "just_drop/hal/metrics/4000/1",
+          "mode": "hal",
+          "issues": [],
+          "rounds": null,
+          "run_id": "196a842b-3da2-47dd-879b-c437cc78fefc",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 1831660019,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": null
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "just_drop/hal/metrics/4000/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "just_drop/hal/metrics/4000/2",
+          "mode": "hal",
+          "issues": [],
+          "rounds": null,
+          "run_id": "74acaa8c-fd6d-4e7c-9d66-8d4c23eea885",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 1831660019,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": null
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "just_drop/hal/metrics/400/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "just_drop/hal/metrics/400/1",
+          "mode": "hal",
+          "issues": [],
+          "rounds": null,
+          "run_id": "76a2b70a-d70b-47c0-8bcd-e1223ca90341",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 1831660019,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": null
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "just_drop/hal/metrics/400/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "just_drop/hal/metrics/400/2",
+          "mode": "hal",
+          "issues": [],
+          "rounds": null,
+          "run_id": "66cdf730-90da-4e3e-9ec3-59f3ac66bb55",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 1831660019,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": null
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "just_drop/hal/trace/tagged/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "just_drop/hal/trace/tagged/1",
+          "mode": "hal",
+          "issues": [],
+          "rounds": null,
+          "run_id": "efc79509-baec-4d77-a0b1-7204509c1715",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 1831660019,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": null
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "just_tx/aot/metrics/1400/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "just_tx/aot/metrics/1400/1",
+          "mode": "aot",
+          "issues": [],
+          "rounds": null,
+          "run_id": "23d05d58-db7d-45b5-8b2c-13325739ee6c",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 3196819821,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "just_tx/aot/metrics/1400/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "just_tx/aot/metrics/1400/2",
+          "mode": "aot",
+          "issues": [],
+          "rounds": null,
+          "run_id": "b6e62c2f-309a-4149-a2c8-73f56facb44d",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 3196819821,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "just_tx/aot/metrics/4000/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "just_tx/aot/metrics/4000/1",
+          "mode": "aot",
+          "issues": [],
+          "rounds": null,
+          "run_id": "07127794-8aa6-44c9-b6ef-0d83effd21ec",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 3196819821,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "just_tx/aot/metrics/4000/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "just_tx/aot/metrics/4000/2",
+          "mode": "aot",
+          "issues": [],
+          "rounds": null,
+          "run_id": "55c2b416-f118-43de-82c9-f95ce0e837ed",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 3196819821,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "just_tx/aot/metrics/400/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "just_tx/aot/metrics/400/1",
+          "mode": "aot",
+          "issues": [],
+          "rounds": null,
+          "run_id": "6a693809-9b6e-443c-95fe-9f7496708e34",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 3196819821,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "just_tx/aot/metrics/400/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "just_tx/aot/metrics/400/2",
+          "mode": "aot",
+          "issues": [],
+          "rounds": null,
+          "run_id": "4a76f76b-68f7-4b20-adf5-b847e8312b71",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 3196819821,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "just_tx/aot/trace/tagged/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "just_tx/aot/trace/tagged/1",
+          "mode": "aot",
+          "issues": [],
+          "rounds": null,
+          "run_id": "025ca048-3c8f-4e1d-bc6c-906c20cfb9bd",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 3266940877,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022"
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "just_tx/hal/metrics/1400/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "just_tx/hal/metrics/1400/1",
+          "mode": "hal",
+          "issues": [],
+          "rounds": null,
+          "run_id": "91aa5cde-7225-44a8-adaf-5762b05a9891",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 2567858827,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": null
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "just_tx/hal/metrics/1400/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "just_tx/hal/metrics/1400/2",
+          "mode": "hal",
+          "issues": [],
+          "rounds": null,
+          "run_id": "24898c47-7463-47e5-9a17-4498e844c287",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 2567858827,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": null
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "just_tx/hal/metrics/4000/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "just_tx/hal/metrics/4000/1",
+          "mode": "hal",
+          "issues": [],
+          "rounds": null,
+          "run_id": "972e0fe8-40b6-4c2f-b236-103c3cbc3225",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 2567858827,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": null
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "just_tx/hal/metrics/4000/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "just_tx/hal/metrics/4000/2",
+          "mode": "hal",
+          "issues": [],
+          "rounds": null,
+          "run_id": "b25c0262-cb2f-4c8a-811c-8d7a97362ff5",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 2567858827,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": null
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "just_tx/hal/metrics/400/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "just_tx/hal/metrics/400/1",
+          "mode": "hal",
+          "issues": [],
+          "rounds": null,
+          "run_id": "41414006-5936-4517-9a4c-257130b6fa54",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 2567858827,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": null
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "just_tx/hal/metrics/400/2",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "just_tx/hal/metrics/400/2",
+          "mode": "hal",
+          "issues": [],
+          "rounds": null,
+          "run_id": "dc02d73d-8105-409f-9b92-ad3709da0400",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 2567858827,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": null
+        }
+      ],
+      "qualified_count": 1
+    },
+    {
+      "key": "just_tx/hal/trace/tagged/1",
+      "planned": true,
+      "attempts": [
+        {
+          "key": "just_tx/hal/trace/tagged/1",
+          "mode": "hal",
+          "issues": [],
+          "rounds": null,
+          "run_id": "42ca0b6a-cc5e-412c-be94-f32b757bfa48",
+          "status": "complete",
+          "batches": null,
+          "boot_id": 2567858827,
+          "retry_of": null,
+          "qualified": true,
+          "compatible": true,
+          "us_per_round": null,
+          "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac",
+          "libbpf_commit": null
+        }
+      ],
+      "qualified_count": 1
+    }
+  ]
+}
