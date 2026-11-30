@@ -76,3 +76,45 @@ The hit probes each incremented the target key once. The miss probes each delive
 
 Historical runs from GitHub PRs #23 and #47 informed diagnosis.
 Their measurements do not count toward any new campaign.
+
+## First Full attempt and serial clock recovery
+
+The initial Full campaign was `8863905b-d61c-4103-a1ee-8eb16f643fa1` at source `a45bb371ad37e768a7cbb419a4d41e353cb2f17c`.
+The runner stored 26 complete attempts, one failed attempt, and one interrupted attempt still marked running.
+TR3000 had no runner process after interruption. The database still retains all 28 original rows.
+Use later Full campaign results for formal acceptance.
+
+HAL `fletcher32` repeat 3, run `f0bc658b-1da3-4e24-840d-0d74015e778d`, stored seven batches before an upload timeout at offset 256.
+The transcript appended these lines in order. The write payload is omitted.
+
+~~~text
+2026-11-30T14:02:03.151Z [cmd] → exec batch write 256
+2026-11-30T14:02:03.121Z [uart] OK exec batch write
+2026-11-30T14:02:08.305Z FLASH begin fw
+~~~
+
+The wall timestamp regressed 30 ms across the observed command and reply lines.
+The old reply search skipped newly appended lines whose wall timestamp predated the command.
+The deterministic test also showed that an older transcript line can match after the clock rewinds.
+With the fix, the search starts at the transcript position taken immediately before the terminating newline.
+The flash boot wait uses a transcript position when it has an explicit flash mark.
+The UART receipt still retains its wall timestamp for audit and external reports.
+
+The injected clock-rewind test failed on the old matcher and passed after the change.
+The Apple Silicon serial suite passed 90 checks. Its one ignored doctest uses firmware-only dependencies.
+[Original attempts and failed-run readback](35e54bf083d6f4382d50ecd8ffcafa0ae8dcccee-wall-clock-attempts.json)
+
+## Independent code review follow-up
+
+Codex Magpie Qwen4-Max reviewed the Case and network diagnostics prepared for `7d51370`.
+The review verified the raw Case pcap offsets and traced the TX copy and zero-copy ownership paths.
+The stronger campaign SQL stayed in the implementation tree.
+The follow-up checks both hardware clock sample intervals and reports the raw and rounded ticks.
+It batches Case send inserts and reports probe spacing alongside the observed reply gap.
+The 52 host runner checks and the isolated Case write test passed with these changes.
+[Review Case capture and paired network diagnostics](t3-thread://v2/2477af41-ee90-48dd-9feb-6be0eaeab3bb/thread:delegated-task:command%3Amcp%3Adb3bfa58-a123-4f7e-8097-26535eb3f8ac%3Adelegate-task%3A96d6a045-c23a-4fe8-a779-138ef12e4cf3)
+
+The x86-64 Docker rBPF suite passed 563 checks with 10 ignored after the MCU example repair.
+The repaired MCU example also passed when selected under `--no-default-features --features mcu`.
+All 22 scale requests matched all 8,258 response bytes from the pinned archive C entry points in a host test.
+The timing and input-size results require separate board runs.
