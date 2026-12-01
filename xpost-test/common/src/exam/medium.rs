@@ -446,7 +446,10 @@ impl Resume {
             ) {
                 resume.completed.insert(key);
             } else {
-                if identities.contains_key(&key) && !compatible(identities, &key, &parameters) {
+                if identities.contains_key(&key)
+                    && (!compatible(identities, &key, &parameters)
+                        || !row_identity_matches(&row, &parameters))
+                {
                     resume.incompatible.push(Incompatible {
                         key: key.clone(),
                         run_id,
@@ -802,11 +805,19 @@ struct Reconciliation {
 impl Reconciliation {
     fn require_qualified(&self) -> Result<()> {
         ensure!(
-            self.missing.is_empty() && self.duplicate.is_empty() && self.extra.is_empty(),
-            "campaign qualification failed: missing [{}], duplicate [{}], unexpected [{}]",
+            self.missing.is_empty()
+                && self.duplicate.is_empty()
+                && self.extra.is_empty()
+                && self.incompatible.is_empty(),
+            "campaign qualification failed: missing [{}], duplicate [{}], unexpected [{}], incompatible [{}]",
             self.missing.join(", "),
             self.duplicate.join(", "),
             self.extra.join(", "),
+            self.incompatible
+                .iter()
+                .map(|attempt| format!("{} ({})", attempt.key, attempt.run_id))
+                .collect::<Vec<_>>()
+                .join(", "),
         );
         Ok(())
     }
@@ -839,13 +850,15 @@ async fn reconcile(
         let parameters: Value = row.get(5);
         let field = attempt_condition(experiment, variant, &parameters);
         let key = attempt_key(experiment, mode, variant, &field, row.get(3));
-        if parameters["stage"] != stage {
+        if !expected.contains(&key) && parameters["stage"] != stage {
             continue;
         }
         *status_counts.entry(status.to_owned()).or_insert(0) += 1;
         if !expected.contains(&key) {
             extra.push(key);
-        } else if !compatible(identities, &key, &parameters) {
+        } else if !compatible(identities, &key, &parameters)
+            || !row_identity_matches(&row, &parameters)
+        {
             incompatible.push(Incompatible {
                 key,
                 run_id: row.get(6),
@@ -944,9 +957,28 @@ async fn attempt_rows(
             AND EXISTS(SELECT 1 FROM release.aot_case_trace_data t WHERE t.run_id=r.run_id
                 AND t.complete AND t.qualified)
             AND EXISTS(SELECT 1 FROM release.bench_capture p WHERE p.run_id=r.run_id AND p.complete)
-        WHEN 'just_tx' THEN
-            EXISTS(SELECT 1 FROM release.bench_capture p WHERE p.run_id=r.run_id AND p.complete)
-            AND EXISTS(SELECT 1 FROM release.bench_send_attempt p WHERE p.run_id=r.run_id AND p.submitted)
+        WHEN 'just_tx' THEN (
+          SELECT count(*)=2 AND count(DISTINCT p.direction)=2
+            AND count(DISTINCT p.artifact_id)=1 AND count(DISTINCT p.clock_id)=1
+            AND bool_and(p.complete AND p.kernel_dropped=0 AND p.listening
+              AND p.exited_by_controller AND p.exit_code=0)
+          FROM release.bench_capture p WHERE p.run_id=r.run_id
+        ) AND EXISTS (
+          SELECT 1 FROM release.bench_capture p
+          JOIN LATERAL (
+            SELECT f.file_offset, s.payload FROM release.bench_packet_fact f
+            JOIN release.bench_send_attempt s ON s.run_id=p.run_id AND s.seq=f.seq AND s.submitted
+            WHERE f.capture_id=p.capture_id AND f.observed_uuid=p.run_id
+              AND f.identity_ok AND f.payload_ok AND f.parse_status='ok'
+              AND f.timestamp_hz=p.precision AND f.captured_len=f.original_len
+            ORDER BY f.record_index LIMIT 1
+          ) f ON true
+          JOIN release.bench_artifact raw ON raw.artifact_id=p.artifact_id
+          WHERE p.run_id=r.run_id AND p.direction='tx' AND octet_length(f.payload)=40
+            AND substring(f.payload FROM 1 FOR 4)=decode('4a545831','hex')
+            AND substring(f.payload FROM 9 FOR 16)=uuid_send(r.run_id)
+            AND substring(raw.original_bytes FROM (f.file_offset+59)::int FOR 40)=f.payload
+        )
         ELSE
             EXISTS(SELECT 1 FROM release.bench_send_attempt p WHERE p.run_id=r.run_id AND p.submitted)
             AND EXISTS(SELECT 1 FROM release.bench_run_artifact ra WHERE ra.run_id=r.run_id
@@ -967,15 +999,18 @@ async fn attempt_rows(
 }
 
 fn row_qualified(row: &tokio_postgres::Row, parameters: &Value) -> bool {
+    row.get::<_, bool>(8)
+        && row_identity_matches(row, parameters)
+        && (parameters["medium_identity"]["protocol"].is_null()
+            || row.get::<_, Option<bool>>(14) == Some(true))
+}
+
+fn row_identity_matches(row: &tokio_postgres::Row, parameters: &Value) -> bool {
     let identity = &parameters["medium_identity"];
-    let qualified: bool = row.get(8);
-    qualified
-        && (identity["protocol"].is_null()
-            || (identity["protocol"].as_str() == Some(row.get::<_, &str>(11))
-                && identity["revision"].as_str() == row.get::<_, Option<&str>>(12)
-                && identity["deployment"]["release_commit"].as_str()
-                    == row.get::<_, Option<&str>>(13)
-                && row.get::<_, Option<bool>>(14) == Some(true)))
+    identity["protocol"].is_null()
+        || (identity["protocol"].as_str() == Some(row.get::<_, &str>(11))
+            && identity["revision"].as_str() == row.get::<_, Option<&str>>(12)
+            && identity["deployment"]["release_commit"].as_str() == row.get::<_, Option<&str>>(13))
 }
 fn qualifies(
     identities: &BTreeMap<String, Value>,
@@ -1496,6 +1531,30 @@ mod tests {
         audit.duplicate.push("just_tx/hal/metrics/400/1".into());
         let error = format!("{:#}", check_first_stage(&audit).unwrap_err());
         assert!(error.contains("just_tx/hal/metrics/400/1"));
+    }
+
+    #[test]
+    fn incompatible_attempt_blocks_stage_even_with_a_qualified_replacement() {
+        use super::{Incompatible, Reconciliation, Uuid, check_first_stage};
+        let key = "exec_bench/hal/metrics/noop/1";
+        let incompatible_run = Uuid::new_v4();
+        let audit = Reconciliation {
+            planned: 1,
+            completed: 1,
+            missing: vec![],
+            unrecorded: vec![],
+            duplicate: vec![],
+            extra: vec![],
+            incompatible: vec![Incompatible {
+                key: key.into(),
+                run_id: incompatible_run,
+            }],
+            status_counts: Default::default(),
+            accepted_run_ids: [(key.to_owned(), Uuid::new_v4())].into(),
+        };
+        let error = format!("{:#}", check_first_stage(&audit).unwrap_err());
+        assert!(error.contains(key));
+        assert!(error.contains(&incompatible_run.to_string()));
     }
 
     #[test]

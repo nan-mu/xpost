@@ -6,6 +6,8 @@
   \set volume all
 \endif
 BEGIN TRANSACTION READ ONLY;
+-- Use the run and capture primary keys for the per-run evidence joins.
+SET LOCAL enable_seqscan = off;
 
 WITH
 sampling AS (
@@ -44,6 +46,16 @@ manifest AS (
   SELECT parameters->'campaign_manifest' AS data
   FROM release.bench_condition WHERE condition_id=:'campaign'::uuid
 ),
+manifest_header AS MATERIALIZED (
+  SELECT data->>'volume' AS volume, data->>'release_commit' AS release_commit,
+    data->>'protocol' AS protocol, data->>'revision' AS revision
+  FROM manifest
+),
+manifest_key AS MATERIALIZED (
+  SELECT st.key AS stage, k.key, k.value AS identity
+  FROM manifest m CROSS JOIN LATERAL jsonb_each(m.data->'stages') st
+  CROSS JOIN LATERAL jsonb_each(st.value) k
+),
 attempt AS (
   SELECT r.*, c.protocol_version, c.parameters,
     c.parameters->>'stage' AS stage, c.parameters->>'retry_of' AS retry_of,
@@ -77,21 +89,21 @@ batch_fact AS (
   CROSS JOIN sampling s
   GROUP BY a.run_id
 ),
-evidence AS (
+evidence AS MATERIALIZED (
   SELECT a.run_id, a.key, a.status, a.retry_of, a.mode, a.xpost_commit, a.libbpf_commit,
     a.issues, a.boot_id, bf.batches, bf.rounds, bf.us_per_round,
     a.identity->>'firmware_sha256' AS firmware_sha256,
     a.identity->>'container_sha256' AS container_sha256,
     a.identity#>>'{deployment,asset_sha256}' AS archive_sha256,
     a.identity#>>'{deployment,member}' AS release_member,
-    (m.data->>'volume'=s.volume
-      AND m.data->>'release_commit'='917cceb77ec0016820a0b0092916873111004022'
-      AND a.protocol_version=m.data->>'protocol' AND a.xpost_commit=m.data->>'revision'
+    (m.volume=s.volume
+      AND m.release_commit='917cceb77ec0016820a0b0092916873111004022'
+      AND a.protocol_version=m.protocol AND a.xpost_commit=m.revision
       AND a.stage=CASE WHEN a.mode IN ('jit','rbpf') OR a.experiment='case'
         THEN 'jit-rbpf' ELSE 'hal-aot' END
-      AND a.identity=m.data#>ARRAY['stages', a.stage, a.key]
+      AND a.identity=mk.identity
       AND a.libbpf_commit IS NOT DISTINCT FROM
-        CASE WHEN a.mode<>'hal' THEN m.data->>'release_commit' END) AS compatible,
+        CASE WHEN a.mode<>'hal' THEN m.release_commit END) AS compatible,
     (a.status IN ('complete','inconclusive') AND (
       SELECT count(*)=1 AND bool_and(q.qualified)
       FROM release.bench_analysis q WHERE q.run_id=a.run_id AND NOT EXISTS (
@@ -139,15 +151,36 @@ evidence AS (
             WHERE q.run_id=a.run_id AND q.seq=b.seq AND q.submitted
               AND octet_length(q.payload)=40 AND substring(q.payload FROM 1 FOR 4)=decode('4a545831','hex'))
       )
-      WHEN 'just_tx' THEN EXISTS (SELECT 1 FROM release.bench_capture p WHERE p.run_id=a.run_id AND p.complete)
-        AND EXISTS (SELECT 1 FROM release.bench_send_attempt p WHERE p.run_id=a.run_id AND p.submitted)
+      WHEN 'just_tx' THEN (
+        SELECT count(*)=2 AND count(DISTINCT p.direction)=2
+          AND count(DISTINCT p.artifact_id)=1 AND count(DISTINCT p.clock_id)=1
+          AND bool_and(p.complete AND p.kernel_dropped=0 AND p.listening
+            AND p.exited_by_controller AND p.exit_code=0)
+        FROM release.bench_capture p WHERE p.run_id=a.run_id
+      ) AND EXISTS (
+        SELECT 1 FROM release.bench_capture p
+        JOIN LATERAL (
+          SELECT f.file_offset, s.payload FROM release.bench_packet_fact f
+          JOIN release.bench_send_attempt s ON s.run_id=p.run_id AND s.seq=f.seq AND s.submitted
+          WHERE f.capture_id=p.capture_id AND f.observed_uuid=p.run_id
+            AND f.identity_ok AND f.payload_ok AND f.parse_status='ok'
+            AND f.timestamp_hz=p.precision AND f.captured_len=f.original_len
+          ORDER BY f.record_index LIMIT 1
+        ) f ON true
+        JOIN release.bench_artifact raw ON raw.artifact_id=p.artifact_id
+        WHERE p.run_id=a.run_id AND p.direction='tx' AND octet_length(f.payload)=40
+          AND substring(f.payload FROM 1 FOR 4)=decode('4a545831','hex')
+          AND substring(f.payload FROM 9 FOR 16)=uuid_send(a.run_id)
+          AND substring(raw.original_bytes FROM (f.file_offset+59)::int FOR 40)=f.payload
+      )
       ELSE EXISTS (SELECT 1 FROM release.bench_send_attempt p WHERE p.run_id=a.run_id AND p.submitted)
         AND EXISTS (SELECT 1 FROM release.bench_run_artifact p WHERE p.run_id=a.run_id
           AND p.role=CASE a.variant WHEN 'trace' THEN 'network_trace' ELSE 'network_metrics' END)
         AND EXISTS (SELECT 1 FROM release.bench_run_artifact p WHERE p.run_id=a.run_id
           AND p.role='network_observation')
     END) AS qualified
-  FROM attempt a LEFT JOIN manifest m ON true LEFT JOIN batch_fact bf USING(run_id)
+  FROM attempt a LEFT JOIN manifest_header m ON true
+  LEFT JOIN manifest_key mk USING(stage,key) LEFT JOIN batch_fact bf USING(run_id)
   CROSS JOIN sampling s
 )
 SELECT jsonb_build_object(

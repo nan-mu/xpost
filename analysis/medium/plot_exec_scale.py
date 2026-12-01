@@ -59,7 +59,8 @@ def plot_scale(slots, output):
         "strcmp": "Compared bytes", "matmul": "Matrix order",
     }
     for ax, (workload, sizes) in zip(axes.flat, GRID.items()):
-        for mode, (color, marker) in STYLES.items():
+        intervals = []
+        for mode_index, (mode, (color, marker)) in enumerate(STYLES.items()):
             runs = [
                 [slots[mode, workload, size, repeat][0] for repeat in (1, 2, 3)
                  if (mode, workload, size, repeat) in slots]
@@ -67,18 +68,37 @@ def plot_scale(slots, output):
             ]
             values = [mean(samples) if samples else float("nan") for samples in runs]
             spread = [stdev(samples) if len(samples) >= 2 else float("nan") for samples in runs]
-            ax.errorbar(sizes, values, yerr=spread, color=color, marker=marker, capsize=3,
+            intervals.extend(
+                (value - sd, value + sd)
+                for samples, value, sd in zip(runs, values, spread)
+                if len(samples) >= 2
+            )
+            positions = [mode_index] if workload == "noop" else sizes
+            ax.errorbar(positions, values, yerr=spread, color=color, marker=marker, capsize=3,
                         linewidth=1.1, label=mode.upper())
             if any(len(samples) != 3 for samples in runs):
                 scope = ", ".join(f"{size}:{len(samples)}/3" for size, samples in zip(sizes, runs))
                 print(f"Missing {mode} {workload} ({scope})")
         counts = [sum((m, workload, n, r) in slots for m in STYLES for r in (1, 2, 3)) for n in sizes]
-        ax.set_title(f"{workload} · runs " + "/".join(map(str, counts)))
-        ax.set(xlabel=size_unit[workload], xticks=sizes, ylim=(0, None))
+        title = f"{workload} · runs " + "/".join(map(str, counts))
+        lowest = min((low for low, _ in intervals), default=0)
+        highest = max((high for _, high in intervals), default=0)
+        if lowest > 0 and highest / lowest > 20:
+            ax.set_yscale("log")
+            title += " · log y"
+        else:
+            ax.set_ylim(bottom=0)
+        ax.set_title(title)
+        if workload == "noop":
+            ax.set_xticks(range(len(STYLES)), [mode.upper() for mode in STYLES])
+            ax.set_xlabel("ABI n = 0")
+        else:
+            ax.set(xlabel=size_unit[workload], xticks=sizes)
         ax.yaxis.grid(True, alpha=.2)
     for ax in axes[:, 0]:
         ax.set_ylabel("DUT time per completed round (µs)")
-    axes[0, -1].legend(frameon=False, fontsize=8)
+    handles, labels = axes[0, 0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="outside lower center", ncols=len(STYLES), frameon=False)
     fig.suptitle("EXB2 input size · run mean ± sample SD · 12 runs per size planned")
     fig.savefig(output, dpi=200)
     plt.close(fig)

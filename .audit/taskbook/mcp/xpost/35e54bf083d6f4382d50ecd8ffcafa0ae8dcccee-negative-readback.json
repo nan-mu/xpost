@@ -1,0 +1,459 @@
+{
+  "case_missing_trace_or_pcap": [
+    {
+      "attempts": [
+        {
+          "archive_sha256": "aef8d8b6b4d1496170520364de9250690c9a15ef2bb0c91d0e33671ac40434b0",
+          "batches": null,
+          "boot_id": 1128295988,
+          "compatible": true,
+          "container_sha256": "63a9680c2dba0f7660d6ae94ace8e0ed7b89aa39991a6bd68fefa930442af769",
+          "firmware_sha256": "a346394566d43d3895489defb31b59cc54dfc5129ced2d9176e223bf9fb0686b",
+          "issues": [],
+          "key": "case/aot/trace/A-to-B/1",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "mode": "aot",
+          "qualified": true,
+          "release_member": "images/llvm-aot.bin",
+          "retry_of": null,
+          "rounds": null,
+          "run_id": "dc7c356b-5fce-46dc-8374-3c0f959a59fc",
+          "status": "complete",
+          "us_per_round": null,
+          "xpost_commit": "d46c8b6e0a4c0d7d76242736d04ccd06289fabe9"
+        }
+      ],
+      "key": "case/aot/trace/A-to-B/1",
+      "planned": true,
+      "projection": "case-real-positive",
+      "qualified_count": 1
+    },
+    {
+      "attempts": [
+        {
+          "archive_sha256": "aef8d8b6b4d1496170520364de9250690c9a15ef2bb0c91d0e33671ac40434b0",
+          "batches": null,
+          "boot_id": 1128295988,
+          "compatible": true,
+          "container_sha256": "63a9680c2dba0f7660d6ae94ace8e0ed7b89aa39991a6bd68fefa930442af769",
+          "firmware_sha256": "a346394566d43d3895489defb31b59cc54dfc5129ced2d9176e223bf9fb0686b",
+          "issues": [],
+          "key": "case/aot/trace/A-to-B/1",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "mode": "aot",
+          "qualified": false,
+          "release_member": "images/llvm-aot.bin",
+          "retry_of": null,
+          "rounds": null,
+          "run_id": "dc7c356b-5fce-46dc-8374-3c0f959a59fc",
+          "status": "complete",
+          "us_per_round": null,
+          "xpost_commit": "d46c8b6e0a4c0d7d76242736d04ccd06289fabe9"
+        }
+      ],
+      "key": "case/aot/trace/A-to-B/1",
+      "planned": true,
+      "projection": "case-command-without-dut-trace",
+      "qualified_count": 0
+    },
+    {
+      "attempts": [
+        {
+          "archive_sha256": "aef8d8b6b4d1496170520364de9250690c9a15ef2bb0c91d0e33671ac40434b0",
+          "batches": null,
+          "boot_id": 1128295988,
+          "compatible": true,
+          "container_sha256": "63a9680c2dba0f7660d6ae94ace8e0ed7b89aa39991a6bd68fefa930442af769",
+          "firmware_sha256": "a346394566d43d3895489defb31b59cc54dfc5129ced2d9176e223bf9fb0686b",
+          "issues": [],
+          "key": "case/aot/trace/A-to-B/1",
+          "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+          "mode": "aot",
+          "qualified": false,
+          "release_member": "images/llvm-aot.bin",
+          "retry_of": null,
+          "rounds": null,
+          "run_id": "dc7c356b-5fce-46dc-8374-3c0f959a59fc",
+          "status": "complete",
+          "us_per_round": null,
+          "xpost_commit": "d46c8b6e0a4c0d7d76242736d04ccd06289fabe9"
+        }
+      ],
+      "key": "case/aot/trace/A-to-B/1",
+      "planned": true,
+      "projection": "case-command-without-pcap",
+      "qualified_count": 0
+    }
+  ],
+  "full_false_acceptance": {
+    "aot-full-ok": {
+      "key": "exec_bench/aot/metrics/noop/1",
+      "run_id": "bcf8d04a-c8b7-4976-b8b0-c4f4e77bd60d",
+      "source_result": {
+        "attempts": [
+          {
+            "archive_sha256": "ad01864f33920b21d9070a036a48cd7061bf784a91011b4f291e1482068e8380",
+            "batches": 100,
+            "boot_id": 599091442,
+            "compatible": true,
+            "container_sha256": "58d05f9094e28f54aad4d286f6c622ff6fa041b61d73bae79d713b520026ca13",
+            "firmware_sha256": "5153a36af1299cabcb6ff89bdc7b14e0dfd1d256b11216ff2bf1f6ac4218a2ad",
+            "issues": [],
+            "key": "exec_bench/aot/metrics/noop/1",
+            "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+            "mode": "aot",
+            "qualified": true,
+            "release_member": "images/llvm-aot.bin",
+            "retry_of": null,
+            "rounds": 300,
+            "run_id": "bcf8d04a-c8b7-4976-b8b0-c4f4e77bd60d",
+            "status": "complete",
+            "us_per_round": 1.42,
+            "xpost_commit": "d46c8b6e0a4c0d7d76242736d04ccd06289fabe9"
+          }
+        ],
+        "key": "exec_bench/aot/metrics/noop/1",
+        "planned": true,
+        "qualified_count": 1
+      },
+      "sql_sha256": "f7f510941dc75dc7599ea708f19a7a79a9f9ac6cd440b8054a876687dda6ea00"
+    },
+    "aot-legacy-release": {
+      "key": "exec_bench/aot/metrics/noop/1",
+      "run_id": "bcf8d04a-c8b7-4976-b8b0-c4f4e77bd60d",
+      "source_result": {
+        "attempts": [
+          {
+            "archive_sha256": "ad01864f33920b21d9070a036a48cd7061bf784a91011b4f291e1482068e8380",
+            "batches": 100,
+            "boot_id": 599091442,
+            "compatible": false,
+            "container_sha256": "58d05f9094e28f54aad4d286f6c622ff6fa041b61d73bae79d713b520026ca13",
+            "firmware_sha256": "5153a36af1299cabcb6ff89bdc7b14e0dfd1d256b11216ff2bf1f6ac4218a2ad",
+            "issues": [],
+            "key": "exec_bench/aot/metrics/noop/1",
+            "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+            "mode": "aot",
+            "qualified": true,
+            "release_member": "images/llvm-aot.bin",
+            "retry_of": null,
+            "rounds": 300,
+            "run_id": "bcf8d04a-c8b7-4976-b8b0-c4f4e77bd60d",
+            "status": "complete",
+            "us_per_round": 1.42,
+            "xpost_commit": "d46c8b6e0a4c0d7d76242736d04ccd06289fabe9"
+          }
+        ],
+        "key": "exec_bench/aot/metrics/noop/1",
+        "planned": true,
+        "qualified_count": 0
+      },
+      "sql_sha256": "906e93ec881818cda0fcba18c9c21bec30a45f2951f3bbc72712b8ea4c70dcf8"
+    },
+    "aot-wrong-container": {
+      "key": "exec_bench/aot/metrics/noop/1",
+      "run_id": "bcf8d04a-c8b7-4976-b8b0-c4f4e77bd60d",
+      "source_result": {
+        "attempts": [
+          {
+            "archive_sha256": "ad01864f33920b21d9070a036a48cd7061bf784a91011b4f291e1482068e8380",
+            "batches": 100,
+            "boot_id": 599091442,
+            "compatible": true,
+            "container_sha256": "58d05f9094e28f54aad4d286f6c622ff6fa041b61d73bae79d713b520026ca13",
+            "firmware_sha256": "5153a36af1299cabcb6ff89bdc7b14e0dfd1d256b11216ff2bf1f6ac4218a2ad",
+            "issues": [],
+            "key": "exec_bench/aot/metrics/noop/1",
+            "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+            "mode": "aot",
+            "qualified": false,
+            "release_member": "images/llvm-aot.bin",
+            "retry_of": null,
+            "rounds": 300,
+            "run_id": "bcf8d04a-c8b7-4976-b8b0-c4f4e77bd60d",
+            "status": "complete",
+            "us_per_round": 1.42,
+            "xpost_commit": "d46c8b6e0a4c0d7d76242736d04ccd06289fabe9"
+          }
+        ],
+        "key": "exec_bench/aot/metrics/noop/1",
+        "planned": true,
+        "qualified_count": 0
+      },
+      "sql_sha256": "946722131d299822c6bd79a8ae24f6db90d647226ac227663cb55ccb3d0ec6d0"
+    },
+    "foreign-wire-uuid": {
+      "key": "just_tx/aot/metrics/1400/1",
+      "run_id": "23d05d58-db7d-45b5-8b2c-13325739ee6c",
+      "source_result": {
+        "attempts": [
+          {
+            "archive_sha256": "d15d08295b90a9ffe0d17102121c250408f65976f561237c7b2a683332e25348",
+            "batches": null,
+            "boot_id": 3196819821,
+            "compatible": true,
+            "container_sha256": "4c324db2c1a1c74d08a50d86c68a6f6b8a369e90803fe17c6d2f46275fc1f073",
+            "firmware_sha256": "54b1220c1ea3cdd1a2fb5612d59837f02891e586a55a11817d08d4fb6d67659d",
+            "issues": [],
+            "key": "just_tx/aot/metrics/1400/1",
+            "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+            "mode": "aot",
+            "qualified": false,
+            "release_member": "images/llvm-aot.bin",
+            "retry_of": null,
+            "rounds": null,
+            "run_id": "23d05d58-db7d-45b5-8b2c-13325739ee6c",
+            "status": "complete",
+            "us_per_round": null,
+            "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac"
+          }
+        ],
+        "key": "just_tx/aot/metrics/1400/1",
+        "planned": true,
+        "qualified_count": 0
+      },
+      "sql_sha256": "f5b9da3d5cfab397fb543b949eb04ee3506d91de20d109fe2e1375310dc29746"
+    },
+    "full-ok": {
+      "key": "exec_bench/hal/metrics/noop/1",
+      "run_id": "e9b2da54-a417-4205-a54f-27bf69a1e435",
+      "source_result": {
+        "attempts": [
+          {
+            "archive_sha256": null,
+            "batches": 100,
+            "boot_id": 1776317349,
+            "compatible": true,
+            "container_sha256": null,
+            "firmware_sha256": "8fe3ecbe39311a9c0cde019539b7f215c98b787328970ccc1f478e40ea8bb8b0",
+            "issues": [],
+            "key": "exec_bench/hal/metrics/noop/1",
+            "libbpf_commit": null,
+            "mode": "hal",
+            "qualified": true,
+            "release_member": null,
+            "retry_of": null,
+            "rounds": 300,
+            "run_id": "e9b2da54-a417-4205-a54f-27bf69a1e435",
+            "status": "complete",
+            "us_per_round": 0.8966666666666666,
+            "xpost_commit": "d46c8b6e0a4c0d7d76242736d04ccd06289fabe9"
+          }
+        ],
+        "key": "exec_bench/hal/metrics/noop/1",
+        "planned": true,
+        "qualified_count": 1
+      },
+      "sql_sha256": "e374ae752549b4e4e2e3f34961408c81fab036a7f5ed832c329853ed1ca43cab"
+    },
+    "historical-revision": {
+      "key": "exec_bench/hal/metrics/noop/1",
+      "run_id": "e9b2da54-a417-4205-a54f-27bf69a1e435",
+      "source_result": {
+        "attempts": [
+          {
+            "archive_sha256": null,
+            "batches": 100,
+            "boot_id": 1776317349,
+            "compatible": false,
+            "container_sha256": null,
+            "firmware_sha256": "8fe3ecbe39311a9c0cde019539b7f215c98b787328970ccc1f478e40ea8bb8b0",
+            "issues": [],
+            "key": "exec_bench/hal/metrics/noop/1",
+            "libbpf_commit": null,
+            "mode": "hal",
+            "qualified": true,
+            "release_member": null,
+            "retry_of": null,
+            "rounds": 300,
+            "run_id": "e9b2da54-a417-4205-a54f-27bf69a1e435",
+            "status": "complete",
+            "us_per_round": 0.8966666666666666,
+            "xpost_commit": "d46c8b6e0a4c0d7d76242736d04ccd06289fabe9"
+          }
+        ],
+        "key": "exec_bench/hal/metrics/noop/1",
+        "planned": true,
+        "qualified_count": 0
+      },
+      "sql_sha256": "529fd77bb3c17230ee76dfc16044fad1f1fb70408bcdfa367ec6f93408825e24"
+    },
+    "incomplete-99": {
+      "key": "exec_bench/hal/metrics/noop/1",
+      "run_id": "e9b2da54-a417-4205-a54f-27bf69a1e435",
+      "source_result": {
+        "attempts": [
+          {
+            "archive_sha256": null,
+            "batches": 99,
+            "boot_id": 1776317349,
+            "compatible": true,
+            "container_sha256": null,
+            "firmware_sha256": "8fe3ecbe39311a9c0cde019539b7f215c98b787328970ccc1f478e40ea8bb8b0",
+            "issues": [],
+            "key": "exec_bench/hal/metrics/noop/1",
+            "libbpf_commit": null,
+            "mode": "hal",
+            "qualified": false,
+            "release_member": null,
+            "retry_of": null,
+            "rounds": 297,
+            "run_id": "e9b2da54-a417-4205-a54f-27bf69a1e435",
+            "status": "complete",
+            "us_per_round": 0.898989898989899,
+            "xpost_commit": "d46c8b6e0a4c0d7d76242736d04ccd06289fabe9"
+          }
+        ],
+        "key": "exec_bench/hal/metrics/noop/1",
+        "planned": true,
+        "qualified_count": 0
+      },
+      "sql_sha256": "15e075064203dc3f761ecdcc9780d236bd33d40683ca5f0e0094dde2723ec41a"
+    },
+    "matmul-corners": {
+      "key": "exec_bench/aot/metrics/matmul/1",
+      "run_id": "456a95b7-a2af-4631-914a-e0bcdf9da03c",
+      "source_result": {
+        "attempts": [
+          {
+            "archive_sha256": "8704613b8e28dcd5a6884d6e69df4a55b2e44441f8b02c982d9ba7ecb12b563e",
+            "batches": 100,
+            "boot_id": 1673014127,
+            "compatible": true,
+            "container_sha256": "cf0602cce0f23c0d64196b5058f340864faf830821f7a7220574359e65b61d1f",
+            "firmware_sha256": "5153a36af1299cabcb6ff89bdc7b14e0dfd1d256b11216ff2bf1f6ac4218a2ad",
+            "issues": [],
+            "key": "exec_bench/aot/metrics/matmul/1",
+            "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+            "mode": "aot",
+            "qualified": false,
+            "release_member": "images/llvm-aot.bin",
+            "retry_of": null,
+            "rounds": 300,
+            "run_id": "456a95b7-a2af-4631-914a-e0bcdf9da03c",
+            "status": "complete",
+            "us_per_round": 4.986666666666666,
+            "xpost_commit": "d46c8b6e0a4c0d7d76242736d04ccd06289fabe9"
+          }
+        ],
+        "key": "exec_bench/aot/metrics/matmul/1",
+        "planned": true,
+        "qualified_count": 0
+      },
+      "sql_sha256": "005c2fb9e385c9c7b3bb32651d2b4a053de5bd40ffb96d305fab7fbf52c1898b"
+    },
+    "real-wire-attributed": {
+      "key": "just_tx/aot/metrics/1400/1",
+      "run_id": "23d05d58-db7d-45b5-8b2c-13325739ee6c",
+      "source_result": {
+        "attempts": [
+          {
+            "archive_sha256": "d15d08295b90a9ffe0d17102121c250408f65976f561237c7b2a683332e25348",
+            "batches": null,
+            "boot_id": 3196819821,
+            "compatible": true,
+            "container_sha256": "4c324db2c1a1c74d08a50d86c68a6f6b8a369e90803fe17c6d2f46275fc1f073",
+            "firmware_sha256": "54b1220c1ea3cdd1a2fb5612d59837f02891e586a55a11817d08d4fb6d67659d",
+            "issues": [],
+            "key": "just_tx/aot/metrics/1400/1",
+            "libbpf_commit": "917cceb77ec0016820a0b0092916873111004022",
+            "mode": "aot",
+            "qualified": true,
+            "release_member": "images/llvm-aot.bin",
+            "retry_of": null,
+            "rounds": null,
+            "run_id": "23d05d58-db7d-45b5-8b2c-13325739ee6c",
+            "status": "complete",
+            "us_per_round": null,
+            "xpost_commit": "56757711d43f0fa4d1361d01d943b3616725cdac"
+          }
+        ],
+        "key": "just_tx/aot/metrics/1400/1",
+        "planned": true,
+        "qualified_count": 1
+      },
+      "sql_sha256": "7373955107d9a6132dfc68bf544d58c734a79062d94d95db11c823e1e4e4f69d"
+    }
+  },
+  "old_attempts_plus_three_matrices": {
+    "accepted": 3,
+    "accepted_keys": [
+      "exec_bench/aot/metrics/matmul/1",
+      "exec_bench/aot/metrics/matmul/2",
+      "exec_bench/aot/metrics/matmul/3"
+    ],
+    "actual_run_ids": {
+      "exec_bench/aot/metrics/matmul/1": "456a95b7-a2af-4631-914a-e0bcdf9da03c",
+      "exec_bench/aot/metrics/matmul/2": "f9ef3dce-1f4f-4b2a-a7cf-0ccfbf05f3ae",
+      "exec_bench/aot/metrics/matmul/3": "44e7c879-39dd-47f2-ae7c-594656a28f20"
+    },
+    "apparent_qualified_by_count": 645,
+    "fixture": "642 projected stale attempts plus three current AOT matmul runs",
+    "planned": 645,
+    "rejected": 642,
+    "terminal_count": 645
+  },
+  "post_collection_runner_tx_gate": {
+    "qualified": 188,
+    "rejected": [],
+    "selected": 188
+  },
+  "wrong_raw_capture_tag": [
+    {
+      "attempts": [
+        {
+          "archive_sha256": null,
+          "batches": null,
+          "boot_id": 1591820469,
+          "compatible": true,
+          "container_sha256": null,
+          "firmware_sha256": "1ecba2e326ac58470d0b48cad1cc56c4d919c45740be9e4f103582e6d334eca0",
+          "issues": [],
+          "key": "just_tx/hal/metrics/400/1",
+          "libbpf_commit": null,
+          "mode": "hal",
+          "qualified": true,
+          "release_member": null,
+          "retry_of": null,
+          "rounds": null,
+          "run_id": "2de838c8-2bf2-48d2-a799-aeb7e717dbf2",
+          "status": "complete",
+          "us_per_round": null,
+          "xpost_commit": "d46c8b6e0a4c0d7d76242736d04ccd06289fabe9"
+        }
+      ],
+      "key": "just_tx/hal/metrics/400/1",
+      "planned": true,
+      "projection": "pcap-byte-control",
+      "qualified_count": 1
+    },
+    {
+      "attempts": [
+        {
+          "archive_sha256": null,
+          "batches": null,
+          "boot_id": 1591820469,
+          "compatible": true,
+          "container_sha256": null,
+          "firmware_sha256": "1ecba2e326ac58470d0b48cad1cc56c4d919c45740be9e4f103582e6d334eca0",
+          "issues": [],
+          "key": "just_tx/hal/metrics/400/1",
+          "libbpf_commit": null,
+          "mode": "hal",
+          "qualified": false,
+          "release_member": null,
+          "retry_of": null,
+          "rounds": null,
+          "run_id": "2de838c8-2bf2-48d2-a799-aeb7e717dbf2",
+          "status": "complete",
+          "us_per_round": null,
+          "xpost_commit": "d46c8b6e0a4c0d7d76242736d04ccd06289fabe9"
+        }
+      ],
+      "key": "just_tx/hal/metrics/400/1",
+      "planned": true,
+      "projection": "pcap-foreign-tag",
+      "qualified_count": 0
+    }
+  ]
+}

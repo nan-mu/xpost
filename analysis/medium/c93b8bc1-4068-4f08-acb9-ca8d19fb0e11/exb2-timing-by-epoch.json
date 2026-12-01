@@ -1,0 +1,6850 @@
+{
+  "runs": [
+    {
+      "run_id": "e9b2da54-a417-4205-a54f-27bf69a1e435",
+      "mode": "hal",
+      "workload": "noop",
+      "repeat": 1,
+      "boot_id": 1776317349,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 1,
+        "boot_id": 1776317349,
+        "arm_tick": 3240339,
+        "clock_id": "dut",
+        "freeze_tick": 116316748
+      },
+      "arm_to_first_batch_ticks": 955213,
+      "first_batch_ticks": 46,
+      "later_median_ticks": 2,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 2,
+      "odd_median_ticks": 2.0,
+      "unique_duration_ticks": [
+        2,
+        3,
+        46
+      ],
+      "median_host_batch_request_ns": 1133504560.5,
+      "host_session_request_ns": {
+        "arm": 10083917,
+        "read": 9983970,
+        "freeze": 10360984,
+        "prepare": 16830176,
+        "release": 9839781
+      },
+      "previous_same_workload_idle_ticks": null
+    },
+    {
+      "run_id": "b59c5437-3362-4e53-a28e-596900b9fd8e",
+      "mode": "hal",
+      "workload": "noop",
+      "repeat": 2,
+      "boot_id": 1776317349,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 2,
+        "boot_id": 1776317349,
+        "arm_tick": 116729588,
+        "clock_id": "dut",
+        "freeze_tick": 229535722
+      },
+      "arm_to_first_batch_ticks": 954960,
+      "first_batch_ticks": 3,
+      "later_median_ticks": 2,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 2,
+      "odd_median_ticks": 2.0,
+      "unique_duration_ticks": [
+        2,
+        3
+      ],
+      "median_host_batch_request_ns": 1124116692.0,
+      "host_session_request_ns": {
+        "arm": 8950949,
+        "read": 10376143,
+        "freeze": 9950423,
+        "prepare": 17937984,
+        "release": 10412690
+      },
+      "previous_same_workload_idle_ticks": 412840
+    },
+    {
+      "run_id": "2e8b88dd-a4ec-4890-a7b8-705d5ca098d9",
+      "mode": "hal",
+      "workload": "noop",
+      "repeat": 3,
+      "boot_id": 1776317349,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 3,
+        "boot_id": 1776317349,
+        "arm_tick": 229948424,
+        "clock_id": "dut",
+        "freeze_tick": 342714631
+      },
+      "arm_to_first_batch_ticks": 954970,
+      "first_batch_ticks": 2,
+      "later_median_ticks": 2,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 2,
+      "odd_median_ticks": 2.0,
+      "unique_duration_ticks": [
+        2,
+        3
+      ],
+      "median_host_batch_request_ns": 1124181012.0,
+      "host_session_request_ns": {
+        "arm": 10343596,
+        "read": 9231171,
+        "freeze": 11114630,
+        "prepare": 18853515,
+        "release": 9937190
+      },
+      "previous_same_workload_idle_ticks": 412702
+    },
+    {
+      "run_id": "82c44029-88a5-4fe8-8303-d4885706b480",
+      "mode": "hal",
+      "workload": "noop",
+      "repeat": 4,
+      "boot_id": 1776317349,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 4,
+        "boot_id": 1776317349,
+        "arm_tick": 343157374,
+        "clock_id": "dut",
+        "freeze_tick": 455813752
+      },
+      "arm_to_first_batch_ticks": 954962,
+      "first_batch_ticks": 3,
+      "later_median_ticks": 2,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 2,
+      "odd_median_ticks": 2.0,
+      "unique_duration_ticks": [
+        2,
+        3
+      ],
+      "median_host_batch_request_ns": 1124110182.0,
+      "host_session_request_ns": {
+        "arm": 9456073,
+        "read": 10215718,
+        "freeze": 9868557,
+        "prepare": 13774662,
+        "release": 10146317
+      },
+      "previous_same_workload_idle_ticks": 442743
+    },
+    {
+      "run_id": "7ece16d2-28eb-4a5e-89d8-4e73ce3b1bbd",
+      "mode": "hal",
+      "workload": "noop",
+      "repeat": 5,
+      "boot_id": 1776317349,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 5,
+        "boot_id": 1776317349,
+        "arm_tick": 456216439,
+        "clock_id": "dut",
+        "freeze_tick": 568942633
+      },
+      "arm_to_first_batch_ticks": 954967,
+      "first_batch_ticks": 3,
+      "later_median_ticks": 2,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 2,
+      "odd_median_ticks": 2.0,
+      "unique_duration_ticks": [
+        2,
+        3
+      ],
+      "median_host_batch_request_ns": 1124117217.5,
+      "host_session_request_ns": {
+        "arm": 9480540,
+        "read": 10370371,
+        "freeze": 9937343,
+        "prepare": 18492734,
+        "release": 11098242
+      },
+      "previous_same_workload_idle_ticks": 402687
+    },
+    {
+      "run_id": "c8c2aa1d-095d-4c16-a01a-67abd0f3bd8c",
+      "mode": "hal",
+      "workload": "prime",
+      "repeat": 1,
+      "boot_id": 1541789729,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 1,
+        "boot_id": 1541789729,
+        "arm_tick": 3231969,
+        "clock_id": "dut",
+        "freeze_tick": 116025499
+      },
+      "arm_to_first_batch_ticks": 955330,
+      "first_batch_ticks": 79,
+      "later_median_ticks": 9,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 9,
+      "odd_median_ticks": 9.0,
+      "unique_duration_ticks": [
+        9,
+        10,
+        79
+      ],
+      "median_host_batch_request_ns": 1124232051.0,
+      "host_session_request_ns": {
+        "arm": 9896949,
+        "read": 10800476,
+        "freeze": 9427450,
+        "prepare": 16144932,
+        "release": 10300893
+      },
+      "previous_same_workload_idle_ticks": null
+    },
+    {
+      "run_id": "bcfd527c-0c48-4e5e-80c1-18c7f3592c9d",
+      "mode": "hal",
+      "workload": "prime",
+      "repeat": 2,
+      "boot_id": 1541789729,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 2,
+        "boot_id": 1541789729,
+        "arm_tick": 116468450,
+        "clock_id": "dut",
+        "freeze_tick": 229221807
+      },
+      "arm_to_first_batch_ticks": 955106,
+      "first_batch_ticks": 38,
+      "later_median_ticks": 9,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 9,
+      "odd_median_ticks": 9.0,
+      "unique_duration_ticks": [
+        9,
+        10,
+        38
+      ],
+      "median_host_batch_request_ns": 1124360579.0,
+      "host_session_request_ns": {
+        "arm": 10000512,
+        "read": 10571113,
+        "freeze": 9503314,
+        "prepare": 19387798,
+        "release": 10126543
+      },
+      "previous_same_workload_idle_ticks": 442951
+    },
+    {
+      "run_id": "bb9fbf42-5a74-4d39-b21c-aa6fccd7411b",
+      "mode": "hal",
+      "workload": "prime",
+      "repeat": 3,
+      "boot_id": 1541789729,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 3,
+        "boot_id": 1541789729,
+        "arm_tick": 229634548,
+        "clock_id": "dut",
+        "freeze_tick": 342458074
+      },
+      "arm_to_first_batch_ticks": 965133,
+      "first_batch_ticks": 37,
+      "later_median_ticks": 9,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 9,
+      "odd_median_ticks": 9.0,
+      "unique_duration_ticks": [
+        9,
+        10,
+        37
+      ],
+      "median_host_batch_request_ns": 1124222425.5,
+      "host_session_request_ns": {
+        "arm": 10021748,
+        "read": 10468934,
+        "freeze": 9794924,
+        "prepare": 10065374,
+        "release": 10160166
+      },
+      "previous_same_workload_idle_ticks": 412741
+    },
+    {
+      "run_id": "7ac56083-12ae-4b52-9338-076c8ecf3535",
+      "mode": "hal",
+      "workload": "prime",
+      "repeat": 4,
+      "boot_id": 1541789729,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 4,
+        "boot_id": 1541789729,
+        "arm_tick": 342910871,
+        "clock_id": "dut",
+        "freeze_tick": 455763552
+      },
+      "arm_to_first_batch_ticks": 955118,
+      "first_batch_ticks": 38,
+      "later_median_ticks": 9,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 9,
+      "odd_median_ticks": 9.0,
+      "unique_duration_ticks": [
+        9,
+        10,
+        38
+      ],
+      "median_host_batch_request_ns": 1124205226.0,
+      "host_session_request_ns": {
+        "arm": 10692065,
+        "read": 10511483,
+        "freeze": 9623805,
+        "prepare": 12006693,
+        "release": 10365678
+      },
+      "previous_same_workload_idle_ticks": 452797
+    },
+    {
+      "run_id": "39dc70c1-4cc4-4647-8102-15930bc8c3a6",
+      "mode": "hal",
+      "workload": "prime",
+      "repeat": 5,
+      "boot_id": 1541789729,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 5,
+        "boot_id": 1541789729,
+        "arm_tick": 456166299,
+        "clock_id": "dut",
+        "freeze_tick": 569030724
+      },
+      "arm_to_first_batch_ticks": 955120,
+      "first_batch_ticks": 37,
+      "later_median_ticks": 9,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 9,
+      "odd_median_ticks": 9.0,
+      "unique_duration_ticks": [
+        9,
+        10,
+        37
+      ],
+      "median_host_batch_request_ns": 1124220457.0,
+      "host_session_request_ns": {
+        "arm": 10029827,
+        "read": 10222104,
+        "freeze": 9688206,
+        "prepare": 12573139,
+        "release": 10474320
+      },
+      "previous_same_workload_idle_ticks": 402747
+    },
+    {
+      "run_id": "bb2b5d59-25f8-43d7-a4b5-cffad85ece55",
+      "mode": "hal",
+      "workload": "log2",
+      "repeat": 1,
+      "boot_id": 19357797,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 1,
+        "boot_id": 19357797,
+        "arm_tick": 3230447,
+        "clock_id": "dut",
+        "freeze_tick": 116002782
+      },
+      "arm_to_first_batch_ticks": 954988,
+      "first_batch_ticks": 100,
+      "later_median_ticks": 7,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 7,
+      "odd_median_ticks": 7.0,
+      "unique_duration_ticks": [
+        7,
+        8,
+        100
+      ],
+      "median_host_batch_request_ns": 1123929035.5,
+      "host_session_request_ns": {
+        "arm": 10488862,
+        "read": 11049075,
+        "freeze": 9178158,
+        "prepare": 16256651,
+        "release": 10350675
+      },
+      "previous_same_workload_idle_ticks": null
+    },
+    {
+      "run_id": "e8f8a8c3-6052-43d5-9148-c9c001e32968",
+      "mode": "hal",
+      "workload": "log2",
+      "repeat": 2,
+      "boot_id": 19357797,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 2,
+        "boot_id": 19357797,
+        "arm_tick": 116425634,
+        "clock_id": "dut",
+        "freeze_tick": 229418416
+      },
+      "arm_to_first_batch_ticks": 944784,
+      "first_batch_ticks": 57,
+      "later_median_ticks": 7,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 7,
+      "odd_median_ticks": 7.0,
+      "unique_duration_ticks": [
+        7,
+        8,
+        57
+      ],
+      "median_host_batch_request_ns": 1124265691.0,
+      "host_session_request_ns": {
+        "arm": 10142239,
+        "read": 20567239,
+        "freeze": 9967120,
+        "prepare": 17881970,
+        "release": 10043985
+      },
+      "previous_same_workload_idle_ticks": 422852
+    },
+    {
+      "run_id": "8586c3fd-df93-4e3e-92ea-21ea0c5cfab0",
+      "mode": "hal",
+      "workload": "log2",
+      "repeat": 3,
+      "boot_id": 19357797,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 3,
+        "boot_id": 19357797,
+        "arm_tick": 229851192,
+        "clock_id": "dut",
+        "freeze_tick": 342774167
+      },
+      "arm_to_first_batch_ticks": 954778,
+      "first_batch_ticks": 58,
+      "later_median_ticks": 7,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 7,
+      "odd_median_ticks": 7.5,
+      "unique_duration_ticks": [
+        7,
+        8,
+        58
+      ],
+      "median_host_batch_request_ns": 1124043981.5,
+      "host_session_request_ns": {
+        "arm": 9840781,
+        "read": 10141085,
+        "freeze": 9913337,
+        "prepare": 12406867,
+        "release": 10244187
+      },
+      "previous_same_workload_idle_ticks": 432776
+    },
+    {
+      "run_id": "1b1c1c8a-5412-4c67-8a73-545aa150ecd3",
+      "mode": "hal",
+      "workload": "log2",
+      "repeat": 4,
+      "boot_id": 19357797,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 4,
+        "boot_id": 19357797,
+        "arm_tick": 343176895,
+        "clock_id": "dut",
+        "freeze_tick": 455849490
+      },
+      "arm_to_first_batch_ticks": 954797,
+      "first_batch_ticks": 58,
+      "later_median_ticks": 7,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 7,
+      "odd_median_ticks": 7.0,
+      "unique_duration_ticks": [
+        7,
+        8,
+        58
+      ],
+      "median_host_batch_request_ns": 1123870282.0,
+      "host_session_request_ns": {
+        "arm": 9887869,
+        "read": 10176786,
+        "freeze": 10188173,
+        "prepare": 12694861,
+        "release": 10150702
+      },
+      "previous_same_workload_idle_ticks": 402728
+    },
+    {
+      "run_id": "edfe297b-51d3-432a-8575-aaa649034926",
+      "mode": "hal",
+      "workload": "log2",
+      "repeat": 5,
+      "boot_id": 19357797,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 5,
+        "boot_id": 19357797,
+        "arm_tick": 456242182,
+        "clock_id": "dut",
+        "freeze_tick": 569034471
+      },
+      "arm_to_first_batch_ticks": 964812,
+      "first_batch_ticks": 58,
+      "later_median_ticks": 7,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 7,
+      "odd_median_ticks": 7.0,
+      "unique_duration_ticks": [
+        7,
+        8,
+        58
+      ],
+      "median_host_batch_request_ns": 1123950773.0,
+      "host_session_request_ns": {
+        "arm": 9913567,
+        "read": 10280894,
+        "freeze": 9693059,
+        "prepare": 10634513,
+        "release": 10431700
+      },
+      "previous_same_workload_idle_ticks": 392692
+    },
+    {
+      "run_id": "e3772d0f-1abd-47d1-a06c-b11a3222fcec",
+      "mode": "hal",
+      "workload": "copy",
+      "repeat": 1,
+      "boot_id": 2881820575,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 1,
+        "boot_id": 2881820575,
+        "arm_tick": 3230441,
+        "clock_id": "dut",
+        "freeze_tick": 116087156
+      },
+      "arm_to_first_batch_ticks": 955706,
+      "first_batch_ticks": 54,
+      "later_median_ticks": 3,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 3,
+      "odd_median_ticks": 3.0,
+      "unique_duration_ticks": [
+        3,
+        4,
+        54
+      ],
+      "median_host_batch_request_ns": 1124696491.0,
+      "host_session_request_ns": {
+        "arm": 20286722,
+        "read": 11095863,
+        "freeze": 9657973,
+        "prepare": 13999033,
+        "release": 9703830
+      },
+      "previous_same_workload_idle_ticks": null
+    },
+    {
+      "run_id": "554f73e7-6a81-48fa-bf50-2e613d25e3f1",
+      "mode": "hal",
+      "workload": "copy",
+      "repeat": 2,
+      "boot_id": 2881820575,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 2,
+        "boot_id": 2881820575,
+        "arm_tick": 116530060,
+        "clock_id": "dut",
+        "freeze_tick": 230870349
+      },
+      "arm_to_first_batch_ticks": 945447,
+      "first_batch_ticks": 12,
+      "later_median_ticks": 3,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 3,
+      "odd_median_ticks": 3.0,
+      "unique_duration_ticks": [
+        3,
+        4,
+        12
+      ],
+      "median_host_batch_request_ns": 1124762682.0,
+      "host_session_request_ns": {
+        "arm": 10187333,
+        "read": 10547267,
+        "freeze": 9631659,
+        "prepare": 17293452,
+        "release": 9729221
+      },
+      "previous_same_workload_idle_ticks": 442904
+    },
+    {
+      "run_id": "a324c1bb-52eb-42ed-ae7c-25d496fb460d",
+      "mode": "hal",
+      "workload": "copy",
+      "repeat": 3,
+      "boot_id": 2881820575,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 3,
+        "boot_id": 2881820575,
+        "arm_tick": 231273075,
+        "clock_id": "dut",
+        "freeze_tick": 344651106
+      },
+      "arm_to_first_batch_ticks": 955464,
+      "first_batch_ticks": 13,
+      "later_median_ticks": 3,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 3,
+      "odd_median_ticks": 3.0,
+      "unique_duration_ticks": [
+        3,
+        4,
+        13
+      ],
+      "median_host_batch_request_ns": 1124780861.0,
+      "host_session_request_ns": {
+        "arm": 9801084,
+        "read": 10881733,
+        "freeze": 9855713,
+        "prepare": 13999263,
+        "release": 9897185
+      },
+      "previous_same_workload_idle_ticks": 402726
+    },
+    {
+      "run_id": "64487c55-d996-48d9-8636-c19d476a39ad",
+      "mode": "hal",
+      "workload": "copy",
+      "repeat": 4,
+      "boot_id": 2881820575,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 4,
+        "boot_id": 2881820575,
+        "arm_tick": 345043798,
+        "clock_id": "dut",
+        "freeze_tick": 457971068
+      },
+      "arm_to_first_batch_ticks": 955459,
+      "first_batch_ticks": 13,
+      "later_median_ticks": 3,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 3,
+      "odd_median_ticks": 3.0,
+      "unique_duration_ticks": [
+        3,
+        4,
+        13
+      ],
+      "median_host_batch_request_ns": 1124662858.5,
+      "host_session_request_ns": {
+        "arm": 9941427,
+        "read": 10616206,
+        "freeze": 9480160,
+        "prepare": 12813281,
+        "release": 10287895
+      },
+      "previous_same_workload_idle_ticks": 392692
+    },
+    {
+      "run_id": "f4cbb4f3-f40b-4a91-ad00-74c90e4e244f",
+      "mode": "hal",
+      "workload": "copy",
+      "repeat": 5,
+      "boot_id": 2881820575,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 5,
+        "boot_id": 2881820575,
+        "arm_tick": 458353750,
+        "clock_id": "dut",
+        "freeze_tick": 571219954
+      },
+      "arm_to_first_batch_ticks": 955460,
+      "first_batch_ticks": 13,
+      "later_median_ticks": 3,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 3,
+      "odd_median_ticks": 3.0,
+      "unique_duration_ticks": [
+        3,
+        4,
+        13
+      ],
+      "median_host_batch_request_ns": 1124654885.5,
+      "host_session_request_ns": {
+        "arm": 10359682,
+        "read": 9438534,
+        "freeze": 20696128,
+        "prepare": 14950957,
+        "release": 9838248
+      },
+      "previous_same_workload_idle_ticks": 382682
+    },
+    {
+      "run_id": "5a19f207-b87a-4cca-ade1-e4185726acb7",
+      "mode": "hal",
+      "workload": "fletcher32",
+      "repeat": 1,
+      "boot_id": 3917404763,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 1,
+        "boot_id": 3917404763,
+        "arm_tick": 3241931,
+        "clock_id": "dut",
+        "freeze_tick": 116569755
+      },
+      "arm_to_first_batch_ticks": 965651,
+      "first_batch_ticks": 86,
+      "later_median_ticks": 4,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 4,
+      "odd_median_ticks": 4.0,
+      "unique_duration_ticks": [
+        4,
+        5,
+        86
+      ],
+      "median_host_batch_request_ns": 1133994183.5,
+      "host_session_request_ns": {
+        "arm": 10741929,
+        "read": 10436932,
+        "freeze": 9735683,
+        "prepare": 10556654,
+        "release": 9931424
+      },
+      "previous_same_workload_idle_ticks": null
+    },
+    {
+      "run_id": "ce9d471d-15ef-4e2d-b0af-4a8cb50d0b07",
+      "mode": "hal",
+      "workload": "fletcher32",
+      "repeat": 2,
+      "boot_id": 3917404763,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 2,
+        "boot_id": 3917404763,
+        "arm_tick": 116972613,
+        "clock_id": "dut",
+        "freeze_tick": 230169748
+      },
+      "arm_to_first_batch_ticks": 955443,
+      "first_batch_ticks": 38,
+      "later_median_ticks": 4,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 4,
+      "odd_median_ticks": 4.0,
+      "unique_duration_ticks": [
+        4,
+        5,
+        38
+      ],
+      "median_host_batch_request_ns": 1125376759.5,
+      "host_session_request_ns": {
+        "arm": 9823782,
+        "read": 9548407,
+        "freeze": 9566027,
+        "prepare": 9335279,
+        "release": 10498870
+      },
+      "previous_same_workload_idle_ticks": 402858
+    },
+    {
+      "run_id": "f57e9151-0654-4f99-ab7b-199c5c35224f",
+      "mode": "hal",
+      "workload": "fletcher32",
+      "repeat": 3,
+      "boot_id": 3917404763,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 3,
+        "boot_id": 3917404763,
+        "arm_tick": 230582562,
+        "clock_id": "dut",
+        "freeze_tick": 343610134
+      },
+      "arm_to_first_batch_ticks": 965433,
+      "first_batch_ticks": 38,
+      "later_median_ticks": 4,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 4,
+      "odd_median_ticks": 4.0,
+      "unique_duration_ticks": [
+        4,
+        5,
+        38
+      ],
+      "median_host_batch_request_ns": 1124920974.5,
+      "host_session_request_ns": {
+        "arm": 9943196,
+        "read": 9982821,
+        "freeze": 9987052,
+        "prepare": 14828773,
+        "release": 10596817
+      },
+      "previous_same_workload_idle_ticks": 412814
+    },
+    {
+      "run_id": "f07cfa65-cd20-442a-86d4-450dfb6ae1c3",
+      "mode": "hal",
+      "workload": "fletcher32",
+      "repeat": 4,
+      "boot_id": 3917404763,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 4,
+        "boot_id": 3917404763,
+        "arm_tick": 344002866,
+        "clock_id": "dut",
+        "freeze_tick": 456919307
+      },
+      "arm_to_first_batch_ticks": 955407,
+      "first_batch_ticks": 39,
+      "later_median_ticks": 4,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 4,
+      "odd_median_ticks": 4.0,
+      "unique_duration_ticks": [
+        4,
+        5,
+        39
+      ],
+      "median_host_batch_request_ns": 1124671362.0,
+      "host_session_request_ns": {
+        "arm": 10011213,
+        "read": 10575734,
+        "freeze": 9666821,
+        "prepare": 14733672,
+        "release": 9671976
+      },
+      "previous_same_workload_idle_ticks": 392732
+    },
+    {
+      "run_id": "27bb3a82-7aeb-4bb4-9f22-d96ea670667d",
+      "mode": "hal",
+      "workload": "fletcher32",
+      "repeat": 5,
+      "boot_id": 3917404763,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 5,
+        "boot_id": 3917404763,
+        "arm_tick": 457362105,
+        "clock_id": "dut",
+        "freeze_tick": 570900691
+      },
+      "arm_to_first_batch_ticks": 945393,
+      "first_batch_ticks": 39,
+      "later_median_ticks": 4,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 4,
+      "odd_median_ticks": 4.0,
+      "unique_duration_ticks": [
+        4,
+        5,
+        39
+      ],
+      "median_host_batch_request_ns": 1125138007.5,
+      "host_session_request_ns": {
+        "arm": 10233959,
+        "read": 10764396,
+        "freeze": 9247872,
+        "prepare": 17554745,
+        "release": 10107774
+      },
+      "previous_same_workload_idle_ticks": 442798
+    },
+    {
+      "run_id": "5902cd94-15e6-40e7-96d4-93e7575884cd",
+      "mode": "hal",
+      "workload": "bsort",
+      "repeat": 1,
+      "boot_id": 4162510474,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 1,
+        "boot_id": 4162510474,
+        "arm_tick": 3232539,
+        "clock_id": "dut",
+        "freeze_tick": 116315728
+      },
+      "arm_to_first_batch_ticks": 955332,
+      "first_batch_ticks": 108,
+      "later_median_ticks": 13,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 12,
+      "odd_median_ticks": 13.0,
+      "unique_duration_ticks": [
+        12,
+        13,
+        108
+      ],
+      "median_host_batch_request_ns": 1125148877.5,
+      "host_session_request_ns": {
+        "arm": 9814087,
+        "read": 20010190,
+        "freeze": 19686496,
+        "prepare": 12854906,
+        "release": 10564269
+      },
+      "previous_same_workload_idle_ticks": null
+    },
+    {
+      "run_id": "4abfeb82-9d57-43d0-8ae8-12f1c7bfa99c",
+      "mode": "hal",
+      "workload": "bsort",
+      "repeat": 2,
+      "boot_id": 4162510474,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 2,
+        "boot_id": 4162510474,
+        "arm_tick": 116748631,
+        "clock_id": "dut",
+        "freeze_tick": 230001998
+      },
+      "arm_to_first_batch_ticks": 985122,
+      "first_batch_ticks": 24,
+      "later_median_ticks": 13,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 12,
+      "odd_median_ticks": 13.0,
+      "unique_duration_ticks": [
+        12,
+        13,
+        24
+      ],
+      "median_host_batch_request_ns": 1126223780.5,
+      "host_session_request_ns": {
+        "arm": 10054530,
+        "read": 11220046,
+        "freeze": 9506704,
+        "prepare": 11364465,
+        "release": 9552407
+      },
+      "previous_same_workload_idle_ticks": 432903
+    },
+    {
+      "run_id": "d6b8b324-b6a9-49fe-b278-2baa46b0b365",
+      "mode": "hal",
+      "workload": "bsort",
+      "repeat": 3,
+      "boot_id": 4162510474,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 3,
+        "boot_id": 4162510474,
+        "arm_tick": 230404660,
+        "clock_id": "dut",
+        "freeze_tick": 343307027
+      },
+      "arm_to_first_batch_ticks": 955095,
+      "first_batch_ticks": 24,
+      "later_median_ticks": 13,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 13,
+      "odd_median_ticks": 12.0,
+      "unique_duration_ticks": [
+        12,
+        13,
+        24
+      ],
+      "median_host_batch_request_ns": 1124306009.0,
+      "host_session_request_ns": {
+        "arm": 9994208,
+        "read": 10841326,
+        "freeze": 9639342,
+        "prepare": 14958188,
+        "release": 9465453
+      },
+      "previous_same_workload_idle_ticks": 402662
+    },
+    {
+      "run_id": "b6d0a633-1cfc-43e0-bd1e-6d94b5d1177f",
+      "mode": "hal",
+      "workload": "bsort",
+      "repeat": 4,
+      "boot_id": 4162510474,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 4,
+        "boot_id": 4162510474,
+        "arm_tick": 343729731,
+        "clock_id": "dut",
+        "freeze_tick": 456510827
+      },
+      "arm_to_first_batch_ticks": 955099,
+      "first_batch_ticks": 24,
+      "later_median_ticks": 12,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 12,
+      "odd_median_ticks": 12.5,
+      "unique_duration_ticks": [
+        12,
+        13,
+        24
+      ],
+      "median_host_batch_request_ns": 1124325275.5,
+      "host_session_request_ns": {
+        "arm": 9836389,
+        "read": 10635892,
+        "freeze": 9951495,
+        "prepare": 13903223,
+        "release": 9853086
+      },
+      "previous_same_workload_idle_ticks": 422704
+    },
+    {
+      "run_id": "0f7a7355-d834-4172-aa14-e5b410742c39",
+      "mode": "hal",
+      "workload": "bsort",
+      "repeat": 5,
+      "boot_id": 4162510474,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 5,
+        "boot_id": 4162510474,
+        "arm_tick": 456943596,
+        "clock_id": "dut",
+        "freeze_tick": 569966186
+      },
+      "arm_to_first_batch_ticks": 955079,
+      "first_batch_ticks": 24,
+      "later_median_ticks": 12,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 13,
+      "odd_median_ticks": 12.0,
+      "unique_duration_ticks": [
+        12,
+        13,
+        24
+      ],
+      "median_host_batch_request_ns": 1124400585.0,
+      "host_session_request_ns": {
+        "arm": 10177318,
+        "read": 10884721,
+        "freeze": 9796842,
+        "prepare": 13442805,
+        "release": 9929797
+      },
+      "previous_same_workload_idle_ticks": 432769
+    },
+    {
+      "run_id": "4dfe7a5e-7d6c-45b9-849d-31b08d108fd4",
+      "mode": "hal",
+      "workload": "strcmp",
+      "repeat": 1,
+      "boot_id": 2089632165,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 1,
+        "boot_id": 2089632165,
+        "arm_tick": 3232054,
+        "clock_id": "dut",
+        "freeze_tick": 116081902
+      },
+      "arm_to_first_batch_ticks": 945624,
+      "first_batch_ticks": 91,
+      "later_median_ticks": 9,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 15,
+      "odd_median_ticks": 8.0,
+      "unique_duration_ticks": [
+        8,
+        9,
+        15,
+        16,
+        91
+      ],
+      "median_host_batch_request_ns": 1124630005.5,
+      "host_session_request_ns": {
+        "arm": 10491087,
+        "read": 10791929,
+        "freeze": 9593561,
+        "prepare": 13358246,
+        "release": 10037131
+      },
+      "previous_same_workload_idle_ticks": null
+    },
+    {
+      "run_id": "e9318243-c03a-4d42-b087-6936968aa037",
+      "mode": "hal",
+      "workload": "strcmp",
+      "repeat": 2,
+      "boot_id": 2089632165,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 2,
+        "boot_id": 2089632165,
+        "arm_tick": 116504765,
+        "clock_id": "dut",
+        "freeze_tick": 229324308
+      },
+      "arm_to_first_batch_ticks": 955363,
+      "first_batch_ticks": 26,
+      "later_median_ticks": 11,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 12,
+      "odd_median_ticks": 10.0,
+      "unique_duration_ticks": [
+        10,
+        11,
+        12,
+        13,
+        26
+      ],
+      "median_host_batch_request_ns": 1124601473.5,
+      "host_session_request_ns": {
+        "arm": 9556630,
+        "read": 10139848,
+        "freeze": 10044826,
+        "prepare": 14771051,
+        "release": 10122537
+      },
+      "previous_same_workload_idle_ticks": 422863
+    },
+    {
+      "run_id": "01a45352-a308-45fd-bc2c-775ad1400454",
+      "mode": "hal",
+      "workload": "strcmp",
+      "repeat": 3,
+      "boot_id": 2089632165,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 3,
+        "boot_id": 2089632165,
+        "arm_tick": 229767074,
+        "clock_id": "dut",
+        "freeze_tick": 342638349
+      },
+      "arm_to_first_batch_ticks": 955369,
+      "first_batch_ticks": 30,
+      "later_median_ticks": 15,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 15,
+      "odd_median_ticks": 15.0,
+      "unique_duration_ticks": [
+        15,
+        16,
+        30
+      ],
+      "median_host_batch_request_ns": 1124702745.0,
+      "host_session_request_ns": {
+        "arm": 10252799,
+        "read": 10833094,
+        "freeze": 9646806,
+        "prepare": 10658282,
+        "release": 9730827
+      },
+      "previous_same_workload_idle_ticks": 442766
+    },
+    {
+      "run_id": "0dd58651-8255-49ed-80c9-5f3a82e02d7a",
+      "mode": "hal",
+      "workload": "strcmp",
+      "repeat": 4,
+      "boot_id": 2089632165,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 4,
+        "boot_id": 2089632165,
+        "arm_tick": 343041041,
+        "clock_id": "dut",
+        "freeze_tick": 455850242
+      },
+      "arm_to_first_batch_ticks": 955378,
+      "first_batch_ticks": 26,
+      "later_median_ticks": 11,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 12,
+      "odd_median_ticks": 10.5,
+      "unique_duration_ticks": [
+        10,
+        11,
+        12,
+        13,
+        26
+      ],
+      "median_host_batch_request_ns": 1124603017.0,
+      "host_session_request_ns": {
+        "arm": 9539549,
+        "read": 10464389,
+        "freeze": 9749984,
+        "prepare": 13686403,
+        "release": 9861012
+      },
+      "previous_same_workload_idle_ticks": 402692
+    },
+    {
+      "run_id": "ab0e016c-79e7-435e-b175-04aa93402af1",
+      "mode": "hal",
+      "workload": "strcmp",
+      "repeat": 5,
+      "boot_id": 2089632165,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 5,
+        "boot_id": 2089632165,
+        "arm_tick": 456303022,
+        "clock_id": "dut",
+        "freeze_tick": 569274452
+      },
+      "arm_to_first_batch_ticks": 955366,
+      "first_batch_ticks": 29,
+      "later_median_ticks": 16,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 16,
+      "odd_median_ticks": 16.0,
+      "unique_duration_ticks": [
+        15,
+        16,
+        29
+      ],
+      "median_host_batch_request_ns": 1124906992.5,
+      "host_session_request_ns": {
+        "arm": 9409056,
+        "read": 20485901,
+        "freeze": 9949648,
+        "prepare": 17993295,
+        "release": 9784916
+      },
+      "previous_same_workload_idle_ticks": 452780
+    },
+    {
+      "run_id": "1d3b16d8-4198-43cf-be4a-7ed52563a421",
+      "mode": "hal",
+      "workload": "matmul",
+      "repeat": 1,
+      "boot_id": 1433674049,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 1,
+        "boot_id": 1433674049,
+        "arm_tick": 3231965,
+        "clock_id": "dut",
+        "freeze_tick": 116061568
+      },
+      "arm_to_first_batch_ticks": 955615,
+      "first_batch_ticks": 121,
+      "later_median_ticks": 15,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 22,
+      "odd_median_ticks": 14.0,
+      "unique_duration_ticks": [
+        14,
+        15,
+        21,
+        22,
+        121
+      ],
+      "median_host_batch_request_ns": 1124559844.5,
+      "host_session_request_ns": {
+        "arm": 10116227,
+        "read": 11937593,
+        "freeze": 9744446,
+        "prepare": 15675810,
+        "release": 8804755
+      },
+      "previous_same_workload_idle_ticks": null
+    },
+    {
+      "run_id": "4e2b5016-126e-48b1-9b47-657f72279569",
+      "mode": "hal",
+      "workload": "matmul",
+      "repeat": 2,
+      "boot_id": 1433674049,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 2,
+        "boot_id": 1433674049,
+        "arm_tick": 116464401,
+        "clock_id": "dut",
+        "freeze_tick": 229154679
+      },
+      "arm_to_first_batch_ticks": 955395,
+      "first_batch_ticks": 79,
+      "later_median_ticks": 22,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 22,
+      "odd_median_ticks": 22.0,
+      "unique_duration_ticks": [
+        21,
+        22,
+        25,
+        79
+      ],
+      "median_host_batch_request_ns": 1124570169.0,
+      "host_session_request_ns": {
+        "arm": 10794469,
+        "read": 20879921,
+        "freeze": 9573712,
+        "prepare": 17179330,
+        "release": 9844624
+      },
+      "previous_same_workload_idle_ticks": 402833
+    },
+    {
+      "run_id": "2ba119ab-ff30-4225-9874-87f8e066e86a",
+      "mode": "hal",
+      "workload": "matmul",
+      "repeat": 3,
+      "boot_id": 1433674049,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 3,
+        "boot_id": 1433674049,
+        "arm_tick": 229597461,
+        "clock_id": "dut",
+        "freeze_tick": 342369025
+      },
+      "arm_to_first_batch_ticks": 955382,
+      "first_batch_ticks": 79,
+      "later_median_ticks": 22,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 22,
+      "odd_median_ticks": 22.0,
+      "unique_duration_ticks": [
+        21,
+        22,
+        25,
+        79
+      ],
+      "median_host_batch_request_ns": 1124577383.0,
+      "host_session_request_ns": {
+        "arm": 10243028,
+        "read": 9747677,
+        "freeze": 10032823,
+        "prepare": 16323122,
+        "release": 11521878
+      },
+      "previous_same_workload_idle_ticks": 442782
+    },
+    {
+      "run_id": "22f30d7e-15b1-4c72-ac03-8d90a6cbc1dc",
+      "mode": "hal",
+      "workload": "matmul",
+      "repeat": 4,
+      "boot_id": 1433674049,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 4,
+        "boot_id": 1433674049,
+        "arm_tick": 342761750,
+        "clock_id": "dut",
+        "freeze_tick": 455582863
+      },
+      "arm_to_first_batch_ticks": 955389,
+      "first_batch_ticks": 79,
+      "later_median_ticks": 22,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 22,
+      "odd_median_ticks": 22.0,
+      "unique_duration_ticks": [
+        21,
+        22,
+        25,
+        79
+      ],
+      "median_host_batch_request_ns": 1124639994.5,
+      "host_session_request_ns": {
+        "arm": 9766066,
+        "read": 10430766,
+        "freeze": 9642421,
+        "prepare": 19455191,
+        "release": 10164317
+      },
+      "previous_same_workload_idle_ticks": 392725
+    },
+    {
+      "run_id": "bb14263c-727e-4f80-86e0-82ca63e40394",
+      "mode": "hal",
+      "workload": "matmul",
+      "repeat": 5,
+      "boot_id": 1433674049,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 5,
+        "boot_id": 1433674049,
+        "arm_tick": 456005648,
+        "clock_id": "dut",
+        "freeze_tick": 568957008
+      },
+      "arm_to_first_batch_ticks": 955380,
+      "first_batch_ticks": 79,
+      "later_median_ticks": 22,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 22,
+      "odd_median_ticks": 22.0,
+      "unique_duration_ticks": [
+        21,
+        22,
+        25,
+        79
+      ],
+      "median_host_batch_request_ns": 1124677017.0,
+      "host_session_request_ns": {
+        "arm": 10382447,
+        "read": 10506477,
+        "freeze": 9528393,
+        "prepare": 13093413,
+        "release": 10224640
+      },
+      "previous_same_workload_idle_ticks": 422785
+    },
+    {
+      "run_id": "bcf8d04a-c8b7-4976-b8b0-c4f4e77bd60d",
+      "mode": "aot",
+      "workload": "noop",
+      "repeat": 1,
+      "boot_id": 599091442,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 1,
+        "boot_id": 599091442,
+        "arm_tick": 3249207,
+        "clock_id": "dut",
+        "freeze_tick": 116060248
+      },
+      "arm_to_first_batch_ticks": 955811,
+      "first_batch_ticks": 7,
+      "later_median_ticks": 4,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 4,
+      "odd_median_ticks": 4.0,
+      "unique_duration_ticks": [
+        4,
+        5,
+        7
+      ],
+      "median_host_batch_request_ns": 1124662497.5,
+      "host_session_request_ns": {
+        "arm": 10501630,
+        "read": 10627968,
+        "freeze": 9500156,
+        "prepare": 15770295,
+        "release": 10262110
+      },
+      "previous_same_workload_idle_ticks": null
+    },
+    {
+      "run_id": "50736990-3053-4271-8944-e88d61d6c61e",
+      "mode": "aot",
+      "workload": "noop",
+      "repeat": 2,
+      "boot_id": 599091442,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 2,
+        "boot_id": 599091442,
+        "arm_tick": 116513263,
+        "clock_id": "dut",
+        "freeze_tick": 229324032
+      },
+      "arm_to_first_batch_ticks": 955529,
+      "first_batch_ticks": 4,
+      "later_median_ticks": 4,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 4,
+      "odd_median_ticks": 4.0,
+      "unique_duration_ticks": [
+        4,
+        5
+      ],
+      "median_host_batch_request_ns": 1124604759.0,
+      "host_session_request_ns": {
+        "arm": 9645806,
+        "read": 10638355,
+        "freeze": 10272035,
+        "prepare": 10432537,
+        "release": 10060831
+      },
+      "previous_same_workload_idle_ticks": 453015
+    },
+    {
+      "run_id": "18d0ec93-63f5-4933-a008-cdbc5a7e7485",
+      "mode": "aot",
+      "workload": "noop",
+      "repeat": 3,
+      "boot_id": 599091442,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 3,
+        "boot_id": 599091442,
+        "arm_tick": 229716803,
+        "clock_id": "dut",
+        "freeze_tick": 342477059
+      },
+      "arm_to_first_batch_ticks": 955509,
+      "first_batch_ticks": 4,
+      "later_median_ticks": 4,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 4,
+      "odd_median_ticks": 4.0,
+      "unique_duration_ticks": [
+        4,
+        5
+      ],
+      "median_host_batch_request_ns": 1124550072.0,
+      "host_session_request_ns": {
+        "arm": 10503631,
+        "read": 10633123,
+        "freeze": 9678430,
+        "prepare": 13891916,
+        "release": 9659502
+      },
+      "previous_same_workload_idle_ticks": 392771
+    },
+    {
+      "run_id": "27371d6d-41cd-42cc-b3e5-c80e2d25fd5d",
+      "mode": "aot",
+      "workload": "noop",
+      "repeat": 4,
+      "boot_id": 599091442,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 4,
+        "boot_id": 599091442,
+        "arm_tick": 342869831,
+        "clock_id": "dut",
+        "freeze_tick": 455720995
+      },
+      "arm_to_first_batch_ticks": 955522,
+      "first_batch_ticks": 4,
+      "later_median_ticks": 4,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 4,
+      "odd_median_ticks": 4.0,
+      "unique_duration_ticks": [
+        4,
+        5
+      ],
+      "median_host_batch_request_ns": 1124621024.0,
+      "host_session_request_ns": {
+        "arm": 9693742,
+        "read": 10477778,
+        "freeze": 10059754,
+        "prepare": 12136643,
+        "release": 9944880
+      },
+      "previous_same_workload_idle_ticks": 392772
+    },
+    {
+      "run_id": "21d55604-3689-4299-95c6-cc93266ced67",
+      "mode": "aot",
+      "workload": "noop",
+      "repeat": 5,
+      "boot_id": 599091442,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 5,
+        "boot_id": 599091442,
+        "arm_tick": 456103740,
+        "clock_id": "dut",
+        "freeze_tick": 568764402
+      },
+      "arm_to_first_batch_ticks": 965530,
+      "first_batch_ticks": 4,
+      "later_median_ticks": 4,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 4,
+      "odd_median_ticks": 4.0,
+      "unique_duration_ticks": [
+        4,
+        5
+      ],
+      "median_host_batch_request_ns": 1124532978.0,
+      "host_session_request_ns": {
+        "arm": 9916411,
+        "read": 10595345,
+        "freeze": 9234861,
+        "prepare": 10577726,
+        "release": 10715759
+      },
+      "previous_same_workload_idle_ticks": 382745
+    },
+    {
+      "run_id": "e2c2fa46-57b5-42c7-9fcc-e5e34d8134bf",
+      "mode": "aot",
+      "workload": "prime",
+      "repeat": 1,
+      "boot_id": 1214713995,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 1,
+        "boot_id": 1214713995,
+        "arm_tick": 3249478,
+        "clock_id": "dut",
+        "freeze_tick": 115982182
+      },
+      "arm_to_first_batch_ticks": 955804,
+      "first_batch_ticks": 35,
+      "later_median_ticks": 33,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 34,
+      "odd_median_ticks": 33.0,
+      "unique_duration_ticks": [
+        33,
+        34,
+        35
+      ],
+      "median_host_batch_request_ns": 1124627822.0,
+      "host_session_request_ns": {
+        "arm": 10013281,
+        "read": 10170781,
+        "freeze": 9743370,
+        "prepare": 15933798,
+        "release": 10764541
+      },
+      "previous_same_workload_idle_ticks": null
+    },
+    {
+      "run_id": "fe950fdd-902a-42d7-9991-66c416d97b27",
+      "mode": "aot",
+      "workload": "prime",
+      "repeat": 2,
+      "boot_id": 1214713995,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 2,
+        "boot_id": 1214713995,
+        "arm_tick": 116415153,
+        "clock_id": "dut",
+        "freeze_tick": 229228219
+      },
+      "arm_to_first_batch_ticks": 955525,
+      "first_batch_ticks": 34,
+      "later_median_ticks": 33,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 33,
+      "odd_median_ticks": 33.0,
+      "unique_duration_ticks": [
+        33,
+        34
+      ],
+      "median_host_batch_request_ns": 1124610948.5,
+      "host_session_request_ns": {
+        "arm": 9680507,
+        "read": 10944738,
+        "freeze": 9690895,
+        "prepare": 11038299,
+        "release": 9953344
+      },
+      "previous_same_workload_idle_ticks": 432971
+    },
+    {
+      "run_id": "7cbe03ac-c64e-4fb1-ac4a-e7704297b65e",
+      "mode": "aot",
+      "workload": "prime",
+      "repeat": 3,
+      "boot_id": 1214713995,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 3,
+        "boot_id": 1214713995,
+        "arm_tick": 229620990,
+        "clock_id": "dut",
+        "freeze_tick": 342423434
+      },
+      "arm_to_first_batch_ticks": 955515,
+      "first_batch_ticks": 33,
+      "later_median_ticks": 33,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 33,
+      "odd_median_ticks": 33.0,
+      "unique_duration_ticks": [
+        33,
+        34
+      ],
+      "median_host_batch_request_ns": 1124646006.5,
+      "host_session_request_ns": {
+        "arm": 9790534,
+        "read": 10986133,
+        "freeze": 9443835,
+        "prepare": 18200503,
+        "release": 9912642
+      },
+      "previous_same_workload_idle_ticks": 392771
+    },
+    {
+      "run_id": "96b6d30f-8479-44ff-a71e-3256ca4f2553",
+      "mode": "aot",
+      "workload": "prime",
+      "repeat": 4,
+      "boot_id": 1214713995,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 4,
+        "boot_id": 1214713995,
+        "arm_tick": 342806239,
+        "clock_id": "dut",
+        "freeze_tick": 455589169
+      },
+      "arm_to_first_batch_ticks": 955522,
+      "first_batch_ticks": 33,
+      "later_median_ticks": 33,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 33,
+      "odd_median_ticks": 33.0,
+      "unique_duration_ticks": [
+        33,
+        34
+      ],
+      "median_host_batch_request_ns": 1124631514.5,
+      "host_session_request_ns": {
+        "arm": 9645038,
+        "read": 10691601,
+        "freeze": 9910102,
+        "prepare": 13401336,
+        "release": 9989352
+      },
+      "previous_same_workload_idle_ticks": 382805
+    },
+    {
+      "run_id": "e804cbc8-26d1-45e3-b738-a44f0ced6716",
+      "mode": "aot",
+      "workload": "prime",
+      "repeat": 5,
+      "boot_id": 1214713995,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 5,
+        "boot_id": 1214713995,
+        "arm_tick": 456001968,
+        "clock_id": "dut",
+        "freeze_tick": 568915584
+      },
+      "arm_to_first_batch_ticks": 955516,
+      "first_batch_ticks": 33,
+      "later_median_ticks": 33,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 33,
+      "odd_median_ticks": 33.0,
+      "unique_duration_ticks": [
+        33,
+        34
+      ],
+      "median_host_batch_request_ns": 1124700504.5,
+      "host_session_request_ns": {
+        "arm": 9624726,
+        "read": 10679675,
+        "freeze": 19833747,
+        "prepare": 11848420,
+        "release": 9820927
+      },
+      "previous_same_workload_idle_ticks": 412799
+    },
+    {
+      "run_id": "365a78d9-e76b-4ab7-bb10-10596d5c986f",
+      "mode": "aot",
+      "workload": "log2",
+      "repeat": 1,
+      "boot_id": 413442643,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 1,
+        "boot_id": 413442643,
+        "arm_tick": 3246498,
+        "clock_id": "dut",
+        "freeze_tick": 116288219
+      },
+      "arm_to_first_batch_ticks": 955804,
+      "first_batch_ticks": 11,
+      "later_median_ticks": 9,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 9,
+      "odd_median_ticks": 9.0,
+      "unique_duration_ticks": [
+        8,
+        9,
+        11
+      ],
+      "median_host_batch_request_ns": 1124619920.0,
+      "host_session_request_ns": {
+        "arm": 9898330,
+        "read": 10358289,
+        "freeze": 9500926,
+        "prepare": 19610154,
+        "release": 10356980
+      },
+      "previous_same_workload_idle_ticks": null
+    },
+    {
+      "run_id": "0fc145d1-6f47-402b-b435-1edd200ab076",
+      "mode": "aot",
+      "workload": "log2",
+      "repeat": 2,
+      "boot_id": 413442643,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 2,
+        "boot_id": 413442643,
+        "arm_tick": 116681127,
+        "clock_id": "dut",
+        "freeze_tick": 229522653
+      },
+      "arm_to_first_batch_ticks": 955518,
+      "first_batch_ticks": 9,
+      "later_median_ticks": 9,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 9,
+      "odd_median_ticks": 9.0,
+      "unique_duration_ticks": [
+        8,
+        9
+      ],
+      "median_host_batch_request_ns": 1124650053.5,
+      "host_session_request_ns": {
+        "arm": 10399914,
+        "read": 10355672,
+        "freeze": 9687664,
+        "prepare": 19550448,
+        "release": 10342439
+      },
+      "previous_same_workload_idle_ticks": 392908
+    },
+    {
+      "run_id": "75db341a-1d5f-48ee-aab7-82ab3a779909",
+      "mode": "aot",
+      "workload": "log2",
+      "repeat": 3,
+      "boot_id": 413442643,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 3,
+        "boot_id": 413442643,
+        "arm_tick": 229915441,
+        "clock_id": "dut",
+        "freeze_tick": 342746117
+      },
+      "arm_to_first_batch_ticks": 955511,
+      "first_batch_ticks": 8,
+      "later_median_ticks": 9,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 9,
+      "odd_median_ticks": 9.0,
+      "unique_duration_ticks": [
+        8,
+        9
+      ],
+      "median_host_batch_request_ns": 1124635485.0,
+      "host_session_request_ns": {
+        "arm": 10157702,
+        "read": 10667057,
+        "freeze": 9790766,
+        "prepare": 11134708,
+        "release": 9935263
+      },
+      "previous_same_workload_idle_ticks": 392788
+    },
+    {
+      "run_id": "28d21199-1a7f-4ade-9a89-9e638dccb75f",
+      "mode": "aot",
+      "workload": "log2",
+      "repeat": 4,
+      "boot_id": 413442643,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 4,
+        "boot_id": 413442643,
+        "arm_tick": 343189028,
+        "clock_id": "dut",
+        "freeze_tick": 456069808
+      },
+      "arm_to_first_batch_ticks": 955506,
+      "first_batch_ticks": 9,
+      "later_median_ticks": 9,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 9,
+      "odd_median_ticks": 9.0,
+      "unique_duration_ticks": [
+        8,
+        9
+      ],
+      "median_host_batch_request_ns": 1124651612.0,
+      "host_session_request_ns": {
+        "arm": 9101214,
+        "read": 10276807,
+        "freeze": 9935340,
+        "prepare": 19819283,
+        "release": 10096610
+      },
+      "previous_same_workload_idle_ticks": 442911
+    },
+    {
+      "run_id": "66d609c2-1367-4c69-8b57-659d7f2d8f80",
+      "mode": "aot",
+      "workload": "log2",
+      "repeat": 5,
+      "boot_id": 413442643,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 5,
+        "boot_id": 413442643,
+        "arm_tick": 456452611,
+        "clock_id": "dut",
+        "freeze_tick": 569323666
+      },
+      "arm_to_first_batch_ticks": 955519,
+      "first_batch_ticks": 9,
+      "later_median_ticks": 9,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 9,
+      "odd_median_ticks": 9.0,
+      "unique_duration_ticks": [
+        8,
+        9
+      ],
+      "median_host_batch_request_ns": 1124592720.5,
+      "host_session_request_ns": {
+        "arm": 9797998,
+        "read": 10827941,
+        "freeze": 10037672,
+        "prepare": 15471764,
+        "release": 9768915
+      },
+      "previous_same_workload_idle_ticks": 382803
+    },
+    {
+      "run_id": "15e02b47-c1c4-4ef4-9f48-53e9e28cb3aa",
+      "mode": "aot",
+      "workload": "copy",
+      "repeat": 1,
+      "boot_id": 3211473613,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 1,
+        "boot_id": 3211473613,
+        "arm_tick": 3246047,
+        "clock_id": "dut",
+        "freeze_tick": 116036598
+      },
+      "arm_to_first_batch_ticks": 955816,
+      "first_batch_ticks": 8,
+      "later_median_ticks": 6,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 6,
+      "odd_median_ticks": 6.0,
+      "unique_duration_ticks": [
+        5,
+        6,
+        8
+      ],
+      "median_host_batch_request_ns": 1124543681.0,
+      "host_session_request_ns": {
+        "arm": 9836777,
+        "read": 10616582,
+        "freeze": 9781995,
+        "prepare": 17564658,
+        "release": 10393144
+      },
+      "previous_same_workload_idle_ticks": null
+    },
+    {
+      "run_id": "4714b6d5-ecc8-4e24-aa25-aa3fdecf24f7",
+      "mode": "aot",
+      "workload": "copy",
+      "repeat": 2,
+      "boot_id": 3211473613,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 2,
+        "boot_id": 3211473613,
+        "arm_tick": 116469583,
+        "clock_id": "dut",
+        "freeze_tick": 229561059
+      },
+      "arm_to_first_batch_ticks": 955509,
+      "first_batch_ticks": 5,
+      "later_median_ticks": 6,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 6,
+      "odd_median_ticks": 6.0,
+      "unique_duration_ticks": [
+        5,
+        6
+      ],
+      "median_host_batch_request_ns": 1124634679.0,
+      "host_session_request_ns": {
+        "arm": 10055447,
+        "read": 10635280,
+        "freeze": 9906641,
+        "prepare": 13767503,
+        "release": 9914412
+      },
+      "previous_same_workload_idle_ticks": 432985
+    },
+    {
+      "run_id": "406d6362-d2ae-4892-8833-083cde269ed2",
+      "mode": "aot",
+      "workload": "copy",
+      "repeat": 3,
+      "boot_id": 3211473613,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 3,
+        "boot_id": 3211473613,
+        "arm_tick": 229993907,
+        "clock_id": "dut",
+        "freeze_tick": 342784021
+      },
+      "arm_to_first_batch_ticks": 955521,
+      "first_batch_ticks": 5,
+      "later_median_ticks": 6,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 6,
+      "odd_median_ticks": 6.0,
+      "unique_duration_ticks": [
+        5,
+        6
+      ],
+      "median_host_batch_request_ns": 1124582443.5,
+      "host_session_request_ns": {
+        "arm": 9819004,
+        "read": 9934263,
+        "freeze": 19966396,
+        "prepare": 13679866,
+        "release": 10070297
+      },
+      "previous_same_workload_idle_ticks": 432848
+    },
+    {
+      "run_id": "ee116f65-1fbe-429c-9085-fd134f47eac4",
+      "mode": "aot",
+      "workload": "copy",
+      "repeat": 4,
+      "boot_id": 3211473613,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 4,
+        "boot_id": 3211473613,
+        "arm_tick": 343176783,
+        "clock_id": "dut",
+        "freeze_tick": 456038125
+      },
+      "arm_to_first_batch_ticks": 955504,
+      "first_batch_ticks": 5,
+      "later_median_ticks": 6,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 6,
+      "odd_median_ticks": 6.0,
+      "unique_duration_ticks": [
+        5,
+        6
+      ],
+      "median_host_batch_request_ns": 1124617649.5,
+      "host_session_request_ns": {
+        "arm": 9177925,
+        "read": 10927197,
+        "freeze": 9657427,
+        "prepare": 14675186,
+        "release": 9719365
+      },
+      "previous_same_workload_idle_ticks": 392762
+    },
+    {
+      "run_id": "36984a65-2942-4151-a6d6-fcdea59b538f",
+      "mode": "aot",
+      "workload": "copy",
+      "repeat": 5,
+      "boot_id": 3211473613,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 5,
+        "boot_id": 3211473613,
+        "arm_tick": 456420875,
+        "clock_id": "dut",
+        "freeze_tick": 569292592
+      },
+      "arm_to_first_batch_ticks": 965537,
+      "first_batch_ticks": 6,
+      "later_median_ticks": 6,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 6,
+      "odd_median_ticks": 6.0,
+      "unique_duration_ticks": [
+        5,
+        6
+      ],
+      "median_host_batch_request_ns": 1124649591.0,
+      "host_session_request_ns": {
+        "arm": 10126002,
+        "read": 10029441,
+        "freeze": 9675816,
+        "prepare": 13367330,
+        "release": 10948818
+      },
+      "previous_same_workload_idle_ticks": 382750
+    },
+    {
+      "run_id": "cd4a5e0c-35a4-4ab0-8c02-d17ee2673968",
+      "mode": "aot",
+      "workload": "fletcher32",
+      "repeat": 1,
+      "boot_id": 11958174,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 1,
+        "boot_id": 11958174,
+        "arm_tick": 3246285,
+        "clock_id": "dut",
+        "freeze_tick": 116017165
+      },
+      "arm_to_first_batch_ticks": 955807,
+      "first_batch_ticks": 8,
+      "later_median_ticks": 6,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 6,
+      "odd_median_ticks": 6.0,
+      "unique_duration_ticks": [
+        5,
+        6,
+        8
+      ],
+      "median_host_batch_request_ns": 1124594549.0,
+      "host_session_request_ns": {
+        "arm": 10943816,
+        "read": 10759925,
+        "freeze": 9961808,
+        "prepare": 10283040,
+        "release": 9934802
+      },
+      "previous_same_workload_idle_ticks": null
+    },
+    {
+      "run_id": "d6fa6627-46f1-4a8d-b21b-cfacfe8e5656",
+      "mode": "aot",
+      "workload": "fletcher32",
+      "repeat": 2,
+      "boot_id": 11958174,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 2,
+        "boot_id": 11958174,
+        "arm_tick": 116450184,
+        "clock_id": "dut",
+        "freeze_tick": 229962080
+      },
+      "arm_to_first_batch_ticks": 955516,
+      "first_batch_ticks": 5,
+      "later_median_ticks": 6,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 6,
+      "odd_median_ticks": 6.0,
+      "unique_duration_ticks": [
+        5,
+        6
+      ],
+      "median_host_batch_request_ns": 1133996344.0,
+      "host_session_request_ns": {
+        "arm": 10192403,
+        "read": 10636819,
+        "freeze": 9614262,
+        "prepare": 15429138,
+        "release": 10235798
+      },
+      "previous_same_workload_idle_ticks": 433019
+    },
+    {
+      "run_id": "793db181-dc98-45dd-8945-0297bd0546a3",
+      "mode": "aot",
+      "workload": "fletcher32",
+      "repeat": 3,
+      "boot_id": 11958174,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 3,
+        "boot_id": 11958174,
+        "arm_tick": 230404941,
+        "clock_id": "dut",
+        "freeze_tick": 343135150
+      },
+      "arm_to_first_batch_ticks": 955524,
+      "first_batch_ticks": 5,
+      "later_median_ticks": 6,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 6,
+      "odd_median_ticks": 6.0,
+      "unique_duration_ticks": [
+        5,
+        6
+      ],
+      "median_host_batch_request_ns": 1124600953.0,
+      "host_session_request_ns": {
+        "arm": 9938726,
+        "read": 10827487,
+        "freeze": 9530016,
+        "prepare": 8722738,
+        "release": 9876639
+      },
+      "previous_same_workload_idle_ticks": 442861
+    },
+    {
+      "run_id": "d8926505-d53e-4f90-8b65-6393d3a43d49",
+      "mode": "aot",
+      "workload": "fletcher32",
+      "repeat": 4,
+      "boot_id": 11958174,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 4,
+        "boot_id": 11958174,
+        "arm_tick": 343578007,
+        "clock_id": "dut",
+        "freeze_tick": 456408473
+      },
+      "arm_to_first_batch_ticks": 955505,
+      "first_batch_ticks": 6,
+      "later_median_ticks": 6,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 6,
+      "odd_median_ticks": 6.0,
+      "unique_duration_ticks": [
+        5,
+        6
+      ],
+      "median_host_batch_request_ns": 1124698593.0,
+      "host_session_request_ns": {
+        "arm": 9666819,
+        "read": 10697608,
+        "freeze": 9876870,
+        "prepare": 15217095,
+        "release": 10926664
+      },
+      "previous_same_workload_idle_ticks": 442857
+    },
+    {
+      "run_id": "9cc84bbb-9a63-483c-8d89-58008d5b02b8",
+      "mode": "aot",
+      "workload": "fletcher32",
+      "repeat": 5,
+      "boot_id": 11958174,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 5,
+        "boot_id": 11958174,
+        "arm_tick": 456811311,
+        "clock_id": "dut",
+        "freeze_tick": 569723031
+      },
+      "arm_to_first_batch_ticks": 955512,
+      "first_batch_ticks": 6,
+      "later_median_ticks": 6,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 6,
+      "odd_median_ticks": 6.0,
+      "unique_duration_ticks": [
+        5,
+        6
+      ],
+      "median_host_batch_request_ns": 1124650116.0,
+      "host_session_request_ns": {
+        "arm": 9682053,
+        "read": 11644224,
+        "freeze": 9646890,
+        "prepare": 10973753,
+        "release": 9413988
+      },
+      "previous_same_workload_idle_ticks": 402838
+    },
+    {
+      "run_id": "20fc8ad7-79ab-4322-b957-032758d5449f",
+      "mode": "aot",
+      "workload": "bsort",
+      "repeat": 1,
+      "boot_id": 1858558028,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 1,
+        "boot_id": 1858558028,
+        "arm_tick": 3246589,
+        "clock_id": "dut",
+        "freeze_tick": 116088120
+      },
+      "arm_to_first_batch_ticks": 965822,
+      "first_batch_ticks": 16,
+      "later_median_ticks": 14,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 14,
+      "odd_median_ticks": 14.0,
+      "unique_duration_ticks": [
+        13,
+        14,
+        16
+      ],
+      "median_host_batch_request_ns": 1124644068.0,
+      "host_session_request_ns": {
+        "arm": 10040986,
+        "read": 10841182,
+        "freeze": 9667819,
+        "prepare": 18506128,
+        "release": 9777846
+      },
+      "previous_same_workload_idle_ticks": null
+    },
+    {
+      "run_id": "483b8802-c257-434a-b5a1-0b8e2d6edd7a",
+      "mode": "aot",
+      "workload": "bsort",
+      "repeat": 2,
+      "boot_id": 1858558028,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 2,
+        "boot_id": 1858558028,
+        "arm_tick": 116491045,
+        "clock_id": "dut",
+        "freeze_tick": 229383293
+      },
+      "arm_to_first_batch_ticks": 955521,
+      "first_batch_ticks": 14,
+      "later_median_ticks": 14,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 14,
+      "odd_median_ticks": 14.0,
+      "unique_duration_ticks": [
+        13,
+        14
+      ],
+      "median_host_batch_request_ns": 1124673645.5,
+      "host_session_request_ns": {
+        "arm": 9819856,
+        "read": 10775396,
+        "freeze": 9600956,
+        "prepare": 11798031,
+        "release": 9738221
+      },
+      "previous_same_workload_idle_ticks": 402925
+    },
+    {
+      "run_id": "ba40f682-4b06-4c80-8033-653c75d8faba",
+      "mode": "aot",
+      "workload": "bsort",
+      "repeat": 3,
+      "boot_id": 1858558028,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 3,
+        "boot_id": 1858558028,
+        "arm_tick": 229786084,
+        "clock_id": "dut",
+        "freeze_tick": 342657497
+      },
+      "arm_to_first_batch_ticks": 955510,
+      "first_batch_ticks": 14,
+      "later_median_ticks": 14,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 14,
+      "odd_median_ticks": 14.0,
+      "unique_duration_ticks": [
+        13,
+        14
+      ],
+      "median_host_batch_request_ns": 1124670909.0,
+      "host_session_request_ns": {
+        "arm": 9498546,
+        "read": 10261732,
+        "freeze": 10124392,
+        "prepare": 11125405,
+        "release": 10065531
+      },
+      "previous_same_workload_idle_ticks": 402791
+    },
+    {
+      "run_id": "0d9b4be9-a3ce-427f-9e9c-770360095997",
+      "mode": "aot",
+      "workload": "bsort",
+      "repeat": 4,
+      "boot_id": 1858558028,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 4,
+        "boot_id": 1858558028,
+        "arm_tick": 343050261,
+        "clock_id": "dut",
+        "freeze_tick": 455901977
+      },
+      "arm_to_first_batch_ticks": 955510,
+      "first_batch_ticks": 14,
+      "later_median_ticks": 14,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 14,
+      "odd_median_ticks": 14.0,
+      "unique_duration_ticks": [
+        13,
+        14
+      ],
+      "median_host_batch_request_ns": 1124593693.5,
+      "host_session_request_ns": {
+        "arm": 9942886,
+        "read": 10903582,
+        "freeze": 9334968,
+        "prepare": 10415770,
+        "release": 10156400
+      },
+      "previous_same_workload_idle_ticks": 392764
+    },
+    {
+      "run_id": "04ffbe07-ae73-43de-b360-333fe1e6470d",
+      "mode": "aot",
+      "workload": "bsort",
+      "repeat": 5,
+      "boot_id": 1858558028,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 5,
+        "boot_id": 1858558028,
+        "arm_tick": 456294800,
+        "clock_id": "dut",
+        "freeze_tick": 569226613
+      },
+      "arm_to_first_batch_ticks": 955510,
+      "first_batch_ticks": 14,
+      "later_median_ticks": 14,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 14,
+      "odd_median_ticks": 14.0,
+      "unique_duration_ticks": [
+        13,
+        14
+      ],
+      "median_host_batch_request_ns": 1124649314.5,
+      "host_session_request_ns": {
+        "arm": 10216337,
+        "read": 10330442,
+        "freeze": 9513089,
+        "prepare": 9673204,
+        "release": 10573347
+      },
+      "previous_same_workload_idle_ticks": 392823
+    },
+    {
+      "run_id": "5864d106-271d-4b2f-80e5-961388fc38ff",
+      "mode": "aot",
+      "workload": "strcmp",
+      "repeat": 1,
+      "boot_id": 3531387682,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 1,
+        "boot_id": 3531387682,
+        "arm_tick": 3236273,
+        "clock_id": "dut",
+        "freeze_tick": 115997234
+      },
+      "arm_to_first_batch_ticks": 955813,
+      "first_batch_ticks": 8,
+      "later_median_ticks": 6,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 6,
+      "odd_median_ticks": 6.0,
+      "unique_duration_ticks": [
+        5,
+        6,
+        8
+      ],
+      "median_host_batch_request_ns": 1124580483.5,
+      "host_session_request_ns": {
+        "arm": 9628117,
+        "read": 10867727,
+        "freeze": 9350587,
+        "prepare": 22635057,
+        "release": 10440391
+      },
+      "previous_same_workload_idle_ticks": null
+    },
+    {
+      "run_id": "5544c6ff-44e6-4c9d-8b07-9661a9cc6ce7",
+      "mode": "aot",
+      "workload": "strcmp",
+      "repeat": 2,
+      "boot_id": 3531387682,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 2,
+        "boot_id": 3531387682,
+        "arm_tick": 116570478,
+        "clock_id": "dut",
+        "freeze_tick": 229311444
+      },
+      "arm_to_first_batch_ticks": 945508,
+      "first_batch_ticks": 6,
+      "later_median_ticks": 6,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 6,
+      "odd_median_ticks": 6.0,
+      "unique_duration_ticks": [
+        5,
+        6
+      ],
+      "median_host_batch_request_ns": 1124559587.0,
+      "host_session_request_ns": {
+        "arm": 16503639,
+        "read": 10761393,
+        "freeze": 9491545,
+        "prepare": 30437575,
+        "release": 9615114
+      },
+      "previous_same_workload_idle_ticks": 573244
+    },
+    {
+      "run_id": "7892d656-ce86-4c82-87e8-1c4c3fb54f62",
+      "mode": "aot",
+      "workload": "strcmp",
+      "repeat": 3,
+      "boot_id": 3531387682,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 3,
+        "boot_id": 3531387682,
+        "arm_tick": 229714293,
+        "clock_id": "dut",
+        "freeze_tick": 342684972
+      },
+      "arm_to_first_batch_ticks": 955520,
+      "first_batch_ticks": 6,
+      "later_median_ticks": 6,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 6,
+      "odd_median_ticks": 6.0,
+      "unique_duration_ticks": [
+        5,
+        6
+      ],
+      "median_host_batch_request_ns": 1124696769.5,
+      "host_session_request_ns": {
+        "arm": 10369682,
+        "read": 10608510,
+        "freeze": 10202564,
+        "prepare": 15681284,
+        "release": 9820625
+      },
+      "previous_same_workload_idle_ticks": 402849
+    },
+    {
+      "run_id": "1e0b86fe-b7f0-43b8-b072-6debbebc12d1",
+      "mode": "aot",
+      "workload": "strcmp",
+      "repeat": 4,
+      "boot_id": 3531387682,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 4,
+        "boot_id": 3531387682,
+        "arm_tick": 343067718,
+        "clock_id": "dut",
+        "freeze_tick": 455918371
+      },
+      "arm_to_first_batch_ticks": 955508,
+      "first_batch_ticks": 5,
+      "later_median_ticks": 6,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 6,
+      "odd_median_ticks": 6.0,
+      "unique_duration_ticks": [
+        5,
+        6
+      ],
+      "median_host_batch_request_ns": 1124825950.0,
+      "host_session_request_ns": {
+        "arm": 9932037,
+        "read": 10208642,
+        "freeze": 10095923,
+        "prepare": 22544112,
+        "release": 10529028
+      },
+      "previous_same_workload_idle_ticks": 382746
+    },
+    {
+      "run_id": "9282839e-543d-4ea9-afae-2540ee1289a7",
+      "mode": "aot",
+      "workload": "strcmp",
+      "repeat": 5,
+      "boot_id": 3531387682,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 5,
+        "boot_id": 3531387682,
+        "arm_tick": 456311195,
+        "clock_id": "dut",
+        "freeze_tick": 568971689
+      },
+      "arm_to_first_batch_ticks": 955518,
+      "first_batch_ticks": 5,
+      "later_median_ticks": 6,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 6,
+      "odd_median_ticks": 6.0,
+      "unique_duration_ticks": [
+        5,
+        6
+      ],
+      "median_host_batch_request_ns": 1124490750.0,
+      "host_session_request_ns": {
+        "arm": 10408768,
+        "read": 10220799,
+        "freeze": 9848631,
+        "prepare": 13373799,
+        "release": 10551265
+      },
+      "previous_same_workload_idle_ticks": 392824
+    },
+    {
+      "run_id": "456a95b7-a2af-4631-914a-e0bcdf9da03c",
+      "mode": "aot",
+      "workload": "matmul",
+      "repeat": 1,
+      "boot_id": 1673014127,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 1,
+        "boot_id": 1673014127,
+        "arm_tick": 3247566,
+        "clock_id": "dut",
+        "freeze_tick": 116199638
+      },
+      "arm_to_first_batch_ticks": 955798,
+      "first_batch_ticks": 17,
+      "later_median_ticks": 15,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 15,
+      "odd_median_ticks": 15.0,
+      "unique_duration_ticks": [
+        14,
+        15,
+        17
+      ],
+      "median_host_batch_request_ns": 1124661399.5,
+      "host_session_request_ns": {
+        "arm": 10375914,
+        "read": 10520718,
+        "freeze": 9742759,
+        "prepare": 16188485,
+        "release": 10305282
+      },
+      "previous_same_workload_idle_ticks": null
+    },
+    {
+      "run_id": "f9ef3dce-1f4f-4b2a-a7cf-0ccfbf05f3ae",
+      "mode": "aot",
+      "workload": "matmul",
+      "repeat": 2,
+      "boot_id": 1673014127,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 2,
+        "boot_id": 1673014127,
+        "arm_tick": 116622596,
+        "clock_id": "dut",
+        "freeze_tick": 229553978
+      },
+      "arm_to_first_batch_ticks": 955510,
+      "first_batch_ticks": 15,
+      "later_median_ticks": 15,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 15,
+      "odd_median_ticks": 15.0,
+      "unique_duration_ticks": [
+        14,
+        15
+      ],
+      "median_host_batch_request_ns": 1124722948.5,
+      "host_session_request_ns": {
+        "arm": 9706366,
+        "read": 10498328,
+        "freeze": 9723601,
+        "prepare": 10375376,
+        "release": 10182482
+      },
+      "previous_same_workload_idle_ticks": 422958
+    },
+    {
+      "run_id": "44e7c879-39dd-47f2-ae7c-594656a28f20",
+      "mode": "aot",
+      "workload": "matmul",
+      "repeat": 3,
+      "boot_id": 1673014127,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 3,
+        "boot_id": 1673014127,
+        "arm_tick": 229986823,
+        "clock_id": "dut",
+        "freeze_tick": 342898619
+      },
+      "arm_to_first_batch_ticks": 955509,
+      "first_batch_ticks": 15,
+      "later_median_ticks": 15,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 15,
+      "odd_median_ticks": 15.0,
+      "unique_duration_ticks": [
+        14,
+        15
+      ],
+      "median_host_batch_request_ns": 1124655043.5,
+      "host_session_request_ns": {
+        "arm": 9682360,
+        "read": 10155398,
+        "freeze": 9965276,
+        "prepare": 17198501,
+        "release": 10204949
+      },
+      "previous_same_workload_idle_ticks": 432845
+    },
+    {
+      "run_id": "49d6093f-3c58-452d-8d5b-c32dba7bede0",
+      "mode": "aot",
+      "workload": "matmul",
+      "repeat": 4,
+      "boot_id": 1673014127,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 4,
+        "boot_id": 1673014127,
+        "arm_tick": 343291439,
+        "clock_id": "dut",
+        "freeze_tick": 456192619
+      },
+      "arm_to_first_batch_ticks": 955500,
+      "first_batch_ticks": 15,
+      "later_median_ticks": 15,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 15,
+      "odd_median_ticks": 15.0,
+      "unique_duration_ticks": [
+        14,
+        15
+      ],
+      "median_host_batch_request_ns": 1124587137.5,
+      "host_session_request_ns": {
+        "arm": 9623577,
+        "read": 10321670,
+        "freeze": 9813854,
+        "prepare": 19845530,
+        "release": 10375298
+      },
+      "previous_same_workload_idle_ticks": 392820
+    },
+    {
+      "run_id": "f2ac039a-29aa-4e98-aa08-072273f5727c",
+      "mode": "aot",
+      "workload": "matmul",
+      "repeat": 5,
+      "boot_id": 1673014127,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 5,
+        "boot_id": 1673014127,
+        "arm_tick": 456625511,
+        "clock_id": "dut",
+        "freeze_tick": 569387215
+      },
+      "arm_to_first_batch_ticks": 955510,
+      "first_batch_ticks": 15,
+      "later_median_ticks": 15,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 15,
+      "odd_median_ticks": 15.0,
+      "unique_duration_ticks": [
+        14,
+        15
+      ],
+      "median_host_batch_request_ns": 1124570476.0,
+      "host_session_request_ns": {
+        "arm": 10061760,
+        "read": 10734155,
+        "freeze": 9733835,
+        "prepare": 11035614,
+        "release": 10070301
+      },
+      "previous_same_workload_idle_ticks": 432892
+    },
+    {
+      "run_id": "c119b54d-eb72-41d6-b876-929c23609cd0",
+      "mode": "jit",
+      "workload": "noop",
+      "repeat": 1,
+      "boot_id": 505286778,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 1,
+        "boot_id": 505286778,
+        "arm_tick": 3262471,
+        "clock_id": "dut",
+        "freeze_tick": 116235080
+      },
+      "arm_to_first_batch_ticks": 955810,
+      "first_batch_ticks": 12,
+      "later_median_ticks": 10,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 10,
+      "odd_median_ticks": 10.0,
+      "unique_duration_ticks": [
+        10,
+        11,
+        12
+      ],
+      "median_host_batch_request_ns": 1124704654.0,
+      "host_session_request_ns": {
+        "arm": 9797541,
+        "read": 11055386,
+        "freeze": 9593260,
+        "prepare": 20270400,
+        "release": 9845168
+      },
+      "previous_same_workload_idle_ticks": null
+    },
+    {
+      "run_id": "c3d5abda-fc75-4c13-ac0f-6eb2d3d2b1b1",
+      "mode": "jit",
+      "workload": "noop",
+      "repeat": 2,
+      "boot_id": 505286778,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 2,
+        "boot_id": 505286778,
+        "arm_tick": 116668056,
+        "clock_id": "dut",
+        "freeze_tick": 229509643
+      },
+      "arm_to_first_batch_ticks": 955522,
+      "first_batch_ticks": 10,
+      "later_median_ticks": 10,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 10,
+      "odd_median_ticks": 10.0,
+      "unique_duration_ticks": [
+        10,
+        11
+      ],
+      "median_host_batch_request_ns": 1124576731.0,
+      "host_session_request_ns": {
+        "arm": 9940653,
+        "read": 11407549,
+        "freeze": 9712058,
+        "prepare": 17161335,
+        "release": 8741437
+      },
+      "previous_same_workload_idle_ticks": 432976
+    },
+    {
+      "run_id": "a2b8f60c-9de1-4080-8bb5-a3ef46d912f7",
+      "mode": "jit",
+      "workload": "noop",
+      "repeat": 3,
+      "boot_id": 505286778,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 3,
+        "boot_id": 505286778,
+        "arm_tick": 230062717,
+        "clock_id": "dut",
+        "freeze_tick": 342874233
+      },
+      "arm_to_first_batch_ticks": 955504,
+      "first_batch_ticks": 10,
+      "later_median_ticks": 10,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 10,
+      "odd_median_ticks": 10.0,
+      "unique_duration_ticks": [
+        10,
+        11
+      ],
+      "median_host_batch_request_ns": 1124547904.0,
+      "host_session_request_ns": {
+        "arm": 9952655,
+        "read": 10742078,
+        "freeze": 9425373,
+        "prepare": 12929996,
+        "release": 10153474
+      },
+      "previous_same_workload_idle_ticks": 553074
+    },
+    {
+      "run_id": "b9db446a-2332-47a7-b009-97f6f63ca5d1",
+      "mode": "jit",
+      "workload": "noop",
+      "repeat": 4,
+      "boot_id": 505286778,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 4,
+        "boot_id": 505286778,
+        "arm_tick": 343327168,
+        "clock_id": "dut",
+        "freeze_tick": 456259178
+      },
+      "arm_to_first_batch_ticks": 965536,
+      "first_batch_ticks": 10,
+      "later_median_ticks": 10,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 10,
+      "odd_median_ticks": 10.0,
+      "unique_duration_ticks": [
+        10,
+        11
+      ],
+      "median_host_batch_request_ns": 1124766874.0,
+      "host_session_request_ns": {
+        "arm": 9937267,
+        "read": 10918429,
+        "freeze": 9535015,
+        "prepare": 14486529,
+        "release": 10040830
+      },
+      "previous_same_workload_idle_ticks": 452935
+    },
+    {
+      "run_id": "b6442d02-7938-4e15-9ad2-4417f83a363f",
+      "mode": "jit",
+      "workload": "noop",
+      "repeat": 5,
+      "boot_id": 505286778,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 5,
+        "boot_id": 505286778,
+        "arm_tick": 456672039,
+        "clock_id": "dut",
+        "freeze_tick": 569703410
+      },
+      "arm_to_first_batch_ticks": 955503,
+      "first_batch_ticks": 10,
+      "later_median_ticks": 10,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 10,
+      "odd_median_ticks": 10.0,
+      "unique_duration_ticks": [
+        10,
+        11
+      ],
+      "median_host_batch_request_ns": 1124935670.5,
+      "host_session_request_ns": {
+        "arm": 9670202,
+        "read": 10656519,
+        "freeze": 9416524,
+        "prepare": 19529526,
+        "release": 10032597
+      },
+      "previous_same_workload_idle_ticks": 412861
+    },
+    {
+      "run_id": "a9516f01-4a39-4b79-a5be-132949cf72df",
+      "mode": "jit",
+      "workload": "prime",
+      "repeat": 1,
+      "boot_id": 3697589056,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 1,
+        "boot_id": 3697589056,
+        "arm_tick": 3240246,
+        "clock_id": "dut",
+        "freeze_tick": 117810962
+      },
+      "arm_to_first_batch_ticks": 945790,
+      "first_batch_ticks": 66,
+      "later_median_ticks": 64,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 64,
+      "odd_median_ticks": 64.0,
+      "unique_duration_ticks": [
+        64,
+        65,
+        66
+      ],
+      "median_host_batch_request_ns": 1134849342.5,
+      "host_session_request_ns": {
+        "arm": 9729293,
+        "read": 10635668,
+        "freeze": 9758684,
+        "prepare": 19933702,
+        "release": 10175325
+      },
+      "previous_same_workload_idle_ticks": null
+    },
+    {
+      "run_id": "f83341b9-781c-44e4-af83-61230e251bf6",
+      "mode": "jit",
+      "workload": "prime",
+      "repeat": 2,
+      "boot_id": 3697589056,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 2,
+        "boot_id": 3697589056,
+        "arm_tick": 118203869,
+        "clock_id": "dut",
+        "freeze_tick": 232273278
+      },
+      "arm_to_first_batch_ticks": 955516,
+      "first_batch_ticks": 64,
+      "later_median_ticks": 64,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 64,
+      "odd_median_ticks": 64.0,
+      "unique_duration_ticks": [
+        64,
+        65
+      ],
+      "median_host_batch_request_ns": 1134589351.5,
+      "host_session_request_ns": {
+        "arm": 20050883,
+        "read": 10745622,
+        "freeze": 20487538,
+        "prepare": 13932932,
+        "release": 9742454
+      },
+      "previous_same_workload_idle_ticks": 392907
+    },
+    {
+      "run_id": "ca0fa27a-645a-4331-b468-1fb3f424cb9e",
+      "mode": "jit",
+      "workload": "prime",
+      "repeat": 3,
+      "boot_id": 3697589056,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 3,
+        "boot_id": 3697589056,
+        "arm_tick": 232676067,
+        "clock_id": "dut",
+        "freeze_tick": 346143831
+      },
+      "arm_to_first_batch_ticks": 955531,
+      "first_batch_ticks": 64,
+      "later_median_ticks": 64,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 64,
+      "odd_median_ticks": 64.0,
+      "unique_duration_ticks": [
+        64,
+        65
+      ],
+      "median_host_batch_request_ns": 1127996936.5,
+      "host_session_request_ns": {
+        "arm": 10076381,
+        "read": 11040540,
+        "freeze": 9642507,
+        "prepare": 12109878,
+        "release": 9410912
+      },
+      "previous_same_workload_idle_ticks": 402789
+    },
+    {
+      "run_id": "89bd949e-5ca3-4891-903c-8edf8326bba2",
+      "mode": "jit",
+      "workload": "prime",
+      "repeat": 4,
+      "boot_id": 3697589056,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 4,
+        "boot_id": 3697589056,
+        "arm_tick": 346546612,
+        "clock_id": "dut",
+        "freeze_tick": 460575065
+      },
+      "arm_to_first_batch_ticks": 955505,
+      "first_batch_ticks": 64,
+      "later_median_ticks": 64,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 64,
+      "odd_median_ticks": 64.0,
+      "unique_duration_ticks": [
+        64,
+        65
+      ],
+      "median_host_batch_request_ns": 1134487960.0,
+      "host_session_request_ns": {
+        "arm": 20581406,
+        "read": 20757603,
+        "freeze": 9828398,
+        "prepare": 18488434,
+        "release": 9596264
+      },
+      "previous_same_workload_idle_ticks": 402781
+    },
+    {
+      "run_id": "00462d1f-190b-4b13-915f-df5cd23b12c5",
+      "mode": "jit",
+      "workload": "prime",
+      "repeat": 5,
+      "boot_id": 3697589056,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 5,
+        "boot_id": 3697589056,
+        "arm_tick": 461027944,
+        "clock_id": "dut",
+        "freeze_tick": 574967591
+      },
+      "arm_to_first_batch_ticks": 945487,
+      "first_batch_ticks": 64,
+      "later_median_ticks": 64,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 64,
+      "odd_median_ticks": 64.0,
+      "unique_duration_ticks": [
+        64,
+        65
+      ],
+      "median_host_batch_request_ns": 1134470940.0,
+      "host_session_request_ns": {
+        "arm": 9422529,
+        "read": 11014225,
+        "freeze": 10073535,
+        "prepare": 19148518,
+        "release": 9742300
+      },
+      "previous_same_workload_idle_ticks": 452879
+    },
+    {
+      "run_id": "9b2bc55d-084b-4b53-8c22-143c5859bce7",
+      "mode": "jit",
+      "workload": "log2",
+      "repeat": 1,
+      "boot_id": 3413186727,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 1,
+        "boot_id": 3413186727,
+        "arm_tick": 3224543,
+        "clock_id": "dut",
+        "freeze_tick": 117252865
+      },
+      "arm_to_first_batch_ticks": 955811,
+      "first_batch_ticks": 48,
+      "later_median_ticks": 46,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 46,
+      "odd_median_ticks": 46.0,
+      "unique_duration_ticks": [
+        46,
+        47,
+        48
+      ],
+      "median_host_batch_request_ns": 1134634264.0,
+      "host_session_request_ns": {
+        "arm": 10371146,
+        "read": 10431621,
+        "freeze": 10110620,
+        "prepare": 9800622,
+        "release": 10029446
+      },
+      "previous_same_workload_idle_ticks": null
+    },
+    {
+      "run_id": "c73fbbb7-4eb3-411b-8eea-be5b7f6c7525",
+      "mode": "jit",
+      "workload": "log2",
+      "repeat": 2,
+      "boot_id": 3413186727,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 2,
+        "boot_id": 3413186727,
+        "arm_tick": 117665802,
+        "clock_id": "dut",
+        "freeze_tick": 231703028
+      },
+      "arm_to_first_batch_ticks": 955519,
+      "first_batch_ticks": 46,
+      "later_median_ticks": 46,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 46,
+      "odd_median_ticks": 46.0,
+      "unique_duration_ticks": [
+        46,
+        47
+      ],
+      "median_host_batch_request_ns": 1134706533.5,
+      "host_session_request_ns": {
+        "arm": 9715985,
+        "read": 10627670,
+        "freeze": 9956582,
+        "prepare": 20827927,
+        "release": 9853711
+      },
+      "previous_same_workload_idle_ticks": 412937
+    },
+    {
+      "run_id": "896ae009-b084-42a7-bb17-417a23e1f6b3",
+      "mode": "jit",
+      "workload": "log2",
+      "repeat": 3,
+      "boot_id": 3413186727,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 3,
+        "boot_id": 3413186727,
+        "arm_tick": 232125858,
+        "clock_id": "dut",
+        "freeze_tick": 345621885
+      },
+      "arm_to_first_batch_ticks": 975538,
+      "first_batch_ticks": 46,
+      "later_median_ticks": 46,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 46,
+      "odd_median_ticks": 46.0,
+      "unique_duration_ticks": [
+        46,
+        47
+      ],
+      "median_host_batch_request_ns": 1125809352.5,
+      "host_session_request_ns": {
+        "arm": 20178153,
+        "read": 10549112,
+        "freeze": 9597187,
+        "prepare": 25176603,
+        "release": 9889181
+      },
+      "previous_same_workload_idle_ticks": 422830
+    },
+    {
+      "run_id": "271269c0-26c8-4ee2-a4f5-655f46d3afb4",
+      "mode": "jit",
+      "workload": "log2",
+      "repeat": 4,
+      "boot_id": 3413186727,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 4,
+        "boot_id": 3413186727,
+        "arm_tick": 346024672,
+        "clock_id": "dut",
+        "freeze_tick": 460111718
+      },
+      "arm_to_first_batch_ticks": 955495,
+      "first_batch_ticks": 46,
+      "later_median_ticks": 46,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 46,
+      "odd_median_ticks": 46.0,
+      "unique_duration_ticks": [
+        46,
+        47
+      ],
+      "median_host_batch_request_ns": 1134941069.5,
+      "host_session_request_ns": {
+        "arm": 9594110,
+        "read": 10381225,
+        "freeze": 9920573,
+        "prepare": 15743609,
+        "release": 10105696
+      },
+      "previous_same_workload_idle_ticks": 402787
+    },
+    {
+      "run_id": "48a7513e-435b-4410-ad47-66cb488fd409",
+      "mode": "jit",
+      "workload": "log2",
+      "repeat": 5,
+      "boot_id": 3413186727,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 5,
+        "boot_id": 3413186727,
+        "arm_tick": 460534590,
+        "clock_id": "dut",
+        "freeze_tick": 574732132
+      },
+      "arm_to_first_batch_ticks": 955504,
+      "first_batch_ticks": 46,
+      "later_median_ticks": 46,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 46,
+      "odd_median_ticks": 46.0,
+      "unique_duration_ticks": [
+        46,
+        47
+      ],
+      "median_host_batch_request_ns": 1134760007.5,
+      "host_session_request_ns": {
+        "arm": 9606266,
+        "read": 10568193,
+        "freeze": 9921651,
+        "prepare": 17404091,
+        "release": 10299896
+      },
+      "previous_same_workload_idle_ticks": 422872
+    },
+    {
+      "run_id": "97dc2408-7dd4-4ab8-8284-040a8c241a77",
+      "mode": "jit",
+      "workload": "copy",
+      "repeat": 1,
+      "boot_id": 4143798235,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 1,
+        "boot_id": 4143798235,
+        "arm_tick": 3244436,
+        "clock_id": "dut",
+        "freeze_tick": 117279764
+      },
+      "arm_to_first_batch_ticks": 955801,
+      "first_batch_ticks": 26,
+      "later_median_ticks": 23,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 23,
+      "odd_median_ticks": 23.0,
+      "unique_duration_ticks": [
+        23,
+        24,
+        26
+      ],
+      "median_host_batch_request_ns": 1134849704.0,
+      "host_session_request_ns": {
+        "arm": 9669897,
+        "read": 10906275,
+        "freeze": 9681669,
+        "prepare": 19669644,
+        "release": 20283562
+      },
+      "previous_same_workload_idle_ticks": null
+    },
+    {
+      "run_id": "625136dc-5801-454c-baf0-94c64f79baaa",
+      "mode": "jit",
+      "workload": "copy",
+      "repeat": 2,
+      "boot_id": 4143798235,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 2,
+        "boot_id": 4143798235,
+        "arm_tick": 117702791,
+        "clock_id": "dut",
+        "freeze_tick": 231638387
+      },
+      "arm_to_first_batch_ticks": 965526,
+      "first_batch_ticks": 24,
+      "later_median_ticks": 23,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 23,
+      "odd_median_ticks": 23.0,
+      "unique_duration_ticks": [
+        23,
+        24
+      ],
+      "median_host_batch_request_ns": 1134446091.0,
+      "host_session_request_ns": {
+        "arm": 9959659,
+        "read": 10751238,
+        "freeze": 9222326,
+        "prepare": 17479340,
+        "release": 10346754
+      },
+      "previous_same_workload_idle_ticks": 423027
+    },
+    {
+      "run_id": "27684950-ebf8-4a1f-af40-f466a89c8cf1",
+      "mode": "jit",
+      "workload": "copy",
+      "repeat": 3,
+      "boot_id": 4143798235,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 3,
+        "boot_id": 4143798235,
+        "arm_tick": 232061267,
+        "clock_id": "dut",
+        "freeze_tick": 346157383
+      },
+      "arm_to_first_batch_ticks": 955519,
+      "first_batch_ticks": 23,
+      "later_median_ticks": 23,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 23,
+      "odd_median_ticks": 23.0,
+      "unique_duration_ticks": [
+        23,
+        24
+      ],
+      "median_host_batch_request_ns": 1134884069.0,
+      "host_session_request_ns": {
+        "arm": 10250500,
+        "read": 10503330,
+        "freeze": 9795773,
+        "prepare": 12287766,
+        "release": 10025907
+      },
+      "previous_same_workload_idle_ticks": 422880
+    },
+    {
+      "run_id": "c38deb5e-4991-42cc-af79-a978341c1caf",
+      "mode": "jit",
+      "workload": "copy",
+      "repeat": 4,
+      "boot_id": 4143798235,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 4,
+        "boot_id": 4143798235,
+        "arm_tick": 346600300,
+        "clock_id": "dut",
+        "freeze_tick": 461287694
+      },
+      "arm_to_first_batch_ticks": 965522,
+      "first_batch_ticks": 23,
+      "later_median_ticks": 23,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 23,
+      "odd_median_ticks": 23.0,
+      "unique_duration_ticks": [
+        23,
+        24
+      ],
+      "median_host_batch_request_ns": 1143899179.0,
+      "host_session_request_ns": {
+        "arm": 9425298,
+        "read": 10140703,
+        "freeze": 9324428,
+        "prepare": 14552010,
+        "release": 10748083
+      },
+      "previous_same_workload_idle_ticks": 442917
+    },
+    {
+      "run_id": "fc1ad609-16e0-4f51-a8f6-94d1f5e65902",
+      "mode": "jit",
+      "workload": "copy",
+      "repeat": 5,
+      "boot_id": 4143798235,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 5,
+        "boot_id": 4143798235,
+        "arm_tick": 461720590,
+        "clock_id": "dut",
+        "freeze_tick": 576097147
+      },
+      "arm_to_first_batch_ticks": 965541,
+      "first_batch_ticks": 23,
+      "later_median_ticks": 23,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 23,
+      "odd_median_ticks": 23.0,
+      "unique_duration_ticks": [
+        23,
+        24
+      ],
+      "median_host_batch_request_ns": 1144056053.0,
+      "host_session_request_ns": {
+        "arm": 9857865,
+        "read": 10426696,
+        "freeze": 9936269,
+        "prepare": 16291588,
+        "release": 10150245
+      },
+      "previous_same_workload_idle_ticks": 432896
+    },
+    {
+      "run_id": "87c57c66-a074-4b7f-aa0b-83f4bcbb9bdb",
+      "mode": "jit",
+      "workload": "fletcher32",
+      "repeat": 1,
+      "boot_id": 4170235643,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 1,
+        "boot_id": 4170235643,
+        "arm_tick": 3231959,
+        "clock_id": "dut",
+        "freeze_tick": 116936559
+      },
+      "arm_to_first_batch_ticks": 975845,
+      "first_batch_ticks": 24,
+      "later_median_ticks": 22,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 22,
+      "odd_median_ticks": 22.0,
+      "unique_duration_ticks": [
+        22,
+        23,
+        24
+      ],
+      "median_host_batch_request_ns": 1134686331.5,
+      "host_session_request_ns": {
+        "arm": 10008594,
+        "read": 10440238,
+        "freeze": 10158554,
+        "prepare": 19136513,
+        "release": 9922496
+      },
+      "previous_same_workload_idle_ticks": null
+    },
+    {
+      "run_id": "64a4201a-2dd1-4786-b4ae-03ce9046afee",
+      "mode": "jit",
+      "workload": "fletcher32",
+      "repeat": 2,
+      "boot_id": 4170235643,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 2,
+        "boot_id": 4170235643,
+        "arm_tick": 117379555,
+        "clock_id": "dut",
+        "freeze_tick": 231415065
+      },
+      "arm_to_first_batch_ticks": 955511,
+      "first_batch_ticks": 22,
+      "later_median_ticks": 22,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 22,
+      "odd_median_ticks": 22.0,
+      "unique_duration_ticks": [
+        22,
+        23
+      ],
+      "median_host_batch_request_ns": 1134916453.0,
+      "host_session_request_ns": {
+        "arm": 10490866,
+        "read": 10516179,
+        "freeze": 9821626,
+        "prepare": 14130369,
+        "release": 9681822
+      },
+      "previous_same_workload_idle_ticks": 442996
+    },
+    {
+      "run_id": "3abde874-c92c-411d-ab9a-88043cc29166",
+      "mode": "jit",
+      "workload": "fletcher32",
+      "repeat": 3,
+      "boot_id": 4170235643,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 3,
+        "boot_id": 4170235643,
+        "arm_tick": 231827928,
+        "clock_id": "dut",
+        "freeze_tick": 345110994
+      },
+      "arm_to_first_batch_ticks": 955504,
+      "first_batch_ticks": 23,
+      "later_median_ticks": 22,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 23,
+      "odd_median_ticks": 22.0,
+      "unique_duration_ticks": [
+        22,
+        23
+      ],
+      "median_host_batch_request_ns": 1125255510.0,
+      "host_session_request_ns": {
+        "arm": 10083381,
+        "read": 10674680,
+        "freeze": 9813623,
+        "prepare": 8570551,
+        "release": 10030061
+      },
+      "previous_same_workload_idle_ticks": 412863
+    },
+    {
+      "run_id": "6305ad52-e0e5-426f-87cd-8e3cb8d36e57",
+      "mode": "jit",
+      "workload": "fletcher32",
+      "repeat": 4,
+      "boot_id": 4170235643,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 4,
+        "boot_id": 4170235643,
+        "arm_tick": 345523796,
+        "clock_id": "dut",
+        "freeze_tick": 458738194
+      },
+      "arm_to_first_batch_ticks": 955515,
+      "first_batch_ticks": 22,
+      "later_median_ticks": 22,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 22,
+      "odd_median_ticks": 22.0,
+      "unique_duration_ticks": [
+        22,
+        23
+      ],
+      "median_host_batch_request_ns": 1124863400.5,
+      "host_session_request_ns": {
+        "arm": 9302729,
+        "read": 10569808,
+        "freeze": 9966583,
+        "prepare": 26784992,
+        "release": 9968354
+      },
+      "previous_same_workload_idle_ticks": 412802
+    },
+    {
+      "run_id": "70442905-4052-48a0-bd89-24a071779c4e",
+      "mode": "jit",
+      "workload": "fletcher32",
+      "repeat": 5,
+      "boot_id": 4170235643,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 5,
+        "boot_id": 4170235643,
+        "arm_tick": 459141032,
+        "clock_id": "dut",
+        "freeze_tick": 572595488
+      },
+      "arm_to_first_batch_ticks": 945502,
+      "first_batch_ticks": 23,
+      "later_median_ticks": 22,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 22,
+      "odd_median_ticks": 22.0,
+      "unique_duration_ticks": [
+        22,
+        23
+      ],
+      "median_host_batch_request_ns": 1134408259.5,
+      "host_session_request_ns": {
+        "arm": 10098462,
+        "read": 20814766,
+        "freeze": 9441610,
+        "prepare": 13757277,
+        "release": 10016057
+      },
+      "previous_same_workload_idle_ticks": 402838
+    },
+    {
+      "run_id": "4a7fc34e-a6e0-43aa-a1a5-bdb0738ef7e5",
+      "mode": "jit",
+      "workload": "bsort",
+      "repeat": 1,
+      "boot_id": 3466467257,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 1,
+        "boot_id": 3466467257,
+        "arm_tick": 3235611,
+        "clock_id": "dut",
+        "freeze_tick": 117269307
+      },
+      "arm_to_first_batch_ticks": 955803,
+      "first_batch_ticks": 107,
+      "later_median_ticks": 104,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 104,
+      "odd_median_ticks": 104.0,
+      "unique_duration_ticks": [
+        104,
+        105,
+        107
+      ],
+      "median_host_batch_request_ns": 1134748288.0,
+      "host_session_request_ns": {
+        "arm": 10200025,
+        "read": 10673986,
+        "freeze": 9836783,
+        "prepare": 19479365,
+        "release": 9759995
+      },
+      "previous_same_workload_idle_ticks": null
+    },
+    {
+      "run_id": "bbd536a8-7f14-4df2-bcac-5b06f62594e6",
+      "mode": "jit",
+      "workload": "bsort",
+      "repeat": 2,
+      "boot_id": 3466467257,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 2,
+        "boot_id": 3466467257,
+        "arm_tick": 117672232,
+        "clock_id": "dut",
+        "freeze_tick": 232056849
+      },
+      "arm_to_first_batch_ticks": 955514,
+      "first_batch_ticks": 104,
+      "later_median_ticks": 104,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 104,
+      "odd_median_ticks": 104.0,
+      "unique_duration_ticks": [
+        104,
+        105
+      ],
+      "median_host_batch_request_ns": 1135210165.0,
+      "host_session_request_ns": {
+        "arm": 10124545,
+        "read": 10938512,
+        "freeze": 9280647,
+        "prepare": 10485172,
+        "release": 10434697
+      },
+      "previous_same_workload_idle_ticks": 402925
+    },
+    {
+      "run_id": "d3a0ef7f-d37f-49b1-ac35-1979405a21ad",
+      "mode": "jit",
+      "workload": "bsort",
+      "repeat": 3,
+      "boot_id": 3466467257,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 3,
+        "boot_id": 3466467257,
+        "arm_tick": 232469710,
+        "clock_id": "dut",
+        "freeze_tick": 345498874
+      },
+      "arm_to_first_batch_ticks": 955511,
+      "first_batch_ticks": 105,
+      "later_median_ticks": 104,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 104,
+      "odd_median_ticks": 104.0,
+      "unique_duration_ticks": [
+        104,
+        105
+      ],
+      "median_host_batch_request_ns": 1124623571.0,
+      "host_session_request_ns": {
+        "arm": 9931344,
+        "read": 10685990,
+        "freeze": 9615805,
+        "prepare": 11213272,
+        "release": 9996206
+      },
+      "previous_same_workload_idle_ticks": 412861
+    },
+    {
+      "run_id": "4ee224fc-f0d6-40db-abb9-a03130f82c39",
+      "mode": "jit",
+      "workload": "bsort",
+      "repeat": 4,
+      "boot_id": 3466467257,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 4,
+        "boot_id": 3466467257,
+        "arm_tick": 345891690,
+        "clock_id": "dut",
+        "freeze_tick": 458509421
+      },
+      "arm_to_first_batch_ticks": 955505,
+      "first_batch_ticks": 105,
+      "later_median_ticks": 104,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 104,
+      "odd_median_ticks": 105.0,
+      "unique_duration_ticks": [
+        104,
+        105
+      ],
+      "median_host_batch_request_ns": 1124530849.0,
+      "host_session_request_ns": {
+        "arm": 9970507,
+        "read": 10680835,
+        "freeze": 9718676,
+        "prepare": 18993169,
+        "release": 9980971
+      },
+      "previous_same_workload_idle_ticks": 392816
+    },
+    {
+      "run_id": "abd4d595-e962-497d-924d-292775fd4cd0",
+      "mode": "jit",
+      "workload": "bsort",
+      "repeat": 5,
+      "boot_id": 3466467257,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 5,
+        "boot_id": 3466467257,
+        "arm_tick": 458942257,
+        "clock_id": "dut",
+        "freeze_tick": 571610777
+      },
+      "arm_to_first_batch_ticks": 955514,
+      "first_batch_ticks": 104,
+      "later_median_ticks": 104,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 104,
+      "odd_median_ticks": 104.0,
+      "unique_duration_ticks": [
+        104,
+        105
+      ],
+      "median_host_batch_request_ns": 1124539226.0,
+      "host_session_request_ns": {
+        "arm": 9900182,
+        "read": 10475399,
+        "freeze": 10101617,
+        "prepare": 17587672,
+        "release": 10092460
+      },
+      "previous_same_workload_idle_ticks": 432836
+    },
+    {
+      "run_id": "248a151e-0535-418e-9e51-960f3305cf0d",
+      "mode": "jit",
+      "workload": "strcmp",
+      "repeat": 1,
+      "boot_id": 768063638,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 1,
+        "boot_id": 768063638,
+        "arm_tick": 3245541,
+        "clock_id": "dut",
+        "freeze_tick": 115968232
+      },
+      "arm_to_first_batch_ticks": 955816,
+      "first_batch_ticks": 38,
+      "later_median_ticks": 36,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 36,
+      "odd_median_ticks": 36.0,
+      "unique_duration_ticks": [
+        35,
+        36,
+        38
+      ],
+      "median_host_batch_request_ns": 1124474468.5,
+      "host_session_request_ns": {
+        "arm": 10143472,
+        "read": 10252730,
+        "freeze": 9982434,
+        "prepare": 18623232,
+        "release": 10278506
+      },
+      "previous_same_workload_idle_ticks": null
+    },
+    {
+      "run_id": "9fc65c05-0ab4-44c7-be63-8ac7c8ac97dd",
+      "mode": "jit",
+      "workload": "strcmp",
+      "repeat": 2,
+      "boot_id": 768063638,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 2,
+        "boot_id": 768063638,
+        "arm_tick": 116411221,
+        "clock_id": "dut",
+        "freeze_tick": 229013997
+      },
+      "arm_to_first_batch_ticks": 955525,
+      "first_batch_ticks": 36,
+      "later_median_ticks": 36,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 36,
+      "odd_median_ticks": 36.0,
+      "unique_duration_ticks": [
+        35,
+        36
+      ],
+      "median_host_batch_request_ns": 1124469730.0,
+      "host_session_request_ns": {
+        "arm": 10106463,
+        "read": 10574962,
+        "freeze": 9649121,
+        "prepare": 10004823,
+        "release": 10206180
+      },
+      "previous_same_workload_idle_ticks": 442989
+    },
+    {
+      "run_id": "e1de178c-ff7f-49f9-bb88-ad364df34b7a",
+      "mode": "jit",
+      "workload": "strcmp",
+      "repeat": 3,
+      "boot_id": 768063638,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 3,
+        "boot_id": 768063638,
+        "arm_tick": 229456919,
+        "clock_id": "dut",
+        "freeze_tick": 342260157
+      },
+      "arm_to_first_batch_ticks": 955511,
+      "first_batch_ticks": 36,
+      "later_median_ticks": 36,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 36,
+      "odd_median_ticks": 36.0,
+      "unique_duration_ticks": [
+        35,
+        36
+      ],
+      "median_host_batch_request_ns": 1124549150.5,
+      "host_session_request_ns": {
+        "arm": 10239804,
+        "read": 10475475,
+        "freeze": 9284416,
+        "prepare": 14226160,
+        "release": 9955272
+      },
+      "previous_same_workload_idle_ticks": 442922
+    },
+    {
+      "run_id": "a471bce0-d3d4-4e28-88f0-74f09db40d45",
+      "mode": "jit",
+      "workload": "strcmp",
+      "repeat": 4,
+      "boot_id": 768063638,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 4,
+        "boot_id": 768063638,
+        "arm_tick": 342673000,
+        "clock_id": "dut",
+        "freeze_tick": 455385906
+      },
+      "arm_to_first_batch_ticks": 955513,
+      "first_batch_ticks": 36,
+      "later_median_ticks": 36,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 36,
+      "odd_median_ticks": 36.0,
+      "unique_duration_ticks": [
+        35,
+        36
+      ],
+      "median_host_batch_request_ns": 1124535668.0,
+      "host_session_request_ns": {
+        "arm": 9880715,
+        "read": 10670369,
+        "freeze": 9853400,
+        "prepare": 16382068,
+        "release": 10499558
+      },
+      "previous_same_workload_idle_ticks": 412843
+    },
+    {
+      "run_id": "5297ebc2-212b-4b65-9502-20070b7f506c",
+      "mode": "jit",
+      "workload": "strcmp",
+      "repeat": 5,
+      "boot_id": 768063638,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 5,
+        "boot_id": 768063638,
+        "arm_tick": 455808784,
+        "clock_id": "dut",
+        "freeze_tick": 568592150
+      },
+      "arm_to_first_batch_ticks": 955520,
+      "first_batch_ticks": 36,
+      "later_median_ticks": 36,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 36,
+      "odd_median_ticks": 36.0,
+      "unique_duration_ticks": [
+        35,
+        36
+      ],
+      "median_host_batch_request_ns": 1124591177.5,
+      "host_session_request_ns": {
+        "arm": 9887409,
+        "read": 10474090,
+        "freeze": 9559098,
+        "prepare": 12834973,
+        "release": 10513100
+      },
+      "previous_same_workload_idle_ticks": 422878
+    },
+    {
+      "run_id": "7be79a16-3a16-4431-811a-548b63c19906",
+      "mode": "jit",
+      "workload": "matmul",
+      "repeat": 1,
+      "boot_id": 1622596312,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 1,
+        "boot_id": 1622596312,
+        "arm_tick": 3248164,
+        "clock_id": "dut",
+        "freeze_tick": 116045304
+      },
+      "arm_to_first_batch_ticks": 955798,
+      "first_batch_ticks": 94,
+      "later_median_ticks": 92,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 92,
+      "odd_median_ticks": 92.0,
+      "unique_duration_ticks": [
+        92,
+        93,
+        94
+      ],
+      "median_host_batch_request_ns": 1124624681.0,
+      "host_session_request_ns": {
+        "arm": 10029674,
+        "read": 10924739,
+        "freeze": 9826625,
+        "prepare": 9959349,
+        "release": 9927034
+      },
+      "previous_same_workload_idle_ticks": null
+    },
+    {
+      "run_id": "7e19d04c-4bd0-4e17-956d-27c0bcf37ed6",
+      "mode": "jit",
+      "workload": "matmul",
+      "repeat": 2,
+      "boot_id": 1622596312,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 2,
+        "boot_id": 1622596312,
+        "arm_tick": 116458273,
+        "clock_id": "dut",
+        "freeze_tick": 229204770
+      },
+      "arm_to_first_batch_ticks": 955512,
+      "first_batch_ticks": 92,
+      "later_median_ticks": 92,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 92,
+      "odd_median_ticks": 92.0,
+      "unique_duration_ticks": [
+        92,
+        93
+      ],
+      "median_host_batch_request_ns": 1124599326.5,
+      "host_session_request_ns": {
+        "arm": 9820855,
+        "read": 10558187,
+        "freeze": 9641887,
+        "prepare": 17980612,
+        "release": 10062067
+      },
+      "previous_same_workload_idle_ticks": 412969
+    },
+    {
+      "run_id": "65b8c0de-c2d7-41d3-96f4-3cfefacb4698",
+      "mode": "jit",
+      "workload": "matmul",
+      "repeat": 3,
+      "boot_id": 1622596312,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 3,
+        "boot_id": 1622596312,
+        "arm_tick": 229617623,
+        "clock_id": "dut",
+        "freeze_tick": 342474710
+      },
+      "arm_to_first_batch_ticks": 955512,
+      "first_batch_ticks": 92,
+      "later_median_ticks": 92,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 92,
+      "odd_median_ticks": 92.0,
+      "unique_duration_ticks": [
+        92,
+        93
+      ],
+      "median_host_batch_request_ns": 1124698115.5,
+      "host_session_request_ns": {
+        "arm": 10141856,
+        "read": 10227184,
+        "freeze": 10009131,
+        "prepare": 17240508,
+        "release": 9881022
+      },
+      "previous_same_workload_idle_ticks": 412853
+    },
+    {
+      "run_id": "88b707c3-038d-4740-911c-83f3a1b7c0be",
+      "mode": "jit",
+      "workload": "matmul",
+      "repeat": 4,
+      "boot_id": 1622596312,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 4,
+        "boot_id": 1622596312,
+        "arm_tick": 342897582,
+        "clock_id": "dut",
+        "freeze_tick": 455775119
+      },
+      "arm_to_first_batch_ticks": 955502,
+      "first_batch_ticks": 92,
+      "later_median_ticks": 92,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 92,
+      "odd_median_ticks": 92.0,
+      "unique_duration_ticks": [
+        92,
+        93
+      ],
+      "median_host_batch_request_ns": 1124759398.0,
+      "host_session_request_ns": {
+        "arm": 9800772,
+        "read": 10293815,
+        "freeze": 10063067,
+        "prepare": 16346828,
+        "release": 9883715
+      },
+      "previous_same_workload_idle_ticks": 422872
+    },
+    {
+      "run_id": "d88a706f-d2bc-468e-9c90-2c8987d6cb29",
+      "mode": "jit",
+      "workload": "matmul",
+      "repeat": 5,
+      "boot_id": 1622596312,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 5,
+        "boot_id": 1622596312,
+        "arm_tick": 456187918,
+        "clock_id": "dut",
+        "freeze_tick": 569195574
+      },
+      "arm_to_first_batch_ticks": 965532,
+      "first_batch_ticks": 92,
+      "later_median_ticks": 92,
+      "first_was_unique_max": false,
+      "even_median_ticks_after_first": 92,
+      "odd_median_ticks": 92.0,
+      "unique_duration_ticks": [
+        92,
+        93
+      ],
+      "median_host_batch_request_ns": 1124687568.0,
+      "host_session_request_ns": {
+        "arm": 9925725,
+        "read": 10574499,
+        "freeze": 10061912,
+        "prepare": 10737077,
+        "release": 10041523
+      },
+      "previous_same_workload_idle_ticks": 412799
+    },
+    {
+      "run_id": "ce0d73e8-b6f5-4bfb-8794-8aa004dd6e59",
+      "mode": "rbpf",
+      "workload": "noop",
+      "repeat": 1,
+      "boot_id": 2423074658,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 1,
+        "boot_id": 2423074658,
+        "arm_tick": 3251842,
+        "clock_id": "dut",
+        "freeze_tick": 116222868
+      },
+      "arm_to_first_batch_ticks": 955833,
+      "first_batch_ticks": 688,
+      "later_median_ticks": 380,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 405,
+      "odd_median_ticks": 379.0,
+      "unique_duration_ticks": [
+        378,
+        379,
+        380,
+        405,
+        419,
+        688
+      ],
+      "median_host_batch_request_ns": 1125340763.0,
+      "host_session_request_ns": {
+        "arm": 19979867,
+        "read": 10083841,
+        "freeze": 10581270,
+        "prepare": 15880946,
+        "release": 9849246
+      },
+      "previous_same_workload_idle_ticks": null
+    },
+    {
+      "run_id": "b27bf609-52bd-446e-86bb-de67d0ebdc60",
+      "mode": "rbpf",
+      "workload": "noop",
+      "repeat": 2,
+      "boot_id": 2423074658,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 2,
+        "boot_id": 2423074658,
+        "arm_tick": 116695964,
+        "clock_id": "dut",
+        "freeze_tick": 229737050
+      },
+      "arm_to_first_batch_ticks": 955689,
+      "first_batch_ticks": 601,
+      "later_median_ticks": 396,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 413,
+      "odd_median_ticks": 382.0,
+      "unique_duration_ticks": [
+        382,
+        383,
+        384,
+        396,
+        413,
+        414,
+        424,
+        427,
+        601
+      ],
+      "median_host_batch_request_ns": 1125437551.0,
+      "host_session_request_ns": {
+        "arm": 10044217,
+        "read": 10230954,
+        "freeze": 9843860,
+        "prepare": 16713072,
+        "release": 10498019
+      },
+      "previous_same_workload_idle_ticks": 473096
+    },
+    {
+      "run_id": "83a0b4a3-f84d-4178-a592-8f3926f4c82d",
+      "mode": "rbpf",
+      "workload": "noop",
+      "repeat": 3,
+      "boot_id": 2423074658,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 3,
+        "boot_id": 2423074658,
+        "arm_tick": 230180094,
+        "clock_id": "dut",
+        "freeze_tick": 343382071
+      },
+      "arm_to_first_batch_ticks": 965612,
+      "first_batch_ticks": 585,
+      "later_median_ticks": 388,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 405,
+      "odd_median_ticks": 378.0,
+      "unique_duration_ticks": [
+        378,
+        379,
+        380,
+        384,
+        388,
+        404,
+        405,
+        419,
+        585
+      ],
+      "median_host_batch_request_ns": 1125482483.0,
+      "host_session_request_ns": {
+        "arm": 10192714,
+        "read": 10080917,
+        "freeze": 9950039,
+        "prepare": 10954591,
+        "release": 10340903
+      },
+      "previous_same_workload_idle_ticks": 443044
+    },
+    {
+      "run_id": "3c3477ee-451a-4416-9fa3-20856959dee8",
+      "mode": "rbpf",
+      "workload": "noop",
+      "repeat": 4,
+      "boot_id": 2423074658,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 4,
+        "boot_id": 2423074658,
+        "arm_tick": 343795006,
+        "clock_id": "dut",
+        "freeze_tick": 457137463
+      },
+      "arm_to_first_batch_ticks": 955681,
+      "first_batch_ticks": 588,
+      "later_median_ticks": 393,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 406,
+      "odd_median_ticks": 379.0,
+      "unique_duration_ticks": [
+        378,
+        379,
+        380,
+        388,
+        393,
+        406,
+        407,
+        409,
+        420,
+        588
+      ],
+      "median_host_batch_request_ns": 1125331367.0,
+      "host_session_request_ns": {
+        "arm": 9561945,
+        "read": 10625973,
+        "freeze": 9949963,
+        "prepare": 12282454,
+        "release": 9877945
+      },
+      "previous_same_workload_idle_ticks": 412935
+    },
+    {
+      "run_id": "cae514db-4920-4fd2-be68-73114b45a572",
+      "mode": "rbpf",
+      "workload": "noop",
+      "repeat": 5,
+      "boot_id": 2423074658,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 5,
+        "boot_id": 2423074658,
+        "arm_tick": 457540382,
+        "clock_id": "dut",
+        "freeze_tick": 573547621
+      },
+      "arm_to_first_batch_ticks": 955617,
+      "first_batch_ticks": 593,
+      "later_median_ticks": 396,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 409,
+      "odd_median_ticks": 382.5,
+      "unique_duration_ticks": [
+        382,
+        383,
+        384,
+        396,
+        409,
+        410,
+        421,
+        423,
+        593
+      ],
+      "median_host_batch_request_ns": 1125449393.5,
+      "host_session_request_ns": {
+        "arm": 10205409,
+        "read": 10581578,
+        "freeze": 9911030,
+        "prepare": 13829600,
+        "release": 10001360
+      },
+      "previous_same_workload_idle_ticks": 402919
+    },
+    {
+      "run_id": "6294cc8e-663e-4b26-9de3-00d13de99e9d",
+      "mode": "rbpf",
+      "workload": "prime",
+      "repeat": 1,
+      "boot_id": 239676821,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 1,
+        "boot_id": 239676821,
+        "arm_tick": 3252814,
+        "clock_id": "dut",
+        "freeze_tick": 116030007
+      },
+      "arm_to_first_batch_ticks": 955824,
+      "first_batch_ticks": 1704,
+      "later_median_ticks": 1396,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 1422,
+      "odd_median_ticks": 1395.0,
+      "unique_duration_ticks": [
+        1394,
+        1395,
+        1396,
+        1421,
+        1422,
+        1436,
+        1704
+      ],
+      "median_host_batch_request_ns": 1126243661.0,
+      "host_session_request_ns": {
+        "arm": 10051910,
+        "read": 10770547,
+        "freeze": 10188636,
+        "prepare": 15002886,
+        "release": 10121388
+      },
+      "previous_same_workload_idle_ticks": null
+    },
+    {
+      "run_id": "332c7f85-0c54-4daa-a000-f45f70cff69d",
+      "mode": "rbpf",
+      "workload": "prime",
+      "repeat": 2,
+      "boot_id": 239676821,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 2,
+        "boot_id": 239676821,
+        "arm_tick": 116443025,
+        "clock_id": "dut",
+        "freeze_tick": 229240247
+      },
+      "arm_to_first_batch_ticks": 955613,
+      "first_batch_ticks": 1636,
+      "later_median_ticks": 1416,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 1433,
+      "odd_median_ticks": 1402.0,
+      "unique_duration_ticks": [
+        1402,
+        1403,
+        1404,
+        1416,
+        1433,
+        1434,
+        1444,
+        1448,
+        1636
+      ],
+      "median_host_batch_request_ns": 1126264779.0,
+      "host_session_request_ns": {
+        "arm": 10275195,
+        "read": 10553802,
+        "freeze": 10030521,
+        "prepare": 16436235,
+        "release": 10137162
+      },
+      "previous_same_workload_idle_ticks": 413018
+    },
+    {
+      "run_id": "56349bcf-11bb-4a6c-ae97-b22c1c5fcdd2",
+      "mode": "rbpf",
+      "workload": "prime",
+      "repeat": 3,
+      "boot_id": 239676821,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 3,
+        "boot_id": 239676821,
+        "arm_tick": 229683277,
+        "clock_id": "dut",
+        "freeze_tick": 342640283
+      },
+      "arm_to_first_batch_ticks": 955607,
+      "first_batch_ticks": 1621,
+      "later_median_ticks": 1409,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 1421,
+      "odd_median_ticks": 1394.5,
+      "unique_duration_ticks": [
+        1394,
+        1395,
+        1396,
+        1409,
+        1420,
+        1421,
+        1432,
+        1435,
+        1621
+      ],
+      "median_host_batch_request_ns": 1126294282.5,
+      "host_session_request_ns": {
+        "arm": 9814006,
+        "read": 10884805,
+        "freeze": 19665175,
+        "prepare": 14168298,
+        "release": 9690900
+      },
+      "previous_same_workload_idle_ticks": 443030
+    },
+    {
+      "run_id": "d227b128-877b-4dcc-bc06-87ed1ec1848f",
+      "mode": "rbpf",
+      "workload": "prime",
+      "repeat": 4,
+      "boot_id": 239676821,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 4,
+        "boot_id": 239676821,
+        "arm_tick": 343073321,
+        "clock_id": "dut",
+        "freeze_tick": 455931618
+      },
+      "arm_to_first_batch_ticks": 955659,
+      "first_batch_ticks": 1628,
+      "later_median_ticks": 1412,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 1426,
+      "odd_median_ticks": 1398.0,
+      "unique_duration_ticks": [
+        1398,
+        1399,
+        1412,
+        1426,
+        1427,
+        1438,
+        1441,
+        1628
+      ],
+      "median_host_batch_request_ns": 1126294397.0,
+      "host_session_request_ns": {
+        "arm": 9799771,
+        "read": 10634744,
+        "freeze": 9759531,
+        "prepare": 14867083,
+        "release": 10365986
+      },
+      "previous_same_workload_idle_ticks": 433038
+    },
+    {
+      "run_id": "5e776369-ec7f-4c49-9030-5e5d1a7975b4",
+      "mode": "rbpf",
+      "workload": "prime",
+      "repeat": 5,
+      "boot_id": 239676821,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 5,
+        "boot_id": 239676821,
+        "arm_tick": 456334628,
+        "clock_id": "dut",
+        "freeze_tick": 569294051
+      },
+      "arm_to_first_batch_ticks": 955684,
+      "first_batch_ticks": 1625,
+      "later_median_ticks": 1412,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 1425,
+      "odd_median_ticks": 1398.0,
+      "unique_duration_ticks": [
+        1398,
+        1399,
+        1400,
+        1412,
+        1425,
+        1426,
+        1436,
+        1440,
+        1625
+      ],
+      "median_host_batch_request_ns": 1126331096.0,
+      "host_session_request_ns": {
+        "arm": 9636347,
+        "read": 10810865,
+        "freeze": 9521858,
+        "prepare": 16583578,
+        "release": 10287275
+      },
+      "previous_same_workload_idle_ticks": 403010
+    },
+    {
+      "run_id": "5350eac0-12c7-43f6-bfbd-2047659af5dc",
+      "mode": "rbpf",
+      "workload": "log2",
+      "repeat": 1,
+      "boot_id": 3635164191,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 1,
+        "boot_id": 3635164191,
+        "arm_tick": 3245610,
+        "clock_id": "dut",
+        "freeze_tick": 116190352
+      },
+      "arm_to_first_batch_ticks": 955884,
+      "first_batch_ticks": 1665,
+      "later_median_ticks": 1294,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 1308,
+      "odd_median_ticks": 1278.0,
+      "unique_duration_ticks": [
+        1277,
+        1278,
+        1280,
+        1294,
+        1308,
+        1309,
+        1323,
+        1665
+      ],
+      "median_host_batch_request_ns": 1126172400.5,
+      "host_session_request_ns": {
+        "arm": 9992742,
+        "read": 10461856,
+        "freeze": 10060451,
+        "prepare": 17736782,
+        "release": 10034752
+      },
+      "previous_same_workload_idle_ticks": null
+    },
+    {
+      "run_id": "3af9ddcf-9c5e-46f9-8afd-05f16240a7a3",
+      "mode": "rbpf",
+      "workload": "log2",
+      "repeat": 2,
+      "boot_id": 3635164191,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 2,
+        "boot_id": 3635164191,
+        "arm_tick": 116583412,
+        "clock_id": "dut",
+        "freeze_tick": 229687497
+      },
+      "arm_to_first_batch_ticks": 955688,
+      "first_batch_ticks": 1576,
+      "later_median_ticks": 1298,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 1314,
+      "odd_median_ticks": 1282.0,
+      "unique_duration_ticks": [
+        1281,
+        1282,
+        1285,
+        1296,
+        1298,
+        1314,
+        1315,
+        1328,
+        1337,
+        1576
+      ],
+      "median_host_batch_request_ns": 1126244915.5,
+      "host_session_request_ns": {
+        "arm": 9965196,
+        "read": 10540953,
+        "freeze": 10116388,
+        "prepare": 11580898,
+        "release": 9962427
+      },
+      "previous_same_workload_idle_ticks": 393060
+    },
+    {
+      "run_id": "dce7c8b8-6566-421e-9081-87e0a9ca8915",
+      "mode": "rbpf",
+      "workload": "log2",
+      "repeat": 3,
+      "boot_id": 3635164191,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 3,
+        "boot_id": 3635164191,
+        "arm_tick": 230110569,
+        "clock_id": "dut",
+        "freeze_tick": 343135189
+      },
+      "arm_to_first_batch_ticks": 955696,
+      "first_batch_ticks": 1576,
+      "later_median_ticks": 1293,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 1306,
+      "odd_median_ticks": 1278.0,
+      "unique_duration_ticks": [
+        1277,
+        1278,
+        1285,
+        1292,
+        1293,
+        1305,
+        1306,
+        1320,
+        1329,
+        1576
+      ],
+      "median_host_batch_request_ns": 1126248260.0,
+      "host_session_request_ns": {
+        "arm": 9719137,
+        "read": 10870186,
+        "freeze": 9923033,
+        "prepare": 20197458,
+        "release": 9677203
+      },
+      "previous_same_workload_idle_ticks": 423072
+    },
+    {
+      "run_id": "e6d2f6b7-8b16-4847-b144-51564369883d",
+      "mode": "rbpf",
+      "workload": "log2",
+      "repeat": 4,
+      "boot_id": 3635164191,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 4,
+        "boot_id": 3635164191,
+        "arm_tick": 343538154,
+        "clock_id": "dut",
+        "freeze_tick": 456572978
+      },
+      "arm_to_first_batch_ticks": 955610,
+      "first_batch_ticks": 1563,
+      "later_median_ticks": 1301,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 1307,
+      "odd_median_ticks": 1278.0,
+      "unique_duration_ticks": [
+        1277,
+        1278,
+        1281,
+        1293,
+        1301,
+        1307,
+        1308,
+        1322,
+        1563
+      ],
+      "median_host_batch_request_ns": 1126227254.0,
+      "host_session_request_ns": {
+        "arm": 9642425,
+        "read": 10413152,
+        "freeze": 9774535,
+        "prepare": 18783653,
+        "release": 10465241
+      },
+      "previous_same_workload_idle_ticks": 402965
+    },
+    {
+      "run_id": "967eedb4-ae42-4da0-a8e1-979930a41086",
+      "mode": "rbpf",
+      "workload": "log2",
+      "repeat": 5,
+      "boot_id": 3635164191,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 5,
+        "boot_id": 3635164191,
+        "arm_tick": 456965939,
+        "clock_id": "dut",
+        "freeze_tick": 569999450
+      },
+      "arm_to_first_batch_ticks": 955581,
+      "first_batch_ticks": 1584,
+      "later_median_ticks": 1304,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 1310,
+      "odd_median_ticks": 1281.0,
+      "unique_duration_ticks": [
+        1281,
+        1282,
+        1285,
+        1296,
+        1304,
+        1310,
+        1311,
+        1325,
+        1327,
+        1584
+      ],
+      "median_host_batch_request_ns": 1126165852.0,
+      "host_session_request_ns": {
+        "arm": 10334056,
+        "read": 10997371,
+        "freeze": 9631654,
+        "prepare": 13169516,
+        "release": 9885023
+      },
+      "previous_same_workload_idle_ticks": 392961
+    },
+    {
+      "run_id": "34c8a4ec-0a9c-4f0a-93d9-1c2d40c0c828",
+      "mode": "rbpf",
+      "workload": "copy",
+      "repeat": 1,
+      "boot_id": 4245918395,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 1,
+        "boot_id": 4245918395,
+        "arm_tick": 3243180,
+        "clock_id": "dut",
+        "freeze_tick": 116237148
+      },
+      "arm_to_first_batch_ticks": 955867,
+      "first_batch_ticks": 1064,
+      "later_median_ticks": 697,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 719,
+      "odd_median_ticks": 684.0,
+      "unique_duration_ticks": [
+        683,
+        684,
+        686,
+        697,
+        718,
+        719,
+        733,
+        1064
+      ],
+      "median_host_batch_request_ns": 1125560240.5,
+      "host_session_request_ns": {
+        "arm": 10381375,
+        "read": 10375528,
+        "freeze": 10443390,
+        "prepare": 18803811,
+        "release": 10050448
+      },
+      "previous_same_workload_idle_ticks": null
+    },
+    {
+      "run_id": "2ad3070a-8701-4719-b89e-5fc0e1625ab3",
+      "mode": "rbpf",
+      "workload": "copy",
+      "repeat": 2,
+      "boot_id": 4245918395,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 2,
+        "boot_id": 4245918395,
+        "arm_tick": 116660289,
+        "clock_id": "dut",
+        "freeze_tick": 229835615
+      },
+      "arm_to_first_batch_ticks": 955692,
+      "first_batch_ticks": 988,
+      "later_median_ticks": 703,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 725,
+      "odd_median_ticks": 688.0,
+      "unique_duration_ticks": [
+        687,
+        688,
+        689,
+        700,
+        703,
+        724,
+        725,
+        739,
+        748,
+        988
+      ],
+      "median_host_batch_request_ns": 1125724394.5,
+      "host_session_request_ns": {
+        "arm": 10136546,
+        "read": 10567574,
+        "freeze": 10063451,
+        "prepare": 9660584,
+        "release": 9862249
+      },
+      "previous_same_workload_idle_ticks": 423141
+    },
+    {
+      "run_id": "4345b9fa-e0c7-4844-b996-1295331bef69",
+      "mode": "rbpf",
+      "workload": "copy",
+      "repeat": 3,
+      "boot_id": 4245918395,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 3,
+        "boot_id": 4245918395,
+        "arm_tick": 230258634,
+        "clock_id": "dut",
+        "freeze_tick": 343224213
+      },
+      "arm_to_first_batch_ticks": 965643,
+      "first_batch_ticks": 989,
+      "later_median_ticks": 704,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 716,
+      "odd_median_ticks": 684.0,
+      "unique_duration_ticks": [
+        683,
+        684,
+        688,
+        697,
+        704,
+        716,
+        717,
+        731,
+        989
+      ],
+      "median_host_batch_request_ns": 1125644873.0,
+      "host_session_request_ns": {
+        "arm": 9842936,
+        "read": 10846719,
+        "freeze": 9564253,
+        "prepare": 12541671,
+        "release": 10011977
+      },
+      "previous_same_workload_idle_ticks": 423019
+    },
+    {
+      "run_id": "cff6752f-2003-42ff-b414-ba82b4ffa396",
+      "mode": "rbpf",
+      "workload": "copy",
+      "repeat": 4,
+      "boot_id": 4245918395,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 4,
+        "boot_id": 4245918395,
+        "arm_tick": 343647268,
+        "clock_id": "dut",
+        "freeze_tick": 456532626
+      },
+      "arm_to_first_batch_ticks": 955646,
+      "first_batch_ticks": 975,
+      "later_median_ticks": 703,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 718,
+      "odd_median_ticks": 684.0,
+      "unique_duration_ticks": [
+        683,
+        684,
+        685,
+        698,
+        703,
+        718,
+        733,
+        734,
+        975
+      ],
+      "median_host_batch_request_ns": 1125572891.5,
+      "host_session_request_ns": {
+        "arm": 10040369,
+        "read": 10564728,
+        "freeze": 10048062,
+        "prepare": 15983354,
+        "release": 9903951
+      },
+      "previous_same_workload_idle_ticks": 423055
+    },
+    {
+      "run_id": "0c98be3c-9d29-4283-91d4-37df05e81c70",
+      "mode": "rbpf",
+      "workload": "copy",
+      "repeat": 5,
+      "boot_id": 4245918395,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 5,
+        "boot_id": 4245918395,
+        "arm_tick": 456985711,
+        "clock_id": "dut",
+        "freeze_tick": 569881993
+      },
+      "arm_to_first_batch_ticks": 955669,
+      "first_batch_ticks": 996,
+      "later_median_ticks": 707,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 721,
+      "odd_median_ticks": 688.0,
+      "unique_duration_ticks": [
+        687,
+        688,
+        689,
+        702,
+        707,
+        720,
+        721,
+        735,
+        737,
+        996
+      ],
+      "median_host_batch_request_ns": 1125618670.5,
+      "host_session_request_ns": {
+        "arm": 9961734,
+        "read": 10622279,
+        "freeze": 9799925,
+        "prepare": 13504674,
+        "release": 10124543
+      },
+      "previous_same_workload_idle_ticks": 453085
+    },
+    {
+      "run_id": "d3aa46aa-e94b-4f96-b5da-827e06e94a08",
+      "mode": "rbpf",
+      "workload": "fletcher32",
+      "repeat": 1,
+      "boot_id": 600964291,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 1,
+        "boot_id": 600964291,
+        "arm_tick": 3243582,
+        "clock_id": "dut",
+        "freeze_tick": 116256218
+      },
+      "arm_to_first_batch_ticks": 955794,
+      "first_batch_ticks": 1065,
+      "later_median_ticks": 687,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 709,
+      "odd_median_ticks": 674.0,
+      "unique_duration_ticks": [
+        674,
+        675,
+        687,
+        708,
+        709,
+        723,
+        1065
+      ],
+      "median_host_batch_request_ns": 1125644368.0,
+      "host_session_request_ns": {
+        "arm": 9409138,
+        "read": 10289891,
+        "freeze": 10185481,
+        "prepare": 16603044,
+        "release": 10044985
+      },
+      "previous_same_workload_idle_ticks": null
+    },
+    {
+      "run_id": "5f957b01-5ff7-4244-89ef-f19f82a6c035",
+      "mode": "rbpf",
+      "workload": "fletcher32",
+      "repeat": 2,
+      "boot_id": 600964291,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 2,
+        "boot_id": 600964291,
+        "arm_tick": 116659286,
+        "clock_id": "dut",
+        "freeze_tick": 229571427
+      },
+      "arm_to_first_batch_ticks": 955676,
+      "first_batch_ticks": 984,
+      "later_median_ticks": 692,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 715,
+      "odd_median_ticks": 678.0,
+      "unique_duration_ticks": [
+        678,
+        679,
+        691,
+        692,
+        714,
+        715,
+        729,
+        738,
+        984
+      ],
+      "median_host_batch_request_ns": 1125669025.5,
+      "host_session_request_ns": {
+        "arm": 10226260,
+        "read": 10442158,
+        "freeze": 10041292,
+        "prepare": 11255972,
+        "release": 10281351
+      },
+      "previous_same_workload_idle_ticks": 403068
+    },
+    {
+      "run_id": "d7a47933-65bf-4477-993a-86b34502b153",
+      "mode": "rbpf",
+      "workload": "fletcher32",
+      "repeat": 3,
+      "boot_id": 600964291,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 3,
+        "boot_id": 600964291,
+        "arm_tick": 229964455,
+        "clock_id": "dut",
+        "freeze_tick": 342866972
+      },
+      "arm_to_first_batch_ticks": 955652,
+      "first_batch_ticks": 985,
+      "later_median_ticks": 689,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 707,
+      "odd_median_ticks": 674.0,
+      "unique_duration_ticks": [
+        674,
+        675,
+        678,
+        687,
+        689,
+        706,
+        707,
+        721,
+        730,
+        985
+      ],
+      "median_host_batch_request_ns": 1125587541.5,
+      "host_session_request_ns": {
+        "arm": 9582103,
+        "read": 10572345,
+        "freeze": 9910183,
+        "prepare": 15367666,
+        "release": 9764224
+      },
+      "previous_same_workload_idle_ticks": 393028
+    },
+    {
+      "run_id": "4836f18a-e48f-43ca-b295-0836ced7c768",
+      "mode": "rbpf",
+      "workload": "fletcher32",
+      "repeat": 4,
+      "boot_id": 600964291,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 4,
+        "boot_id": 600964291,
+        "arm_tick": 343310083,
+        "clock_id": "dut",
+        "freeze_tick": 456211915
+      },
+      "arm_to_first_batch_ticks": 955689,
+      "first_batch_ticks": 972,
+      "later_median_ticks": 688,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 708,
+      "odd_median_ticks": 674.0,
+      "unique_duration_ticks": [
+        674,
+        675,
+        687,
+        688,
+        708,
+        709,
+        723,
+        732,
+        972
+      ],
+      "median_host_batch_request_ns": 1125595543.0,
+      "host_session_request_ns": {
+        "arm": 9678665,
+        "read": 10482399,
+        "freeze": 10117003,
+        "prepare": 16899655,
+        "release": 9988510
+      },
+      "previous_same_workload_idle_ticks": 443111
+    },
+    {
+      "run_id": "3e87dfc6-24ca-4e5e-b3ee-7b3ff102bbfd",
+      "mode": "rbpf",
+      "workload": "fletcher32",
+      "repeat": 5,
+      "boot_id": 600964291,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 5,
+        "boot_id": 600964291,
+        "arm_tick": 456624954,
+        "clock_id": "dut",
+        "freeze_tick": 569658007
+      },
+      "arm_to_first_batch_ticks": 955696,
+      "first_batch_ticks": 993,
+      "later_median_ticks": 703,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 711,
+      "odd_median_ticks": 678.0,
+      "unique_duration_ticks": [
+        678,
+        679,
+        691,
+        703,
+        710,
+        711,
+        715,
+        719,
+        726,
+        993
+      ],
+      "median_host_batch_request_ns": 1125627780.5,
+      "host_session_request_ns": {
+        "arm": 9694592,
+        "read": 10727536,
+        "freeze": 9708519,
+        "prepare": 18091561,
+        "release": 10373604
+      },
+      "previous_same_workload_idle_ticks": 413039
+    },
+    {
+      "run_id": "28e5845a-1551-455a-bba8-1f0826565b40",
+      "mode": "rbpf",
+      "workload": "bsort",
+      "repeat": 1,
+      "boot_id": 1572057747,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 1,
+        "boot_id": 1572057747,
+        "arm_tick": 3245404,
+        "clock_id": "dut",
+        "freeze_tick": 116236243
+      },
+      "arm_to_first_batch_ticks": 955892,
+      "first_batch_ticks": 2732,
+      "later_median_ticks": 2358,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 2381,
+      "odd_median_ticks": 2345.0,
+      "unique_duration_ticks": [
+        2345,
+        2346,
+        2347,
+        2358,
+        2380,
+        2381,
+        2395,
+        2732
+      ],
+      "median_host_batch_request_ns": 1127204162.5,
+      "host_session_request_ns": {
+        "arm": 9773458,
+        "read": 10773008,
+        "freeze": 19916851,
+        "prepare": 18525050,
+        "release": 9820315
+      },
+      "previous_same_workload_idle_ticks": null
+    },
+    {
+      "run_id": "623192b2-c5cd-4e78-9c23-d0febdb9e2fd",
+      "mode": "rbpf",
+      "workload": "bsort",
+      "repeat": 2,
+      "boot_id": 1572057747,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 2,
+        "boot_id": 1572057747,
+        "arm_tick": 116669355,
+        "clock_id": "dut",
+        "freeze_tick": 229808783
+      },
+      "arm_to_first_batch_ticks": 955619,
+      "first_batch_ticks": 2658,
+      "later_median_ticks": 2363,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 2387,
+      "odd_median_ticks": 2349.0,
+      "unique_duration_ticks": [
+        2349,
+        2350,
+        2351,
+        2362,
+        2363,
+        2386,
+        2387,
+        2401,
+        2410,
+        2658
+      ],
+      "median_host_batch_request_ns": 1127370470.5,
+      "host_session_request_ns": {
+        "arm": 10636283,
+        "read": 20557314,
+        "freeze": 10552339,
+        "prepare": 16683217,
+        "release": 10169323
+      },
+      "previous_same_workload_idle_ticks": 433112
+    },
+    {
+      "run_id": "f32e7f87-bcb1-466c-ad47-c13ed5c8ab04",
+      "mode": "rbpf",
+      "workload": "bsort",
+      "repeat": 3,
+      "boot_id": 1572057747,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 3,
+        "boot_id": 1572057747,
+        "arm_tick": 230231802,
+        "clock_id": "dut",
+        "freeze_tick": 343372840
+      },
+      "arm_to_first_batch_ticks": 955688,
+      "first_batch_ticks": 2659,
+      "later_median_ticks": 2365,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 2378,
+      "odd_median_ticks": 2345.0,
+      "unique_duration_ticks": [
+        2345,
+        2346,
+        2350,
+        2360,
+        2365,
+        2378,
+        2379,
+        2393,
+        2394,
+        2659
+      ],
+      "median_host_batch_request_ns": 1127261795.0,
+      "host_session_request_ns": {
+        "arm": 10052294,
+        "read": 10322436,
+        "freeze": 10331591,
+        "prepare": 18405868,
+        "release": 9920799
+      },
+      "previous_same_workload_idle_ticks": 423019
+    },
+    {
+      "run_id": "1c161c03-e2a0-4c38-968b-cb6d607cfbbb",
+      "mode": "rbpf",
+      "workload": "bsort",
+      "repeat": 4,
+      "boot_id": 1572057747,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 4,
+        "boot_id": 1572057747,
+        "arm_tick": 343785823,
+        "clock_id": "dut",
+        "freeze_tick": 456916225
+      },
+      "arm_to_first_batch_ticks": 955595,
+      "first_batch_ticks": 2646,
+      "later_median_ticks": 2365,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 2380,
+      "odd_median_ticks": 2345.0,
+      "unique_duration_ticks": [
+        2345,
+        2346,
+        2347,
+        2360,
+        2365,
+        2379,
+        2380,
+        2395,
+        2396,
+        2646
+      ],
+      "median_host_batch_request_ns": 1127240472.0,
+      "host_session_request_ns": {
+        "arm": 9527011,
+        "read": 10545413,
+        "freeze": 9557634,
+        "prepare": 15650809,
+        "release": 10560109
+      },
+      "previous_same_workload_idle_ticks": 412983
+    },
+    {
+      "run_id": "c6075d7c-07e6-40ea-87f6-7112a752cc7d",
+      "mode": "rbpf",
+      "workload": "bsort",
+      "repeat": 5,
+      "boot_id": 1572057747,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 5,
+        "boot_id": 1572057747,
+        "arm_tick": 457349332,
+        "clock_id": "dut",
+        "freeze_tick": 570419149
+      },
+      "arm_to_first_batch_ticks": 965685,
+      "first_batch_ticks": 2668,
+      "later_median_ticks": 2368,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 2383,
+      "odd_median_ticks": 2349.0,
+      "unique_duration_ticks": [
+        2349,
+        2350,
+        2363,
+        2368,
+        2382,
+        2383,
+        2397,
+        2399,
+        2668
+      ],
+      "median_host_batch_request_ns": 1127283139.5,
+      "host_session_request_ns": {
+        "arm": 9707747,
+        "read": 10922582,
+        "freeze": 9994201,
+        "prepare": 16245184,
+        "release": 9830008
+      },
+      "previous_same_workload_idle_ticks": 433107
+    },
+    {
+      "run_id": "59a1bfe8-d4ee-4b59-b3be-f86227a0aa80",
+      "mode": "rbpf",
+      "workload": "strcmp",
+      "repeat": 1,
+      "boot_id": 1683108126,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 1,
+        "boot_id": 1683108126,
+        "arm_tick": 3264613,
+        "clock_id": "dut",
+        "freeze_tick": 116181281
+      },
+      "arm_to_first_batch_ticks": 955792,
+      "first_batch_ticks": 1204,
+      "later_median_ticks": 826,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 851,
+      "odd_median_ticks": 814.0,
+      "unique_duration_ticks": [
+        813,
+        814,
+        815,
+        826,
+        850,
+        851,
+        865,
+        1204
+      ],
+      "median_host_batch_request_ns": 1125744345.0,
+      "host_session_request_ns": {
+        "arm": 10165859,
+        "read": 10423075,
+        "freeze": 9891638,
+        "prepare": 13896536,
+        "release": 10432000
+      },
+      "previous_same_workload_idle_ticks": null
+    },
+    {
+      "run_id": "846931f3-50a6-4d6f-88f5-eebf2120457f",
+      "mode": "rbpf",
+      "workload": "strcmp",
+      "repeat": 2,
+      "boot_id": 1683108126,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 2,
+        "boot_id": 1683108126,
+        "arm_tick": 116574312,
+        "clock_id": "dut",
+        "freeze_tick": 229482217
+      },
+      "arm_to_first_batch_ticks": 955688,
+      "first_batch_ticks": 1131,
+      "later_median_ticks": 832,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 858,
+      "odd_median_ticks": 818.0,
+      "unique_duration_ticks": [
+        817,
+        818,
+        819,
+        831,
+        832,
+        857,
+        858,
+        872,
+        881,
+        1131
+      ],
+      "median_host_batch_request_ns": 1125729845.5,
+      "host_session_request_ns": {
+        "arm": 9642578,
+        "read": 10767005,
+        "freeze": 10059141,
+        "prepare": 11784253,
+        "release": 9763530
+      },
+      "previous_same_workload_idle_ticks": 393031
+    },
+    {
+      "run_id": "9ec90f97-48cf-423a-866e-124580a3c6a2",
+      "mode": "rbpf",
+      "workload": "strcmp",
+      "repeat": 3,
+      "boot_id": 1683108126,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 3,
+        "boot_id": 1683108126,
+        "arm_tick": 229895237,
+        "clock_id": "dut",
+        "freeze_tick": 342882706
+      },
+      "arm_to_first_batch_ticks": 955586,
+      "first_batch_ticks": 1131,
+      "later_median_ticks": 828,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 849,
+      "odd_median_ticks": 814.0,
+      "unique_duration_ticks": [
+        813,
+        814,
+        818,
+        827,
+        828,
+        849,
+        850,
+        864,
+        873,
+        1131
+      ],
+      "median_host_batch_request_ns": 1125792053.0,
+      "host_session_request_ns": {
+        "arm": 10378372,
+        "read": 10849718,
+        "freeze": 9706132,
+        "prepare": 11980532,
+        "release": 9487848
+      },
+      "previous_same_workload_idle_ticks": 413020
+    },
+    {
+      "run_id": "abee9a91-69db-4764-a738-f754615d055a",
+      "mode": "rbpf",
+      "workload": "strcmp",
+      "repeat": 4,
+      "boot_id": 1683108126,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 4,
+        "boot_id": 1683108126,
+        "arm_tick": 343285713,
+        "clock_id": "dut",
+        "freeze_tick": 456232881
+      },
+      "arm_to_first_batch_ticks": 955638,
+      "first_batch_ticks": 1119,
+      "later_median_ticks": 828,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 851,
+      "odd_median_ticks": 814.0,
+      "unique_duration_ticks": [
+        813,
+        814,
+        815,
+        826,
+        828,
+        851,
+        865,
+        874,
+        1119
+      ],
+      "median_host_batch_request_ns": 1125706651.5,
+      "host_session_request_ns": {
+        "arm": 9585563,
+        "read": 10720225,
+        "freeze": 9633807,
+        "prepare": 18164575,
+        "release": 10299353
+      },
+      "previous_same_workload_idle_ticks": 403007
+    },
+    {
+      "run_id": "4d7512cd-5c76-4a33-a5ea-d1ec6abbe096",
+      "mode": "rbpf",
+      "workload": "strcmp",
+      "repeat": 5,
+      "boot_id": 1683108126,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 5,
+        "boot_id": 1683108126,
+        "arm_tick": 456686022,
+        "clock_id": "dut",
+        "freeze_tick": 569472096
+      },
+      "arm_to_first_batch_ticks": 955632,
+      "first_batch_ticks": 1140,
+      "later_median_ticks": 832,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 854,
+      "odd_median_ticks": 818.0,
+      "unique_duration_ticks": [
+        817,
+        818,
+        819,
+        831,
+        832,
+        853,
+        854,
+        868,
+        877,
+        1140
+      ],
+      "median_host_batch_request_ns": 1125650640.5,
+      "host_session_request_ns": {
+        "arm": 10512097,
+        "read": 10347826,
+        "freeze": 10162089,
+        "prepare": 13192442,
+        "release": 9940958
+      },
+      "previous_same_workload_idle_ticks": 453141
+    },
+    {
+      "run_id": "3e70b83a-2e94-4d29-9d46-c19e09d5586a",
+      "mode": "rbpf",
+      "workload": "matmul",
+      "repeat": 1,
+      "boot_id": 1934067174,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 1,
+        "boot_id": 1934067174,
+        "arm_tick": 3247985,
+        "clock_id": "dut",
+        "freeze_tick": 116439840
+      },
+      "arm_to_first_batch_ticks": 955873,
+      "first_batch_ticks": 2830,
+      "later_median_ticks": 2461,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 2484,
+      "odd_median_ticks": 2448.0,
+      "unique_duration_ticks": [
+        2448,
+        2449,
+        2461,
+        2484,
+        2498,
+        2830
+      ],
+      "median_host_batch_request_ns": 1127370023.5,
+      "host_session_request_ns": {
+        "arm": 10343363,
+        "read": 11068541,
+        "freeze": 9509314,
+        "prepare": 18855051,
+        "release": 9988893
+      },
+      "previous_same_workload_idle_ticks": null
+    },
+    {
+      "run_id": "425e6812-14f5-4378-ba4d-bb06c92d985d",
+      "mode": "rbpf",
+      "workload": "matmul",
+      "repeat": 2,
+      "boot_id": 1934067174,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 2,
+        "boot_id": 1934067174,
+        "arm_tick": 116852872,
+        "clock_id": "dut",
+        "freeze_tick": 229896191
+      },
+      "arm_to_first_batch_ticks": 965711,
+      "first_batch_ticks": 2748,
+      "later_median_ticks": 2467,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 2491,
+      "odd_median_ticks": 2452.0,
+      "unique_duration_ticks": [
+        2452,
+        2453,
+        2454,
+        2465,
+        2467,
+        2490,
+        2491,
+        2506,
+        2514,
+        2748
+      ],
+      "median_host_batch_request_ns": 1127389530.5,
+      "host_session_request_ns": {
+        "arm": 9839241,
+        "read": 20937308,
+        "freeze": 10083753,
+        "prepare": 13311086,
+        "release": 9620179
+      },
+      "previous_same_workload_idle_ticks": 413032
+    },
+    {
+      "run_id": "77736a5a-8c68-47d1-9867-1aed6fa21d1f",
+      "mode": "rbpf",
+      "workload": "matmul",
+      "repeat": 3,
+      "boot_id": 1934067174,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 3,
+        "boot_id": 1934067174,
+        "arm_tick": 230299229,
+        "clock_id": "dut",
+        "freeze_tick": 343492627
+      },
+      "arm_to_first_batch_ticks": 955650,
+      "first_batch_ticks": 2748,
+      "later_median_ticks": 2467,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 2482,
+      "odd_median_ticks": 2448.0,
+      "unique_duration_ticks": [
+        2448,
+        2449,
+        2453,
+        2462,
+        2467,
+        2482,
+        2483,
+        2497,
+        2499,
+        2748
+      ],
+      "median_host_batch_request_ns": 1127398540.5,
+      "host_session_request_ns": {
+        "arm": 9734514,
+        "read": 10918879,
+        "freeze": 9767292,
+        "prepare": 10886794,
+        "release": 9755828
+      },
+      "previous_same_workload_idle_ticks": 403038
+    },
+    {
+      "run_id": "a7afd74c-6cab-4ca4-a5c2-c3b3c9f30fe1",
+      "mode": "rbpf",
+      "workload": "matmul",
+      "repeat": 4,
+      "boot_id": 1934067174,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 4,
+        "boot_id": 1934067174,
+        "arm_tick": 343895564,
+        "clock_id": "dut",
+        "freeze_tick": 456977538
+      },
+      "arm_to_first_batch_ticks": 955688,
+      "first_batch_ticks": 2735,
+      "later_median_ticks": 2468,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 2484,
+      "odd_median_ticks": 2448.0,
+      "unique_duration_ticks": [
+        2448,
+        2449,
+        2462,
+        2468,
+        2484,
+        2485,
+        2498,
+        2501,
+        2735
+      ],
+      "median_host_batch_request_ns": 1127339868.5,
+      "host_session_request_ns": {
+        "arm": 9785681,
+        "read": 10620268,
+        "freeze": 9589864,
+        "prepare": 16914794,
+        "release": 10325504
+      },
+      "previous_same_workload_idle_ticks": 402937
+    },
+    {
+      "run_id": "df8cd595-2d4b-4e70-90b4-d134d597da6a",
+      "mode": "rbpf",
+      "workload": "matmul",
+      "repeat": 5,
+      "boot_id": 1934067174,
+      "status": "complete",
+      "issues": [],
+      "clock_hz": [
+        1000000
+      ],
+      "dut_window": {
+        "epoch": 5,
+        "boot_id": 1934067174,
+        "arm_tick": 457380522,
+        "clock_id": "dut",
+        "freeze_tick": 570542677
+      },
+      "arm_to_first_batch_ticks": 955681,
+      "first_batch_ticks": 2756,
+      "later_median_ticks": 2471,
+      "first_was_unique_max": true,
+      "even_median_ticks_after_first": 2487,
+      "odd_median_ticks": 2452.0,
+      "unique_duration_ticks": [
+        2452,
+        2453,
+        2454,
+        2466,
+        2471,
+        2486,
+        2487,
+        2501,
+        2503,
+        2756
+      ],
+      "median_host_batch_request_ns": 1127344205.0,
+      "host_session_request_ns": {
+        "arm": 9571475,
+        "read": 10480619,
+        "freeze": 9960570,
+        "prepare": 18672067,
+        "release": 10562793
+      },
+      "previous_same_workload_idle_ticks": 402984
+    }
+  ],
+  "mode_transport": {
+    "hal": {
+      "attempted_runs": 40,
+      "attempted_batches_with_transport_timing": 4000,
+      "recorded_batches": 4000,
+      "qualified_batches": 4000,
+      "runs_without_transport_timing": 0,
+      "terminal_non_complete_runs": 0
+    },
+    "aot": {
+      "attempted_runs": 40,
+      "attempted_batches_with_transport_timing": 4000,
+      "recorded_batches": 4000,
+      "qualified_batches": 4000,
+      "runs_without_transport_timing": 0,
+      "terminal_non_complete_runs": 0
+    },
+    "jit": {
+      "attempted_runs": 40,
+      "attempted_batches_with_transport_timing": 4000,
+      "recorded_batches": 4000,
+      "qualified_batches": 4000,
+      "runs_without_transport_timing": 0,
+      "terminal_non_complete_runs": 0
+    },
+    "rbpf": {
+      "attempted_runs": 40,
+      "attempted_batches_with_transport_timing": 4000,
+      "recorded_batches": 4000,
+      "qualified_batches": 4000,
+      "runs_without_transport_timing": 0,
+      "terminal_non_complete_runs": 0
+    }
+  },
+  "same_boot_runs": [
+    {
+      "mode": "hal",
+      "workload": "noop",
+      "boot_id": 1776317349,
+      "runs": [
+        "e9b2da54-a417-4205-a54f-27bf69a1e435",
+        "b59c5437-3362-4e53-a28e-596900b9fd8e",
+        "2e8b88dd-a4ec-4890-a7b8-705d5ca098d9",
+        "82c44029-88a5-4fe8-8303-d4885706b480",
+        "7ece16d2-28eb-4a5e-89d8-4e73ce3b1bbd"
+      ]
+    },
+    {
+      "mode": "hal",
+      "workload": "prime",
+      "boot_id": 1541789729,
+      "runs": [
+        "c8c2aa1d-095d-4c16-a01a-67abd0f3bd8c",
+        "bcfd527c-0c48-4e5e-80c1-18c7f3592c9d",
+        "bb9fbf42-5a74-4d39-b21c-aa6fccd7411b",
+        "7ac56083-12ae-4b52-9338-076c8ecf3535",
+        "39dc70c1-4cc4-4647-8102-15930bc8c3a6"
+      ]
+    },
+    {
+      "mode": "hal",
+      "workload": "log2",
+      "boot_id": 19357797,
+      "runs": [
+        "bb2b5d59-25f8-43d7-a4b5-cffad85ece55",
+        "e8f8a8c3-6052-43d5-9148-c9c001e32968",
+        "8586c3fd-df93-4e3e-92ea-21ea0c5cfab0",
+        "1b1c1c8a-5412-4c67-8a73-545aa150ecd3",
+        "edfe297b-51d3-432a-8575-aaa649034926"
+      ]
+    },
+    {
+      "mode": "hal",
+      "workload": "copy",
+      "boot_id": 2881820575,
+      "runs": [
+        "e3772d0f-1abd-47d1-a06c-b11a3222fcec",
+        "554f73e7-6a81-48fa-bf50-2e613d25e3f1",
+        "a324c1bb-52eb-42ed-ae7c-25d496fb460d",
+        "64487c55-d996-48d9-8636-c19d476a39ad",
+        "f4cbb4f3-f40b-4a91-ad00-74c90e4e244f"
+      ]
+    },
+    {
+      "mode": "hal",
+      "workload": "fletcher32",
+      "boot_id": 3917404763,
+      "runs": [
+        "5a19f207-b87a-4cca-ade1-e4185726acb7",
+        "ce9d471d-15ef-4e2d-b0af-4a8cb50d0b07",
+        "f57e9151-0654-4f99-ab7b-199c5c35224f",
+        "f07cfa65-cd20-442a-86d4-450dfb6ae1c3",
+        "27bb3a82-7aeb-4bb4-9f22-d96ea670667d"
+      ]
+    },
+    {
+      "mode": "hal",
+      "workload": "bsort",
+      "boot_id": 4162510474,
+      "runs": [
+        "5902cd94-15e6-40e7-96d4-93e7575884cd",
+        "4abfeb82-9d57-43d0-8ae8-12f1c7bfa99c",
+        "d6b8b324-b6a9-49fe-b278-2baa46b0b365",
+        "b6d0a633-1cfc-43e0-bd1e-6d94b5d1177f",
+        "0f7a7355-d834-4172-aa14-e5b410742c39"
+      ]
+    },
+    {
+      "mode": "hal",
+      "workload": "strcmp",
+      "boot_id": 2089632165,
+      "runs": [
+        "4dfe7a5e-7d6c-45b9-849d-31b08d108fd4",
+        "e9318243-c03a-4d42-b087-6936968aa037",
+        "01a45352-a308-45fd-bc2c-775ad1400454",
+        "0dd58651-8255-49ed-80c9-5f3a82e02d7a",
+        "ab0e016c-79e7-435e-b175-04aa93402af1"
+      ]
+    },
+    {
+      "mode": "hal",
+      "workload": "matmul",
+      "boot_id": 1433674049,
+      "runs": [
+        "1d3b16d8-4198-43cf-be4a-7ed52563a421",
+        "4e2b5016-126e-48b1-9b47-657f72279569",
+        "2ba119ab-ff30-4225-9874-87f8e066e86a",
+        "22f30d7e-15b1-4c72-ac03-8d90a6cbc1dc",
+        "bb14263c-727e-4f80-86e0-82ca63e40394"
+      ]
+    },
+    {
+      "mode": "aot",
+      "workload": "noop",
+      "boot_id": 599091442,
+      "runs": [
+        "bcf8d04a-c8b7-4976-b8b0-c4f4e77bd60d",
+        "50736990-3053-4271-8944-e88d61d6c61e",
+        "18d0ec93-63f5-4933-a008-cdbc5a7e7485",
+        "27371d6d-41cd-42cc-b3e5-c80e2d25fd5d",
+        "21d55604-3689-4299-95c6-cc93266ced67"
+      ]
+    },
+    {
+      "mode": "aot",
+      "workload": "prime",
+      "boot_id": 1214713995,
+      "runs": [
+        "e2c2fa46-57b5-42c7-9fcc-e5e34d8134bf",
+        "fe950fdd-902a-42d7-9991-66c416d97b27",
+        "7cbe03ac-c64e-4fb1-ac4a-e7704297b65e",
+        "96b6d30f-8479-44ff-a71e-3256ca4f2553",
+        "e804cbc8-26d1-45e3-b738-a44f0ced6716"
+      ]
+    },
+    {
+      "mode": "aot",
+      "workload": "log2",
+      "boot_id": 413442643,
+      "runs": [
+        "365a78d9-e76b-4ab7-bb10-10596d5c986f",
+        "0fc145d1-6f47-402b-b435-1edd200ab076",
+        "75db341a-1d5f-48ee-aab7-82ab3a779909",
+        "28d21199-1a7f-4ade-9a89-9e638dccb75f",
+        "66d609c2-1367-4c69-8b57-659d7f2d8f80"
+      ]
+    },
+    {
+      "mode": "aot",
+      "workload": "copy",
+      "boot_id": 3211473613,
+      "runs": [
+        "15e02b47-c1c4-4ef4-9f48-53e9e28cb3aa",
+        "4714b6d5-ecc8-4e24-aa25-aa3fdecf24f7",
+        "406d6362-d2ae-4892-8833-083cde269ed2",
+        "ee116f65-1fbe-429c-9085-fd134f47eac4",
+        "36984a65-2942-4151-a6d6-fcdea59b538f"
+      ]
+    },
+    {
+      "mode": "aot",
+      "workload": "fletcher32",
+      "boot_id": 11958174,
+      "runs": [
+        "cd4a5e0c-35a4-4ab0-8c02-d17ee2673968",
+        "d6fa6627-46f1-4a8d-b21b-cfacfe8e5656",
+        "793db181-dc98-45dd-8945-0297bd0546a3",
+        "d8926505-d53e-4f90-8b65-6393d3a43d49",
+        "9cc84bbb-9a63-483c-8d89-58008d5b02b8"
+      ]
+    },
+    {
+      "mode": "aot",
+      "workload": "bsort",
+      "boot_id": 1858558028,
+      "runs": [
+        "20fc8ad7-79ab-4322-b957-032758d5449f",
+        "483b8802-c257-434a-b5a1-0b8e2d6edd7a",
+        "ba40f682-4b06-4c80-8033-653c75d8faba",
+        "0d9b4be9-a3ce-427f-9e9c-770360095997",
+        "04ffbe07-ae73-43de-b360-333fe1e6470d"
+      ]
+    },
+    {
+      "mode": "aot",
+      "workload": "strcmp",
+      "boot_id": 3531387682,
+      "runs": [
+        "5864d106-271d-4b2f-80e5-961388fc38ff",
+        "5544c6ff-44e6-4c9d-8b07-9661a9cc6ce7",
+        "7892d656-ce86-4c82-87e8-1c4c3fb54f62",
+        "1e0b86fe-b7f0-43b8-b072-6debbebc12d1",
+        "9282839e-543d-4ea9-afae-2540ee1289a7"
+      ]
+    },
+    {
+      "mode": "aot",
+      "workload": "matmul",
+      "boot_id": 1673014127,
+      "runs": [
+        "456a95b7-a2af-4631-914a-e0bcdf9da03c",
+        "f9ef3dce-1f4f-4b2a-a7cf-0ccfbf05f3ae",
+        "44e7c879-39dd-47f2-ae7c-594656a28f20",
+        "49d6093f-3c58-452d-8d5b-c32dba7bede0",
+        "f2ac039a-29aa-4e98-aa08-072273f5727c"
+      ]
+    },
+    {
+      "mode": "jit",
+      "workload": "noop",
+      "boot_id": 505286778,
+      "runs": [
+        "c119b54d-eb72-41d6-b876-929c23609cd0",
+        "c3d5abda-fc75-4c13-ac0f-6eb2d3d2b1b1",
+        "a2b8f60c-9de1-4080-8bb5-a3ef46d912f7",
+        "b9db446a-2332-47a7-b009-97f6f63ca5d1",
+        "b6442d02-7938-4e15-9ad2-4417f83a363f"
+      ]
+    },
+    {
+      "mode": "jit",
+      "workload": "prime",
+      "boot_id": 3697589056,
+      "runs": [
+        "a9516f01-4a39-4b79-a5be-132949cf72df",
+        "f83341b9-781c-44e4-af83-61230e251bf6",
+        "ca0fa27a-645a-4331-b468-1fb3f424cb9e",
+        "89bd949e-5ca3-4891-903c-8edf8326bba2",
+        "00462d1f-190b-4b13-915f-df5cd23b12c5"
+      ]
+    },
+    {
+      "mode": "jit",
+      "workload": "log2",
+      "boot_id": 3413186727,
+      "runs": [
+        "9b2bc55d-084b-4b53-8c22-143c5859bce7",
+        "c73fbbb7-4eb3-411b-8eea-be5b7f6c7525",
+        "896ae009-b084-42a7-bb17-417a23e1f6b3",
+        "271269c0-26c8-4ee2-a4f5-655f46d3afb4",
+        "48a7513e-435b-4410-ad47-66cb488fd409"
+      ]
+    },
+    {
+      "mode": "jit",
+      "workload": "copy",
+      "boot_id": 4143798235,
+      "runs": [
+        "97dc2408-7dd4-4ab8-8284-040a8c241a77",
+        "625136dc-5801-454c-baf0-94c64f79baaa",
+        "27684950-ebf8-4a1f-af40-f466a89c8cf1",
+        "c38deb5e-4991-42cc-af79-a978341c1caf",
+        "fc1ad609-16e0-4f51-a8f6-94d1f5e65902"
+      ]
+    },
+    {
+      "mode": "jit",
+      "workload": "fletcher32",
+      "boot_id": 4170235643,
+      "runs": [
+        "87c57c66-a074-4b7f-aa0b-83f4bcbb9bdb",
+        "64a4201a-2dd1-4786-b4ae-03ce9046afee",
+        "3abde874-c92c-411d-ab9a-88043cc29166",
+        "6305ad52-e0e5-426f-87cd-8e3cb8d36e57",
+        "70442905-4052-48a0-bd89-24a071779c4e"
+      ]
+    },
+    {
+      "mode": "jit",
+      "workload": "bsort",
+      "boot_id": 3466467257,
+      "runs": [
+        "4a7fc34e-a6e0-43aa-a1a5-bdb0738ef7e5",
+        "bbd536a8-7f14-4df2-bcac-5b06f62594e6",
+        "d3a0ef7f-d37f-49b1-ac35-1979405a21ad",
+        "4ee224fc-f0d6-40db-abb9-a03130f82c39",
+        "abd4d595-e962-497d-924d-292775fd4cd0"
+      ]
+    },
+    {
+      "mode": "jit",
+      "workload": "strcmp",
+      "boot_id": 768063638,
+      "runs": [
+        "248a151e-0535-418e-9e51-960f3305cf0d",
+        "9fc65c05-0ab4-44c7-be63-8ac7c8ac97dd",
+        "e1de178c-ff7f-49f9-bb88-ad364df34b7a",
+        "a471bce0-d3d4-4e28-88f0-74f09db40d45",
+        "5297ebc2-212b-4b65-9502-20070b7f506c"
+      ]
+    },
+    {
+      "mode": "jit",
+      "workload": "matmul",
+      "boot_id": 1622596312,
+      "runs": [
+        "7be79a16-3a16-4431-811a-548b63c19906",
+        "7e19d04c-4bd0-4e17-956d-27c0bcf37ed6",
+        "65b8c0de-c2d7-41d3-96f4-3cfefacb4698",
+        "88b707c3-038d-4740-911c-83f3a1b7c0be",
+        "d88a706f-d2bc-468e-9c90-2c8987d6cb29"
+      ]
+    },
+    {
+      "mode": "rbpf",
+      "workload": "noop",
+      "boot_id": 2423074658,
+      "runs": [
+        "ce0d73e8-b6f5-4bfb-8794-8aa004dd6e59",
+        "b27bf609-52bd-446e-86bb-de67d0ebdc60",
+        "83a0b4a3-f84d-4178-a592-8f3926f4c82d",
+        "3c3477ee-451a-4416-9fa3-20856959dee8",
+        "cae514db-4920-4fd2-be68-73114b45a572"
+      ]
+    },
+    {
+      "mode": "rbpf",
+      "workload": "prime",
+      "boot_id": 239676821,
+      "runs": [
+        "6294cc8e-663e-4b26-9de3-00d13de99e9d",
+        "332c7f85-0c54-4daa-a000-f45f70cff69d",
+        "56349bcf-11bb-4a6c-ae97-b22c1c5fcdd2",
+        "d227b128-877b-4dcc-bc06-87ed1ec1848f",
+        "5e776369-ec7f-4c49-9030-5e5d1a7975b4"
+      ]
+    },
+    {
+      "mode": "rbpf",
+      "workload": "log2",
+      "boot_id": 3635164191,
+      "runs": [
+        "5350eac0-12c7-43f6-bfbd-2047659af5dc",
+        "3af9ddcf-9c5e-46f9-8afd-05f16240a7a3",
+        "dce7c8b8-6566-421e-9081-87e0a9ca8915",
+        "e6d2f6b7-8b16-4847-b144-51564369883d",
+        "967eedb4-ae42-4da0-a8e1-979930a41086"
+      ]
+    },
+    {
+      "mode": "rbpf",
+      "workload": "copy",
+      "boot_id": 4245918395,
+      "runs": [
+        "34c8a4ec-0a9c-4f0a-93d9-1c2d40c0c828",
+        "2ad3070a-8701-4719-b89e-5fc0e1625ab3",
+        "4345b9fa-e0c7-4844-b996-1295331bef69",
+        "cff6752f-2003-42ff-b414-ba82b4ffa396",
+        "0c98be3c-9d29-4283-91d4-37df05e81c70"
+      ]
+    },
+    {
+      "mode": "rbpf",
+      "workload": "fletcher32",
+      "boot_id": 600964291,
+      "runs": [
+        "d3aa46aa-e94b-4f96-b5da-827e06e94a08",
+        "5f957b01-5ff7-4244-89ef-f19f82a6c035",
+        "d7a47933-65bf-4477-993a-86b34502b153",
+        "4836f18a-e48f-43ca-b295-0836ced7c768",
+        "3e87dfc6-24ca-4e5e-b3ee-7b3ff102bbfd"
+      ]
+    },
+    {
+      "mode": "rbpf",
+      "workload": "bsort",
+      "boot_id": 1572057747,
+      "runs": [
+        "28e5845a-1551-455a-bba8-1f0826565b40",
+        "623192b2-c5cd-4e78-9c23-d0febdb9e2fd",
+        "f32e7f87-bcb1-466c-ad47-c13ed5c8ab04",
+        "1c161c03-e2a0-4c38-968b-cb6d607cfbbb",
+        "c6075d7c-07e6-40ea-87f6-7112a752cc7d"
+      ]
+    },
+    {
+      "mode": "rbpf",
+      "workload": "strcmp",
+      "boot_id": 1683108126,
+      "runs": [
+        "59a1bfe8-d4ee-4b59-b3be-f86227a0aa80",
+        "846931f3-50a6-4d6f-88f5-eebf2120457f",
+        "9ec90f97-48cf-423a-866e-124580a3c6a2",
+        "abee9a91-69db-4764-a738-f754615d055a",
+        "4d7512cd-5c76-4a33-a5ea-d1ec6abbe096"
+      ]
+    },
+    {
+      "mode": "rbpf",
+      "workload": "matmul",
+      "boot_id": 1934067174,
+      "runs": [
+        "3e70b83a-2e94-4d29-9d46-c19e09d5586a",
+        "425e6812-14f5-4378-ba4d-bb06c92d985d",
+        "77736a5a-8c68-47d1-9867-1aed6fa21d1f",
+        "a7afd74c-6cab-4ca4-a5c2-c3b3c9f30fe1",
+        "df8cd595-2d4b-4e70-90b4-d134d597da6a"
+      ]
+    }
+  ]
+}

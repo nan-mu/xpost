@@ -35,8 +35,12 @@ def run_means(source):
 
 
 def plot_exec(groups, output):
-    fig, ax = plt.subplots(figsize=(10.4, 4.1), layout="constrained")
+    fig, (overview, detail) = plt.subplots(
+        2, 1, figsize=(10.4, 6.4), sharex=True,
+        gridspec_kw={"height_ratios": (1.3, 1)}, layout="constrained",
+    )
     width = .19
+    incomplete = False
     for index, ((mode, (color, _)), hatch) in enumerate(zip(STYLES.items(), HATCHES)):
         positions = []
         means = []
@@ -45,22 +49,29 @@ def plot_exec(groups, output):
             runs = groups[mode, workload]
             position = workload_index + (index - 1.5) * width
             if len(runs) != 5:
-                ax.annotate(f"{len(runs)}/5", (position, 0), xytext=(0, 5),
-                            textcoords="offset points", ha="center", fontsize=7, rotation=90)
+                incomplete = True
+                overview.annotate(
+                    f"{len(runs)}/5", (position, 0), xytext=(0, 5),
+                    textcoords="offset points", ha="center", fontsize=7, rotation=90,
+                )
                 continue
             positions.append(position)
             means.append(statistics.mean(runs))
             errors.append(statistics.stdev(runs))
-        ax.bar(positions, means, width=width, yerr=errors, capsize=2,
-               color=color, hatch=hatch, edgecolor="white", label=mode.upper())
-    ax.set_xticks(range(len(WORKLOADS)), WORKLOADS)
-    ax.set(xlabel="Workload", ylabel="DUT time per completed round (µs)", ylim=(0, None))
-    ax.set_title("Full EXB2 · mean ± sample SD across five runs")
-    ax.text(0, -.23, "100 batches per run. Counts mark incomplete groups.",
-            transform=ax.transAxes, fontsize=9)
-    ax.yaxis.grid(True, alpha=.22)
-    ax.set_axisbelow(True)
-    ax.legend(frameon=False, ncols=4)
+        for ax in (overview,) if mode == "rbpf" else (overview, detail):
+            ax.bar(positions, means, width=width, yerr=errors, capsize=2,
+                   color=color, hatch=hatch, edgecolor="white", label=mode.upper())
+    for ax, title in ((overview, "All modes"), (detail, "HAL, AOT, and JIT detail")):
+        ax.set_title(title, loc="left", fontsize=10)
+        ax.set_ylim(bottom=0)
+        ax.yaxis.grid(True, alpha=.22)
+        ax.set_axisbelow(True)
+    detail.set_xticks(range(len(WORKLOADS)), WORKLOADS)
+    detail.set_xlabel("Workload")
+    fig.supylabel("DUT time per completed round (µs)")
+    samples = "Counts mark incomplete groups." if incomplete else "Five runs per workload and mode."
+    fig.suptitle(f"Full EXB2 · run mean ± sample SD\n100 batches per run. {samples}", fontsize=12)
+    overview.legend(frameon=False, ncols=4)
     fig.savefig(output, dpi=200, facecolor="white")
     plt.close(fig)
 
