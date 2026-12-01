@@ -247,7 +247,8 @@ Report total wall time, extra time for diagnosis and retries, and the four devic
 ## Paired controls and EXB2 input size
 
 Build the `firewall-metrics-lookup` and `just-tx-metrics-lookup` Firmware ELFs from their profiles.
-Set `run = ["network-diagnostics"]` in `profile.toml`. Run the formal upload script again.
+Set `run = ["network-diagnostics"]` in `profile.toml`.
+Run the formal upload script again.
 Record the diagnostics UUID printed by the runner.
 The runner pairs AOT lookup timing off and on at 400, 1400, and 4000 PPS for Firewall.
 Each Firewall run records the hit and miss histograms separately.
@@ -260,9 +261,12 @@ The Just TX rows record the early and late RX releases, allocation failures, and
 They also retain a clock probe from timer group 1 at nominal intervals of 100 and 2,000 microseconds.
 Compare the raw SYSTIMER ticks and the rounded ticks at each interval.
 
-After formal EXB2 collection, set `run = ["exec_bench"]` and `sampling = "scale"`.
-Select all four modes and leave the workload list empty.
-Run the upload script again. Record the new run IDs.
+After formal EXB2 collection, set `run = ["exec_bench"]` in `profile.toml`.
+Set `sampling = "scale"` in `config/exec_bench.toml`.
+Select all four modes.
+Leave the workload list empty.
+Run the upload script again.
+Record the new run IDs.
 Each size uses three independent runs, five batches per run, and three rounds per batch.
 The runner uses seed 1 and variant 0.
 The scale grid uses the ABI unit for each workload.

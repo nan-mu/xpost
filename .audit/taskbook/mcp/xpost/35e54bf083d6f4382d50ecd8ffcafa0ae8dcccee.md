@@ -445,3 +445,42 @@ The intact capture passed the negative test's control. A projected foreign captu
 The recheck used read-only SQL on the original records.
 Rustfmt and the whitespace diff check passed.
 The operator regenerated all eight figures byte for byte from the recorded inputs.
+
+## Final independent Astra review
+
+The Spec and Standards reviewers ran independently on GPT-6.2 Astra.
+They reviewed delivery commit `11f992331d6aa319f036578ebbae4f30a9b70afd` against base `31614b24135e15b64bb9318ab63e69c58964fa67`.
+They used the pinned taskbook and the committed diff.
+
+The Spec reviewer independently enumerated the Full and Medium grids.
+Both grids matched the checked-in SQL readback and the final runner projection.
+The reviewer checked the producer and collector revisions on the selected formal rows.
+Standalone readbacks qualified 64 Medium keys, 40 HAL Full keys and 120 XPOST Full keys.
+The reviewer traced the JIT bsort retry to its original failure at batch index 36.
+The paired export contained 24 comparisons. The scale export contained 264 runs and 1,320 batches.
+
+The reviewer counted 531 tagged Case records and 266 distinct reply sequences.
+There were 265 captured emissions. The first 29 submissions had unknown outcomes.
+The reviewer also compared 60 retained raw matrix responses against the producer oracle byte for byte.
+Those samples covered all four modes and all three matrix orders.
+The reviewer inspected the recorded negative projections, including the historical-plus-three fixture.
+The fixture accepted three of 645 apparent successes.
+This review used saved database exports. The operator executed the delivery SQL queries against the database.
+
+The Standards reviewer checked the exact six-file intake and cleanup.
+The reviewer verified that the final tree contains no imported blob or per-member release override.
+They inspected test outcomes and found only text evidence in the audit.
+They reported one instruction that combined two actions. The procedure now gives each action its own line.
+The edited procedure passed the English lint check.
+
+### Delivery readback
+
+On delivery commit `11f992331d6aa319f036578ebbae4f30a9b70afd`, the checked-in `full-keys.sql` reproduced the exact original campaign mappings.
+Full qualified 645 keys, 16,000 batches and 48,000 rounds.
+Medium qualified 152 keys, 64 batches and 192 rounds.
+Both maps had zero missing, duplicate, unexpected or incompatible keys.
+
+The operator also read all five matrix batches from the first scale repeat for each mode and order.
+All 60 full input and response buffers matched the producer vectors byte for byte.
+The selection covers orders 2, 4 and 8 in HAL, AOT, JIT and rBPF.
+The earlier digest and epoch readback covers all 1,320 scale batches.
