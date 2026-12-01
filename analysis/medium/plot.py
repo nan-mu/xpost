@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 from statistics import mean, stdev
 
+from sample_data import network_fields
+
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -15,30 +17,6 @@ STYLES = {
 }
 RATES = (400, 1400, 4000)
 WORKLOADS = ("noop", "prime", "log2", "copy", "fletcher32", "bsort", "strcmp", "matmul")
-
-
-def network_fields(event):
-    result = event["result"]
-    tx = result.get("tx") or {}
-    window = result.get("host_send_ns")
-    returned = tx.get("returned")
-    return {
-        "offered": result.get("offered_pps"),
-        "legal": result.get("legal_delivery_ratio"),
-        "hit": result.get("illegal_hit_ratio"),
-        "loss": result.get("qualified_loss"),
-        "median_ms": milliseconds(tx.get("median_ns")),
-        "p95_ms": milliseconds(tx.get("p95_ns")),
-        "reply_rate": returned * 1e9 / window if window and returned is not None else None,
-        "ingress": result.get("tagged_ingress_pps"),
-        "drop": result.get("completed_drop_pps"),
-    }
-
-
-def milliseconds(nanoseconds):
-    if nanoseconds is None:
-        return None
-    return float(nanoseconds) / 1_000_000
 
 
 def plot(experiment, events, data, out):

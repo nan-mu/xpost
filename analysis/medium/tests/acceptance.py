@@ -222,11 +222,11 @@ def jtx_frame(payload, *, reply, hal):
 
 def just_tx_cases(fixture):
     cases = []
-    # Run the malformed cases first to expose a false accept before checking diagnostics.
-    variants = ("missing", "truncated", "foreign", "wrong path", "no reply", "valid")
+    variants = ("valid", "missing", "truncated", "foreign", "wrong path", "no reply", "wrong reply")
     for mode in ("hal", "aot", "jit", "rbpf"):
         hal = mode == "hal"
         stage = "hal-aot" if mode in ("hal", "aot") else "jit-rbpf"
+        valid_trace = None
         for scenario in variants + (("metrics loss",) if hal else ()):
             metrics = scenario == "metrics loss"
             variant = "metrics" if metrics else "trace"
@@ -271,7 +271,10 @@ def just_tx_cases(fixture):
             for index, direction in enumerate(("tx", "rx")):
                 if index == 1 and not reply:
                     break
-                frame = jtx_frame(payload, reply=index == 1, hal=hal)
+                body = payload
+                if index == 1 and scenario == "wrong reply":
+                    body = payload[:24] + struct.pack(">Q", 2) + payload[32:]
+                frame = jtx_frame(body, reply=index == 1, hal=hal)
                 records.append((direction, len(pcap), len(frame)))
                 pcap += struct.pack("<4I", 1, index, len(frame), len(frame)) + frame
             raw_pcap = fixture.artifact("network_pcap", pcap)
@@ -315,12 +318,14 @@ def just_tx_cases(fixture):
                                returned=0, valid_rtt_count=0,
                                baseline_snapshot_id=snapshots[0], final_snapshot_id=snapshots[1])
             elif scenario != "missing":
-                trace = tagged_trace(uuid4() if scenario == "foreign" else run, hal)
+                trace = tagged_trace(run, hal)
                 if scenario == "truncated":
                     trace = trace[:-1]
                 elif scenario == "wrong path":
                     trace = trace[:61] + b"\x00" + trace[62:]
-                raw_trace = fixture.artifact("network_trace", trace)
+                raw_trace = valid_trace if scenario == "foreign" else fixture.artifact("network_trace", trace)
+                if scenario == "valid":
+                    valid_trace = raw_trace
                 fixture.link(run, "network_trace", raw_trace)
                 fixture.insert(
                     f"{mode}_just_tx_trace_data", run_id=run, config_id=config, epoch=1,
@@ -331,7 +336,7 @@ def just_tx_cases(fixture):
                 )
             accepted = scenario in ("valid", "metrics loss")
             error = None if accepted else (
-                "missing valid Just TX Trace reply" if scenario == "no reply"
+                "missing valid Just TX Trace reply" if scenario in ("no reply", "wrong reply")
                 else "invalid or missing Just TX device Trace"
             )
             cases.append(dict(campaign=str(campaign_id), key=key, identity=identity,

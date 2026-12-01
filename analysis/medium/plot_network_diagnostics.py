@@ -7,6 +7,8 @@ from pathlib import Path
 from struct import unpack_from
 
 from plot import network_fields, plt
+from network_sample_statistics import check_summary, derive
+from sample_data import json_lines
 
 
 def decode_report(hex_report):
@@ -95,17 +97,103 @@ def paired_tx(rows, output):
     plt.close(fig)
 
 
+def arm_values(row):
+    values = {
+        **network_fields({"result": row["observation"]["result"]}),
+        **row["decoded"]["counters"],
+    }
+    for label, hist in row["decoded"]["lookup"].items():
+        count = hist["count"]
+        values[f"{label}_count"] = count
+        values[f"{label}_mean_us"] = hist["total_us"] / count if count else None
+    obs = row["observation"]
+    before, after = obs.get("tx_ownership_before"), obs.get("tx_ownership_after")
+    if before is not None and after is not None:
+        for index, name in enumerate(("rx_released_early", "rx_released_on_retire",
+                                      "copy_buffers_freed", "copy_alloc_failed"), start=1):
+            values[name] = (after[index] - before[index]) % 2**32
+    return values
+
+
+def paired_differences(rows):
+    slots = defaultdict(dict)
+    for row in rows:
+        if row["status"] != "complete":
+            continue
+        c = row["condition"]
+        field = c["comparison"]
+        key = row["mode"], row["experiment"], field, c["pps"], row["repeat"]
+        if c[field] in slots[key]:
+            raise ValueError(f"Duplicate diagnostic arm {key}")
+        slots[key][c[field]] = row
+    expected = {
+        ("aot", experiment, comparison, rate, repeat)
+        for experiment, comparison, rates in (
+            ("firewall", "lookup_timing", (400, 1400, 4000)),
+            ("just_tx", "lookup_timing", (1400,)),
+            ("just_tx", "tx_copy", (1400, 1600, 2000, 2400)),
+        )
+        for rate in rates for repeat in range(1, 4)
+    }
+    if slots.keys() != expected:
+        raise ValueError("Diagnostic pairs do not cover the planned conditions")
+    output = []
+    for (mode, experiment, field, rate, repeat), runs in sorted(slots.items()):
+        if runs.keys() != {False, True}:
+            raise ValueError(f"Missing paired arm for {experiment}/{field}/{rate}/{repeat}")
+        control, treatment = runs[False], runs[True]
+        same_condition = all(
+            {k: v for k, v in row["condition"].items() if k != field}
+            == {k: v for k, v in control["condition"].items() if k != field}
+            for row in (control, treatment)
+        )
+        if not same_condition or control["boot_id"] != treatment["boot_id"]:
+            raise ValueError(f"Paired identity differs for {experiment}/{field}/{rate}/{repeat}")
+        lval, rval = [arm_values(row) for row in (control, treatment)]
+        delta = {
+            name: rval[name] - lval[name] if lval[name] is not None and rval[name] is not None else None
+            for name in lval.keys() & rval.keys()
+        }
+        output.append({
+            "mode": mode, "experiment": experiment, "comparison": field, "pps": rate, "repeat": repeat,
+            "control": {"run_id": control["run_id"], "values": lval},
+            "treatment": {"run_id": treatment["run_id"], "values": rval},
+            "treatment_minus_control": delta,
+        })
+    return output
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("readback", type=Path)
     parser.add_argument("figure", type=Path)
     parser.add_argument("decoded", type=Path)
+    parser.add_argument("--samples", type=Path, nargs="+", help="Recompute rates from packet samples")
+    parser.add_argument("--pairs", type=Path, help="Write the paired differences by condition")
     args = parser.parse_args()
-    rows = [json.loads(line) for line in args.readback.read_text().splitlines()]
+    rows = list(json_lines(args.readback))
+    if args.samples:
+        arms = {row["run_id"]: row for row in rows if row["status"] == "complete"}
+        for path in args.samples:
+            for sample in json_lines(path):
+                if sample["status"] != "complete":
+                    continue
+                arm = arms.pop(sample["run_id"])
+                if (arm["condition"], arm["mode"], arm["boot_id"]) != (
+                    sample["condition"], sample["mode"], sample["boot_id"]
+                ):
+                    raise ValueError(f"Diagnostic sample identity differs for {sample['run_id']}")
+                derived = derive(sample)
+                check_summary(sample, derived)
+                arm["observation"]["result"] = derived
+        if arms:
+            raise ValueError(f"Missing samples for diagnostic arms {list(arms)}")
     for row in rows:
         if row["report"] is not None:
             row["decoded"] = decode_report(row.pop("report"))
         if row["condition"].get("clock_probe") is not None:
             row["clock_calibration"] = clock_probe(row["condition"]["clock_probe"])
     args.decoded.write_text(json.dumps(rows, indent=2) + "\n")
+    if args.pairs:
+        args.pairs.write_text(json.dumps(paired_differences(rows), indent=2, sort_keys=True) + "\n")
     paired_tx(rows, args.figure)

@@ -7,6 +7,7 @@ from pathlib import Path
 from statistics import mean, stdev
 
 from plot import STYLES, plt
+from sample_data import json_lines, one_exb2_run
 
 GRID = {
     "noop": (0,),
@@ -23,32 +24,39 @@ GRID = {
 def read_runs(path):
     slots = defaultdict(list)
     inputs = defaultdict(set)
-    for line in path.read_text().splitlines():
-        row = json.loads(line)
+    seen = set()
+    for row in json_lines(path):
+        if row["run_id"] in seen:
+            raise ValueError(f"Repeated scale run {row['run_id']}")
+        seen.add(row["run_id"])
         if row["sampling"] != "scale" or row["status"] != "complete":
             continue
         mode, workload, size, repeat = (row[key] for key in ("mode", "workload", "n", "repeat"))
         if size not in GRID[workload] or mode not in STYLES or repeat not in (1, 2, 3):
             raise ValueError(f"Extra scale condition in {row['run_id']}")
-        batches = row["batches"]
-        if len(batches) != 5 or not all(
-            b["sample_index"] == i and b["qualified"] and b["status"] == 0
-            and b["completed_rounds"] == 3 and b["actual_sha256"] == b["expected_sha256"]
-            and b["return"] == (0 if mode == "hal" else 2)
-            for i, b in enumerate(batches)
-        ):
-            raise ValueError(f"Incomplete successful scale run {row['run_id']}")
-        for b in batches:
-            inputs[workload, size].add((b["input_sha256"], b["expected_sha256"]))
-        slots[mode, workload, size, repeat].append(mean(
-            (b["end_tick"] - b["begin_tick"]) * 1e6 / (b["clock_hz"] * b["completed_rounds"])
-            for b in batches
-        ))
+        run = one_exb2_run(row, 5)
+        inputs[workload, size].add((run["input_sha256"], run["expected_sha256"]))
+        slots[mode, workload, size, repeat].append(run)
     if any(len(identities) != 1 for identities in inputs.values()):
         raise ValueError("Scale inputs or expected outputs differ across repeats or modes")
     if any(len(runs) != 1 for runs in slots.values()):
         raise ValueError("Scale readback contains duplicate qualified repeats")
     return slots
+
+
+def scale_table(slots):
+    rows = []
+    for workload, sizes in GRID.items():
+        for size in sizes:
+            for mode in STYLES:
+                runs = [run for repeat in (1, 2, 3)
+                        for run in slots.get((mode, workload, size, repeat), ())]
+                if len(runs) != 3:
+                    raise ValueError(f"Missing scale repeats for {mode}/{workload}/{size}")
+                values = [run["us_per_round"] for run in runs]
+                rows.append({"mode": mode, "workload": workload, "n": size, "runs": runs,
+                             "mean_us_per_round": mean(values), "sample_sd_us_per_round": stdev(values)})
+    return rows
 
 
 def plot_scale(slots, output):
@@ -62,7 +70,7 @@ def plot_scale(slots, output):
         intervals = []
         for mode_index, (mode, (color, marker)) in enumerate(STYLES.items()):
             runs = [
-                [slots[mode, workload, size, repeat][0] for repeat in (1, 2, 3)
+                [slots[mode, workload, size, repeat][0]["us_per_round"] for repeat in (1, 2, 3)
                  if (mode, workload, size, repeat) in slots]
                 for size in sizes
             ]
@@ -108,5 +116,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("readback", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--table", type=Path, help="Write the exact run and point values")
     args = parser.parse_args()
-    plot_scale(read_runs(args.readback), args.output)
+    runs = read_runs(args.readback)
+    if args.table:
+        args.table.write_text(json.dumps(scale_table(runs), indent=2) + "\n")
+    plot_scale(runs, args.output)

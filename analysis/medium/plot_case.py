@@ -51,7 +51,7 @@ def captured_emissions(data, submitted):
     return seen
 
 
-def plot_case(data, output):
+def plot_case(data, output, table=None):
     run = data["run_id"]
     switch = data["switch"]
     packets = data["packets"]
@@ -84,7 +84,7 @@ def plot_case(data, output):
             "reply_without_captured_emission": len(replies - emissions),
             "submitted_without_wire_observation": len(sends.keys() - emissions - replies),
         }
-    print(json.dumps({
+    measurements = {
         "run_id": run,
         "submitted": len(sends),
         "unique_replies": len(replies),
@@ -100,11 +100,23 @@ def plot_case(data, output):
         "median_observed_probe_gap_us": median(probe_interval_us),
         "max_observed_probe_gap_us": max_probe_gap_us,
         "pcap_reply_gap_ns": reply_gap_ns,
+        "last_valid_a": {"seq": last_a["seq"], "record_index": last_a["record_index"],
+                         "pcap_ns": packet_ns(last_a)},
+        "first_valid_b": {"seq": first_b["seq"], "record_index": first_b["record_index"],
+                          "pcap_ns": first_b_ns},
         "reply_gap_minus_one_probe_gap_ns": max(0, reply_gap_ns - round(1000 * max_probe_gap_us)),
         "uncertainty": "The reply gap includes probe spacing, Wi-Fi delay, and any unrelated losses.",
         "dut_publish_ticks": switch["publish_ticks"],
         "dut_control_ticks": switch["dut_end_tick"] - switch["dut_begin_tick"],
-    }))
+    }
+    print(json.dumps(measurements))
+    if table:
+        table.write_text(json.dumps({
+            **measurements,
+            "missing_sequences": sorted(sends.keys() - replies),
+            "probe_intervals_us": probe_interval_us,
+            "dut_events": events,
+        }, indent=2) + "\n")
 
     def packet_ms(packet):
         return (packet_ns(packet) - first_b_ns) / 10**6
@@ -150,9 +162,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--table", type=Path, help="Write the Case observations and events")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
-    plot_case(json.loads(args.input.read_text()), args.output)
+    plot_case(json.loads(args.input.read_text()), args.output, args.table)
 
 
 if __name__ == "__main__":

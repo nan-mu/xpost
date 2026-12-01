@@ -44,7 +44,7 @@ WITH attempt AS (
 SELECT jsonb_build_object(
   'run_id',r.run_id,'revision',r.xpost_commit,'release',r.libbpf_commit,
   'protocol',r.protocol_version,'phase',r.phase,'variant',r.variant,'seed',r.seed,
-  'config',to_jsonb(cfg)-'config_id',
+  'config_id',r.config_id,'condition_id',r.condition_id,'config',to_jsonb(cfg)-'config_id',
   'hal_build',r.parameters->'hal_build',
   'deployment',r.parameters->'deployment','deployment_boot',r.parameters->'deployment_boot','plan_id',r.parameters->'exb2_plan_id','campaign_id',r.parameters->'medium_id',
   'workload',r.parameters->>'workload','n',r.parameters->'n',
@@ -52,9 +52,11 @@ SELECT jsonb_build_object(
   'mode',r.mode,'repeat',r.repeat_no,'boot_id',r.boot_id,'status',r.status,'issues',r.issues,
   'dut_windows',coalesce(w.windows,'[]'::jsonb),
   'artifacts',a.data,'batches',coalesce((SELECT jsonb_agg(jsonb_build_object(
-    'sample_index',b.sample_index,'clock_hz',k.tick_hz,'tick_bits',k.tick_bits,'clock_boot',k.boot_id,
+    'sample_index',b.sample_index,'clock_id',b.clock_id,'clock_hz',k.tick_hz,
+    'tick_bits',k.tick_bits,'clock_boot',k.boot_id,
     'begin_tick',b.begin_tick,'end_tick',b.end_tick,'completed_rounds',b.completed_iterations,
-    'return',b.execution_return,'status',b.status,'qualified',b.qualified,
+    'return',b.execution_return,'status',b.status,'result',b.result,'digest',b.digest,
+    'result_ok',b.result_ok,'qualified',b.qualified,
     'input_sha256',encode(sha256(b.input_bytes),'hex'),
     'expected_sha256',encode(sha256(b.expected_bytes),'hex'),
     'actual_sha256',encode(sha256(b.actual_bytes),'hex')
