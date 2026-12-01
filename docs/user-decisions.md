@@ -305,3 +305,11 @@ Keep preflight and resume read-only.
 
 Reason. The maintainer commissioned fresh results from one producer release in `mcp/xpost:pr48`.
 The earlier v0.1.1, v0.1.2, seven-workload, and 630-attempt selections describe historical runs.
+
+## 2026-12-01 PR 48 experiment validation
+
+Skip the remaining disposable-database table recovery tests.
+Use new experiment IDs for the real rerun.
+Validate the persisted results of each experiment.
+
+Reason. The maintainer chose to proceed with experiment validation.
