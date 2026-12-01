@@ -68,6 +68,24 @@ attempt AS (
   FROM release.bench_run r JOIN release.bench_condition c USING(condition_id)
   WHERE r.phase='formal' AND c.parameters->>'medium_id'=:'campaign'
 ),
+exec_config AS (
+  SELECT 'hal' AS mode, config_id, condition_id, profile_hash FROM release.hal_exec_bench_config
+  UNION ALL SELECT 'aot', config_id, condition_id, profile_hash FROM release.aot_exec_bench_config
+  UNION ALL SELECT 'jit', config_id, condition_id, profile_hash FROM release.jit_exec_bench_config
+  UNION ALL SELECT 'rbpf', config_id, condition_id, profile_hash FROM release.rbpf_exec_bench_config
+),
+trace_data AS (
+  SELECT * FROM release.hal_just_tx_trace_data
+  UNION ALL SELECT * FROM release.aot_just_tx_trace_data
+  UNION ALL SELECT * FROM release.jit_just_tx_trace_data
+  UNION ALL SELECT * FROM release.rbpf_just_tx_trace_data
+),
+probe_result AS (
+  SELECT * FROM release.hal_probe_result
+  UNION ALL SELECT * FROM release.aot_probe_result
+  UNION ALL SELECT * FROM release.jit_probe_result
+  UNION ALL SELECT * FROM release.rbpf_probe_result
+),
 batch AS (
   SELECT * FROM release.hal_exec_batch WHERE run_id IN (SELECT run_id FROM attempt)
   UNION ALL SELECT * FROM release.aot_exec_batch WHERE run_id IN (SELECT run_id FROM attempt)
@@ -92,10 +110,28 @@ batch_fact AS (
 evidence AS MATERIALIZED (
   SELECT a.run_id, a.key, a.status, a.retry_of, a.mode, a.xpost_commit, a.libbpf_commit,
     a.issues, a.boot_id, bf.batches, bf.rounds, bf.us_per_round,
-    a.identity->>'firmware_sha256' AS firmware_sha256,
+    a.condition_id, a.config_id,
+    mk.identity->>'firmware_sha256' AS firmware_sha256,
+    cfg.profile_hash AS configured_firmware_sha256,
+    a.parameters->'hal_build' AS hal_build,
+    a.parameters->'deployment' AS deployment,
+    a.parameters->>'deployment_boot' AS deployment_boot,
+    CASE WHEN a.experiment='exec_bench' THEN ARRAY(
+      SELECT link.artifact_id FROM release.bench_run_artifact link
+      WHERE link.run_id=a.run_id AND link.role='metrics_wire'
+      ORDER BY link.artifact_id
+    ) END AS metrics_wire_artifact_ids,
     a.identity->>'container_sha256' AS container_sha256,
     a.identity#>>'{deployment,asset_sha256}' AS archive_sha256,
     a.identity#>>'{deployment,member}' AS release_member,
+    CASE
+      WHEN a.experiment='exec_bench' AND cfg.profile_hash IS DISTINCT FROM mk.identity->>'firmware_sha256'
+        THEN 'firmware hash mismatch'
+      WHEN a.experiment='just_tx' AND a.variant='trace' AND NOT proof.trace
+        THEN 'invalid or missing Just TX device Trace'
+      WHEN a.experiment='just_tx' AND a.variant='trace' AND NOT proof.reply
+        THEN 'missing valid Just TX Trace reply'
+    END AS evidence_error,
     (m.volume=s.volume
       AND m.release_commit='917cceb77ec0016820a0b0092916873111004022'
       AND a.protocol_version=m.protocol AND a.xpost_commit=m.revision
@@ -114,6 +150,7 @@ evidence AS MATERIALIZED (
       )
     ) AND CASE a.experiment
       WHEN 'exec_bench' THEN bf.batches=s.batches AND bf.rounds=s.batches*3 AND bf.all_qualified
+        AND cfg.profile_hash=mk.identity->>'firmware_sha256'
         AND (a.mode='hal' OR (a.parameters->>'deployment_boot'=a.boot_id::text
           AND a.parameters->'deployment'=a.identity->'deployment'))
       WHEN 'case' THEN EXISTS (
@@ -172,7 +209,7 @@ evidence AS MATERIALIZED (
           AND substring(f.payload FROM 1 FOR 4)=decode('4a545831','hex')
           AND substring(f.payload FROM 9 FOR 16)=uuid_send(a.run_id)
           AND substring(raw.original_bytes FROM (f.file_offset+59)::int FOR 40)=f.payload
-      )
+      ) AND (a.variant='metrics' OR (proof.trace AND proof.reply))
       ELSE EXISTS (SELECT 1 FROM release.bench_send_attempt p WHERE p.run_id=a.run_id AND p.submitted)
         AND EXISTS (SELECT 1 FROM release.bench_run_artifact p WHERE p.run_id=a.run_id
           AND p.role=CASE a.variant WHEN 'trace' THEN 'network_trace' ELSE 'network_metrics' END)
@@ -181,6 +218,107 @@ evidence AS MATERIALIZED (
     END) AS qualified
   FROM attempt a LEFT JOIN manifest_header m ON true
   LEFT JOIN manifest_key mk USING(stage,key) LEFT JOIN batch_fact bf USING(run_id)
+  LEFT JOIN exec_config cfg ON a.experiment='exec_bench' AND cfg.mode=a.mode
+    AND cfg.config_id=a.config_id AND cfg.condition_id=a.condition_id
+  CROSS JOIN LATERAL (
+    SELECT
+      CASE WHEN a.experiment='just_tx' AND a.variant='trace' THEN EXISTS (
+        SELECT 1 FROM trace_data t
+        JOIN release.bench_clock clk USING(run_id,clock_id)
+        JOIN release.bench_run_artifact link ON link.run_id=t.run_id
+          AND link.role='network_trace' AND link.artifact_id=t.raw_artifact_id
+        JOIN release.bench_artifact raw ON raw.artifact_id=link.artifact_id
+        WHERE t.run_id=a.run_id AND t.mode=a.mode AND t.config_id=a.config_id
+          AND t.boot_id=a.boot_id AND clk.boot_id=a.boot_id AND clk.domain='dut'
+          AND clk.tick_hz=1000000 AND clk.tick_bits=64
+          AND t.dictionary_version=4 AND t.complete AND t.qualified AND t.dropped=0 AND t.flags=0
+          AND t.result_checked AND t.result_ok AND raw.role='network_trace'
+          AND t.written=CASE a.mode WHEN 'hal' THEN 3 ELSE 8 END
+          AND raw.size_bytes=57+40*t.written AND raw.sha256=encode(sha256(raw.original_bytes),'hex')
+          AND substring(raw.original_bytes FROM 1 FOR 4)=decode('01000400','hex')
+          AND substring(raw.original_bytes FROM 5 FOR 16)=uuid_send(a.run_id)
+          AND substring(raw.original_bytes FROM 33 FOR 9)=decode('40420f000000000040','hex')
+          AND substring(raw.original_bytes FROM 50 FOR 8)=decode('0000000000000000','hex')
+          -- Header fields use little-endian bytes.
+          AND NOT EXISTS (
+            SELECT 1 FROM (VALUES (21,4,t.epoch::numeric), (25,8,t.boot_id::numeric),
+                                  (42,4,t.capacity::numeric), (46,4,t.written::numeric))
+              AS field(start_pos, size, value)
+            WHERE field.value>=256::numeric^field.size OR
+              substring(raw.original_bytes FROM field.start_pos FOR field.size)<>(
+                SELECT decode(string_agg(lpad(to_hex(mod(div(field.value,256::numeric^i),256)::int),2,'0'),
+                                         '' ORDER BY i),'hex')
+                FROM generate_series(0,field.size-1) i
+              )
+          )
+          AND NOT EXISTS (
+            SELECT 1 FROM (
+              SELECT e.id, e.ordinal,
+                substring(raw.original_bytes FROM (58+40*(e.ordinal-1))::int FOR 40) AS bytes,
+                tick.hex < lag(tick.hex) OVER (ORDER BY e.ordinal) AS clock_regressed
+              FROM unnest(CASE a.mode WHEN 'hal' THEN ARRAY[15,21,18]
+                     ELSE ARRAY[1,2,36,37,5,28,27,23] END) WITH ORDINALITY AS e(id,ordinal)
+              CROSS JOIN LATERAL (
+                SELECT string_agg(encode(substring(raw.original_bytes
+                    FROM (66+40*(e.ordinal-1)+i)::int FOR 1),'hex'), '' ORDER BY i DESC) AS hex
+                FROM generate_series(0,7) i
+              ) tick
+            ) event
+            WHERE encode(substring(event.bytes FROM 1 FOR 8),'hex') <>
+                lpad(to_hex(event.ordinal-1),2,'0') || '000000' ||
+                lpad(to_hex(event.id),2,'0') || '0003' || CASE a.mode WHEN 'hal' THEN '02' ELSE '01' END
+              OR substring(event.bytes FROM 17 FOR 16)<>decode('01000000000000000000000000000000','hex')
+              OR (event.id IN (36,37) AND
+                substring(event.bytes FROM 33 FOR 8)<>decode('0100000000000000','hex'))
+              OR event.clock_regressed
+          )
+      ) ELSE false END AS trace,
+      CASE WHEN a.experiment='just_tx' AND a.variant='trace' THEN EXISTS (
+        SELECT 1 FROM probe_result q
+        JOIN release.bench_analysis qa USING(analysis_id,run_id)
+        JOIN release.bench_send_attempt s USING(run_id,seq)
+        JOIN release.bench_capture tx ON tx.capture_id=q.tx_capture_id AND tx.run_id=q.run_id
+        JOIN release.bench_capture rx ON rx.capture_id=q.rx_capture_id AND rx.run_id=q.run_id
+        JOIN release.bench_packet_fact sent ON sent.capture_id=tx.capture_id
+          AND sent.record_index=q.tx_record_index
+        JOIN release.bench_packet_fact got ON got.capture_id=rx.capture_id
+          AND got.record_index=q.rx_record_index
+        JOIN release.bench_clock clk ON clk.run_id=tx.run_id AND clk.clock_id=tx.clock_id
+        JOIN release.bench_artifact pcap ON pcap.artifact_id=tx.artifact_id
+        WHERE q.mode=a.mode AND q.run_id=a.run_id AND q.seq=1 AND q.qualified
+          AND q.returned AND s.submitted AND qa.qualified
+          AND NOT EXISTS (
+            SELECT 1 FROM release.bench_analysis newer WHERE newer.run_id=qa.run_id
+              AND newer.source_digest=qa.source_digest AND newer.created_at>=qa.created_at
+              AND newer.analysis_id<>qa.analysis_id
+              AND newer.issues @> jsonb_build_array(jsonb_build_object('supersedes_analysis_id',qa.analysis_id))
+          )
+          AND 1=(SELECT count(*) FROM release.bench_send_attempt p WHERE p.run_id=a.run_id AND p.submitted)
+          AND tx.direction='tx' AND rx.direction='rx' AND tx.clock_id=rx.clock_id
+          AND tx.artifact_id=rx.artifact_id AND clk.domain='host_pcap' AND clk.tick_bits=64
+          AND pcap.role='network_pcap' AND pcap.sha256=encode(sha256(pcap.original_bytes),'hex')
+          AND tx.precision=clk.tick_hz AND rx.precision=clk.tick_hz
+          AND sent.observed_uuid=a.run_id AND got.observed_uuid=a.run_id
+          AND sent.seq=q.seq AND got.seq=q.seq AND sent.file_offset<>got.file_offset
+          AND sent.record_index<>got.record_index AND sent.parse_status='ok' AND got.parse_status='ok'
+          AND sent.identity_ok AND sent.payload_ok AND got.identity_ok AND got.payload_ok
+          AND sent.timestamp_hz=clk.tick_hz AND got.timestamp_hz=clk.tick_hz
+          AND sent.captured_len=sent.original_len AND sent.captured_len=82
+          AND got.captured_len=got.original_len AND got.captured_len=82
+          AND q.rtt_ns=((got.ts_sec::numeric-sent.ts_sec)*clk.tick_hz
+              +got.ts_subsec-sent.ts_subsec)*(1000000000/clk.tick_hz)
+          AND octet_length(s.payload)=40
+          AND substring(s.payload FROM 1 FOR 8)=decode('4a54583101000020','hex')
+          AND substring(s.payload FROM 9 FOR 16)=uuid_send(a.run_id)
+          AND substring(s.payload FROM 25 FOR 8)=int8send(q.seq)
+          -- Skip the 16-byte pcap record header to read the Ethernet addresses.
+          AND substring(pcap.original_bytes FROM (got.file_offset+17)::int FOR 12)=
+              substring(pcap.original_bytes FROM (sent.file_offset+23)::int FOR 6) ||
+              substring(pcap.original_bytes FROM (sent.file_offset+17)::int FOR 6)
+          AND substring(pcap.original_bytes FROM (sent.file_offset+59)::int FOR 40)=s.payload
+          AND substring(pcap.original_bytes FROM (got.file_offset+59)::int FOR 40)=s.payload
+      ) ELSE false END AS reply
+  ) proof
   CROSS JOIN sampling s
 )
 SELECT jsonb_build_object(

@@ -798,6 +798,7 @@ struct Reconciliation {
     duplicate: Vec<String>,
     extra: Vec<String>,
     incompatible: Vec<Incompatible>,
+    rejected_evidence: Vec<EvidenceRejection>,
     status_counts: BTreeMap<String, usize>,
     accepted_run_ids: BTreeMap<String, Uuid>,
 }
@@ -829,6 +830,13 @@ struct Incompatible {
     run_id: Uuid,
 }
 
+#[derive(Serialize)]
+struct EvidenceRejection {
+    key: String,
+    run_id: Uuid,
+    reason: String,
+}
+
 async fn reconcile(
     db: &Client,
     medium_id: Uuid,
@@ -842,6 +850,7 @@ async fn reconcile(
     let mut duplicate = Vec::new();
     let mut extra = Vec::new();
     let mut incompatible = Vec::new();
+    let mut rejected_evidence = Vec::new();
     let mut terminal = BTreeSet::new();
     let stage = identities.values().next().context("empty campaign plan")?["stage"].clone();
     for row in rows {
@@ -878,6 +887,12 @@ async fn reconcile(
                     duplicate.push(key.clone());
                 }
                 accepted_run_ids.insert(key, row.get(6));
+            } else if let Some(reason) = row_evidence_error(&row) {
+                rejected_evidence.push(EvidenceRejection {
+                    key,
+                    run_id: row.get(6),
+                    reason: reason.to_owned(),
+                });
             }
         }
     }
@@ -890,6 +905,7 @@ async fn reconcile(
         duplicate,
         extra,
         incompatible,
+        rejected_evidence,
         status_counts,
         accepted_run_ids,
     })
@@ -907,6 +923,7 @@ async fn attempt_rows(
             SELECT 1 FROM release.{mode}_exec_bench_metrics_data d
             JOIN release.{mode}_exec_bench_config cfg USING (config_id)
             WHERE d.run_id = r.run_id AND d.qualified
+              AND cfg.config_id = r.config_id AND cfg.condition_id = r.condition_id
               AND cfg.samples_per_run = CASE c.parameters#>>'{{medium_identity,volume}}'
                  WHEN 'all' THEN 100 WHEN 'medium' THEN 1 END
               AND d.batches_expected = cfg.samples_per_run
@@ -922,8 +939,37 @@ async fn attempt_rows(
             )
         })
         .join(" ");
+    let exec_profile = MODES
+        .map(|mode| {
+            format!(
+                "WHEN '{mode}' THEN (
+                SELECT cfg.profile_hash FROM release.{mode}_exec_bench_config cfg
+                WHERE cfg.config_id=r.config_id AND cfg.condition_id=r.condition_id
+            )"
+            )
+        })
+        .join(" ");
+    let trace_tables = MODES
+        .map(|mode| {
+            format!(
+                "SELECT mode,run_id,config_id,epoch,dictionary_version,boot_id,
+            clock_id,capacity,written,dropped,flags,complete,result_checked,result_ok,
+            raw_artifact_id,qualified FROM release.{mode}_just_tx_trace_data"
+            )
+        })
+        .join(" UNION ALL ");
+    let probe_tables = MODES
+        .map(|mode| {
+            format!(
+                "SELECT mode,run_id,analysis_id,seq,returned,tx_capture_id,
+            tx_record_index,rx_capture_id,rx_record_index,rtt_ns,qualified
+            FROM release.{mode}_probe_result"
+            )
+        })
+        .join(" UNION ALL ");
     let sql = format!(
-        "SELECT r.experiment,r.mode,r.variant,r.repeat_no,r.status,c.parameters,r.run_id,r.plan_order,
+        "WITH trace_data AS ({trace_tables}), probe_result AS ({probe_tables})
+        SELECT r.experiment,r.mode,r.variant,r.repeat_no,r.status,c.parameters,r.run_id,r.plan_order,
         COALESCE((SELECT CASE WHEN count(*)=1 THEN bool_and(a.qualified AND
             (r.status <> 'inconclusive' OR EXISTS (
                 SELECT 1 FROM release.bench_analysis previous
@@ -991,8 +1037,72 @@ async fn attempt_rows(
             JOIN release.aot_case_event e USING(run_id)
             WHERE s.run_id=r.run_id AND s.boot_unchanged AND t.complete AND t.boot_id=r.boot_id
                 AND e.source='dut' AND e.event_id=4 AND e.kind='end'
-                AND e.arg0=s.target_slot AND e.arg1=s.target_generation) AS case_publish_resolved
+                AND e.arg0=s.target_slot AND e.arg1=s.target_generation) AS case_publish_resolved,
+        CASE WHEN r.experiment='exec_bench' AND c.parameters#>>'{{medium_identity,firmware_sha256}}'
+            IS DISTINCT FROM (CASE r.mode {exec_profile} END)
+            THEN 'firmware hash mismatch' END AS evidence_error,
+        trace.original_bytes, trace.epoch, trace.boot_id, trace.capacity,
+        CASE WHEN r.experiment='just_tx' AND r.variant='trace' THEN EXISTS (
+            SELECT 1 FROM probe_result q
+            JOIN release.bench_analysis a USING (analysis_id,run_id)
+            JOIN release.bench_send_attempt s USING (run_id,seq)
+            JOIN release.bench_capture tx ON tx.capture_id=q.tx_capture_id AND tx.run_id=q.run_id
+            JOIN release.bench_capture rx ON rx.capture_id=q.rx_capture_id AND rx.run_id=q.run_id
+            JOIN release.bench_packet_fact sent ON sent.capture_id=tx.capture_id
+                AND sent.record_index=q.tx_record_index
+            JOIN release.bench_packet_fact got ON got.capture_id=rx.capture_id
+                AND got.record_index=q.rx_record_index
+            JOIN release.bench_clock clk ON clk.run_id=tx.run_id AND clk.clock_id=tx.clock_id
+            JOIN release.bench_artifact pcap ON pcap.artifact_id=tx.artifact_id
+            WHERE q.mode=r.mode AND q.run_id=r.run_id AND q.seq=1 AND q.qualified
+              AND q.returned AND s.submitted AND a.qualified
+              AND NOT EXISTS (
+                SELECT 1 FROM release.bench_analysis newer
+                WHERE newer.run_id=a.run_id AND newer.source_digest=a.source_digest
+                  AND newer.created_at>=a.created_at AND newer.analysis_id<>a.analysis_id
+                  AND newer.issues @> jsonb_build_array(jsonb_build_object('supersedes_analysis_id',a.analysis_id))
+              )
+              AND 1=(SELECT count(*) FROM release.bench_send_attempt p WHERE p.run_id=r.run_id AND p.submitted)
+              AND tx.direction='tx' AND rx.direction='rx' AND tx.clock_id=rx.clock_id
+              AND tx.artifact_id=rx.artifact_id AND clk.domain='host_pcap' AND clk.tick_bits=64
+              AND pcap.role='network_pcap' AND pcap.sha256=encode(sha256(pcap.original_bytes),'hex')
+              AND tx.precision=clk.tick_hz AND rx.precision=clk.tick_hz
+              AND sent.observed_uuid=r.run_id AND got.observed_uuid=r.run_id
+              AND sent.seq=q.seq AND got.seq=q.seq AND sent.file_offset<>got.file_offset
+              AND sent.record_index<>got.record_index AND sent.parse_status='ok' AND got.parse_status='ok'
+              AND sent.identity_ok AND sent.payload_ok AND got.identity_ok AND got.payload_ok
+              AND sent.timestamp_hz=clk.tick_hz AND got.timestamp_hz=clk.tick_hz
+              AND sent.captured_len=sent.original_len AND sent.captured_len=82
+              AND got.captured_len=got.original_len AND got.captured_len=82
+              AND q.rtt_ns=((got.ts_sec::numeric-sent.ts_sec)*clk.tick_hz
+                  +got.ts_subsec-sent.ts_subsec)*(1000000000/clk.tick_hz)
+              AND octet_length(s.payload)=40
+              AND substring(s.payload FROM 1 FOR 8)=decode('4a54583101000020','hex')
+              AND substring(s.payload FROM 9 FOR 16)=uuid_send(r.run_id)
+              AND substring(s.payload FROM 25 FOR 8)=int8send(q.seq)
+              AND substring(pcap.original_bytes FROM (got.file_offset+17)::int FOR 12)=
+                  substring(pcap.original_bytes FROM (sent.file_offset+23)::int FOR 6) ||
+                  substring(pcap.original_bytes FROM (sent.file_offset+17)::int FOR 6)
+              AND substring(pcap.original_bytes FROM (sent.file_offset+59)::int FOR 40)=s.payload
+              AND substring(pcap.original_bytes FROM (got.file_offset+59)::int FOR 40)=s.payload
+        ) ELSE false END AS trace_reply
         FROM release.bench_run r JOIN release.bench_condition c USING(condition_id)
+        LEFT JOIN LATERAL (
+            SELECT raw.original_bytes,t.epoch,t.boot_id::text AS boot_id,t.capacity
+            FROM trace_data t
+            JOIN release.bench_clock clk USING(run_id,clock_id)
+            JOIN release.bench_run_artifact link ON link.run_id=t.run_id
+                AND link.artifact_id=t.raw_artifact_id AND link.role='network_trace'
+            JOIN release.bench_artifact raw ON raw.artifact_id=t.raw_artifact_id
+            WHERE r.experiment='just_tx' AND r.variant='trace'
+              AND t.run_id=r.run_id AND t.config_id=r.config_id AND t.mode=r.mode
+              AND t.boot_id=r.boot_id AND clk.boot_id=r.boot_id AND clk.domain='dut'
+              AND clk.tick_hz=1000000 AND clk.tick_bits=64
+              AND t.dictionary_version=4 AND t.complete AND t.qualified AND t.dropped=0 AND t.flags=0
+              AND t.result_checked AND t.result_ok AND raw.role='network_trace'
+              AND t.written=CASE r.mode WHEN 'hal' THEN 3 ELSE 8 END
+              AND raw.size_bytes=57+40*t.written AND raw.sha256=encode(sha256(raw.original_bytes),'hex')
+        ) trace ON true
         WHERE r.phase='formal' AND c.parameters->>'medium_id'=$1
         ORDER BY r.plan_order");
     Ok(db.query(&sql, &[&campaign.to_string()]).await?)
@@ -1002,7 +1112,36 @@ fn row_qualified(row: &tokio_postgres::Row, parameters: &Value) -> bool {
     row.get::<_, bool>(8)
         && row_identity_matches(row, parameters)
         && (parameters["medium_identity"]["protocol"].is_null()
-            || row.get::<_, Option<bool>>(14) == Some(true))
+            || (row.get::<_, Option<bool>>(14) == Some(true) && row_evidence_error(row).is_none()))
+}
+
+fn row_evidence_error(row: &tokio_postgres::Row) -> Option<&str> {
+    if row.get::<_, &str>(0) == "just_tx" && row.get::<_, &str>(2) == "trace" {
+        let bytes: Option<&[u8]> = row.get(17);
+        let trace_valid = bytes.is_some_and(|bytes| {
+            let Ok(epoch) = u32::try_from(row.get::<_, i64>(18)) else {
+                return false;
+            };
+            let Ok(boot) = row.get::<_, &str>(19).parse() else {
+                return false;
+            };
+            super::medium_network::proves_stored_just_tx_path(
+                bytes,
+                row.get(6),
+                epoch,
+                boot,
+                row.get(20),
+                row.get::<_, &str>(1) == "hal",
+            )
+        });
+        if !trace_valid {
+            return Some("invalid or missing Just TX device Trace");
+        }
+        if !row.get::<_, bool>(21) {
+            return Some("missing valid Just TX Trace reply");
+        }
+    }
+    row.get(16)
 }
 
 fn row_identity_matches(row: &tokio_postgres::Row, parameters: &Value) -> bool {
@@ -1508,6 +1647,7 @@ mod tests {
             duplicate: vec![],
             extra: vec![],
             incompatible: vec![],
+            rejected_evidence: vec![],
             status_counts: Default::default(),
             accepted_run_ids: ["exec_bench", "firewall", "just_tx", "just_drop"]
                 .into_iter()
@@ -1549,6 +1689,7 @@ mod tests {
                 key: key.into(),
                 run_id: incompatible_run,
             }],
+            rejected_evidence: vec![],
             status_counts: Default::default(),
             accepted_run_ids: [(key.to_owned(), Uuid::new_v4())].into(),
         };
@@ -1644,6 +1785,70 @@ mod tests {
             .collect::<Vec<_>>();
         assert_eq!(accepted, [false, true]);
         tx.rollback().await?;
+        Ok(())
+    }
+
+    #[tokio::test]
+    #[ignore = "requires the disposable PostgreSQL acceptance fixture"]
+    async fn full_reconciliation_reads_persisted_acceptance_evidence() -> anyhow::Result<()> {
+        use super::{BTreeMap, BTreeSet, Uuid, Value};
+        use serde::Deserialize;
+
+        #[derive(Deserialize)]
+        struct Fixture {
+            campaign: Uuid,
+            key: String,
+            identity: Value,
+            run_id: Uuid,
+            accepted: bool,
+            evidence_error: Option<String>,
+        }
+
+        let path = std::env::var_os("XPOST_ACCEPTANCE_FIXTURES")
+            .expect("set XPOST_ACCEPTANCE_FIXTURES to the generated fixture specification");
+        let fixtures: Vec<Fixture> = serde_json::from_slice(&std::fs::read(path)?)?;
+        assert!(!fixtures.is_empty());
+        let database = crate::db::Database::load_fixture()?;
+        let client = database.connect().await?;
+        let name: String = client
+            .query_one("SELECT current_database()::text", &[])
+            .await?
+            .get(0);
+        assert_eq!(name, "revision_evidence_fixture");
+        for fixture in fixtures {
+            let keys = BTreeSet::from([fixture.key.clone()]);
+            let identities = BTreeMap::from([(fixture.key.clone(), fixture.identity)]);
+            let audit = super::reconcile(&client, fixture.campaign, &keys, &identities).await?;
+            let context = (&fixture.key, fixture.run_id);
+            assert_eq!(
+                audit.completed,
+                usize::from(fixture.accepted),
+                "{context:?}"
+            );
+            assert!(
+                audit.duplicate.is_empty() && audit.extra.is_empty(),
+                "{context:?}"
+            );
+            if fixture.accepted {
+                assert_eq!(
+                    audit.accepted_run_ids.get(&fixture.key),
+                    Some(&fixture.run_id)
+                );
+                assert!(
+                    audit.missing.is_empty() && audit.rejected_evidence.is_empty(),
+                    "{context:?}"
+                );
+            } else {
+                assert_eq!(audit.missing, [fixture.key.clone()]);
+                assert_eq!(audit.rejected_evidence.len(), 1, "{context:?}");
+                let rejection = &audit.rejected_evidence[0];
+                assert_eq!((&rejection.key, rejection.run_id), context);
+                assert_eq!(
+                    Some(rejection.reason.as_str()),
+                    fixture.evidence_error.as_deref()
+                );
+            }
+        }
         Ok(())
     }
 

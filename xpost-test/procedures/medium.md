@@ -275,5 +275,6 @@ Read the grid and the deterministic input generator in [exb2.rs](../common/src/e
 
 Read the accepted campaign mapping with [full-keys.sql](../../analysis/medium/full-keys.sql).
 Read each standalone EXB2 suite with [standalone-exb2.sql](../../analysis/medium/standalone-exb2.sql).
+For XPOST Full, supply the sweep's UUID with `psql -v plan_id=<uuid>`.
 Read untrimmed EXB2 evidence with [exec-batches.sql](../../analysis/medium/exec-batches.sql).
 Retain failed run IDs for transport analysis.

@@ -1196,7 +1196,15 @@ fn analyze(
                 Err(error) => out.issues.push(format!("invalid Metrics: {error:#}")),
             }
         } else {
-            match DutTrace::decode(bytes, run, epoch, boot, arm, freeze, cell.hal()) {
+            match DutTrace::decode(
+                bytes,
+                run,
+                epoch,
+                boot,
+                arm,
+                (freeze.tick, freeze.flags),
+                cell.hal(),
+            ) {
                 Ok(trace) => {
                     if !trace.complete() {
                         out.issues.push("DUT Trace is empty or overflowed".into());
@@ -1440,6 +1448,19 @@ fn analyze_tx(
 const TRACE_DICTIONARY: i32 = 4;
 const HELPER_ENTER: i32 = 36;
 const HELPER_LEAVE: i32 = 37;
+
+pub(super) fn proves_stored_just_tx_path(
+    bytes: &[u8],
+    run: Uuid,
+    epoch: u32,
+    boot: u64,
+    capacity: i32,
+    hal: bool,
+) -> bool {
+    DutTrace::decode(bytes, run, epoch, boot, 0, (u64::MAX, 0), hal).is_ok_and(|trace| {
+        trace.capacity == capacity && trace.proves_path(Workload::Tx, Stimulus::Tagged, hal)
+    })
+}
 const EVENT_NAMES: [&str; 30] = [
     "driver_rx",
     "xdp_run_enter",
@@ -1550,7 +1571,7 @@ impl DutTrace {
         epoch: u32,
         boot: u64,
         arm: u64,
-        freeze: PerfFreeze,
+        (end_tick, freeze_flags): (u64, u32),
         hal: bool,
     ) -> Result<Self> {
         ensure!(bytes.len() >= 57, "short Trace header");
@@ -1581,9 +1602,7 @@ impl DutTrace {
             "invalid Trace extent"
         );
         ensure!(
-            freeze.tick >= arm
-                && flags == i64::from(freeze.flags)
-                && flags == i64::from(dropped > 0),
+            end_tick >= arm && flags == i64::from(freeze_flags) && flags == i64::from(dropped > 0),
             "Trace flags or freeze boundary disagree"
         );
         let mut events = Vec::with_capacity(written);
@@ -1606,7 +1625,7 @@ impl DutTrace {
                 "network Trace requires instant observations"
             );
             ensure!(
-                u32_at(at) as usize == i && (prior..=freeze.tick).contains(&tick),
+                u32_at(at) as usize == i && (prior..=end_tick).contains(&tick),
                 "Trace order"
             );
             prior = tick;

@@ -1,11 +1,17 @@
 -- Supply suite=medium|hal-full|xpost-full, revision=<runner SHA>, and runs=<comma-separated UUIDs>.
+-- For xpost-full, also supply plan_id=<campaign plan UUID>.
 -- Use the terminal run IDs from this sweep. Include retained failed attempts in runs.
+\if :{?plan_id}
+\else
+  \set plan_id ''
+\endif
 BEGIN TRANSACTION READ ONLY;
 
 WITH
 selection AS (
   SELECT :'suite' AS suite, :'revision' AS revision,
     string_to_array(:'runs', ',')::uuid[] AS ids,
+    (CASE WHEN :'suite'='xpost-full' THEN :'plan_id' END)::uuid AS plan_id,
     CASE WHEN :'suite'='medium' THEN 2 ELSE 5 END AS repeats,
     CASE WHEN :'suite'='medium' THEN 1 ELSE 100 END AS batches
 ),
@@ -70,8 +76,11 @@ checked AS (
   SELECT a.key, a.mode, a.status, a.run_id, a.parameters->>'retry_of' AS retry_of,
     a.xpost_commit, a.libbpf_commit, a.boot_id, a.issues, a.profile_hash AS firmware_sha256,
     a.parameters->>'exb2_plan_id' AS plan_id,
+    s.plan_id AS expected_plan_id,
     a.parameters#>>'{deployment,container_sha256}' AS container_sha256,
     f.batches, f.rounds, f.us_per_round,
+    CASE WHEN s.suite='xpost-full' AND a.parameters->>'exb2_plan_id' IS DISTINCT FROM s.plan_id::text
+      THEN 'foreign plan' END AS evidence_error,
     (a.xpost_commit=s.revision AND a.experiment='exec_bench' AND a.variant='metrics'
       AND a.workload=a.parameters->>'workload' AND a.work_param=(a.parameters->>'n')::int
       AND a.samples_per_run=s.batches AND a.profile_hash IS NOT NULL
@@ -85,16 +94,16 @@ checked AS (
         AND a.boot_id::text=a.parameters->>'deployment_boot'
         AND a.parameters#>>'{deployment,program}'=a.parameters->>'workload'
         AND a.parameters#>>'{deployment,firmware_sha256}'=a.profile_hash
-        AND (s.suite='medium' OR EXISTS(
+        AND (s.suite='medium' OR (a.parameters->>'exb2_plan_id'=s.plan_id::text AND EXISTS(
             SELECT 1 FROM release.bench_condition plan
             CROSS JOIN LATERAL jsonb_array_elements(plan.parameters#>'{exb2_full_plan,images}') image
-            WHERE plan.condition_id::text=a.parameters->>'exb2_plan_id'
+            WHERE plan.condition_id=s.plan_id AND plan.experiment='exec_bench'
               AND plan.parameters#>>'{exb2_full_plan,version}'='2'
               AND plan.parameters#>>'{exb2_full_plan,revision}'=s.revision
               AND plan.parameters#>>'{exb2_full_plan,batches}'='100'
               AND plan.parameters#>>'{exb2_full_plan,runs}'='5'
               AND plan.parameters#>>'{exb2_full_plan,rounds}'='3'
-              AND image=a.parameters->'deployment'))
+              AND image=a.parameters->'deployment')))
       END) AS compatible,
     (a.status='complete' AND f.batches=s.batches AND f.rounds=s.batches*3 AND f.qualified) AS qualified
   FROM attempt a CROSS JOIN selection s LEFT JOIN facts f USING(run_id)
