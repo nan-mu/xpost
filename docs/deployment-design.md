@@ -22,12 +22,13 @@ Metrics and Trace are collection variants.
 
 The Agent searches upward from its current directory for `profiles.toml`.
 Use `XPOST_ROOT` to select a workspace. Use `XPOST_PROFILES` to select its profile file.
-The Mac uses authenticated `gh` for release downloads and the system `tar` for 7z members.
-On Linux, the Agent uses `bsdtar`.
-The EXB2 profiles use `curl` to fetch the public v0.1.2 archives.
+The Agent uses `curl` to fetch the public portable release archives.
+The legacy linked release uses authenticated `gh`.
+The Mac uses the system `tar` for 7z archives.
+Linux uses `bsdtar`.
 
 ```toml
-xdp_release = "v0.1.1"
+xdp_release = "v0.1.3"
 
 [[xdp]]
 name = "just_tx"
@@ -43,10 +44,9 @@ For exec, `fw.xdp_image_capacity` sets the limit for the complete cold XDP ELF.
 The SRAM slot has its own payload size limit.
 The two exec firmware profiles use different target directories.
 Their Cargo features select different engines.
-The EXB2 XDP profiles set `release = "v0.1.2"`.
-Their index identifies the released payload and its portable layout.
-For these workloads, the layout starts at zero and has no maps or fixups.
-The Agent builds an XDP ELF from the unchanged payload and the linked slot and helper addresses.
+All active XDP profiles inherit v0.1.3.
+The index identifies the portable payload, layout, and required fixup sites.
+The Agent uses the binder from the pinned producer revision.
 Each prepared identity records the archive, release commit, payload, Firmware ELF, and XDP ELF.
 
 ## Validation and writes
@@ -60,12 +60,14 @@ A cache entry from another release or program cannot replace a missing deploymen
 The Agent reads the target slot and helper from the linked Firmware ELF.
 XPM1, slot sections, the helper symbol, and the selected partition describe the target layout.
 The Agent checks the slot capacity and the cold storage capacity before a write.
-For a native deployment at the same address, it can reuse the published payload.
-For a local alias, it changes the container name and retains the payload and maps.
-For rBPF it can also change the slot metadata. The interpreter resolves map indexes at load.
-The pinned native release archives lack relocation records.
-Case AOT can use slot B when its payload digest and the actual layout match the direct-link evidence.
-For an unmatched native slot or helper, preparation fails with both addresses.
+The binder checks the indexed regions, map placeholders, and fixup encodings.
+It applies native address fixups for the selected slot and helper.
+The Agent verifies that rBPF bytecode stays identical.
+The interpreter resolves map indexes at load.
+For a local alias, the Agent changes the container name and preserves the bound payload and maps.
+Historical profiles can still select the linked v0.1.1 or map-free portable v0.1.2 release.
+Set `XPOST_PROFILES` to the profile file from the original revision when inspecting those deployments.
+Resume a historical plan with its original runner, profile file, and Firmware ELF builds.
 
 The prepared image records the release and final container digests.
 It binds the final bytes to the firmware digest, mode, helper, and target slot.

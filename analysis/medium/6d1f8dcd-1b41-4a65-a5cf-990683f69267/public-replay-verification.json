@@ -1,0 +1,123 @@
+{
+  "figure_count": 19,
+  "exact_table_count": 10,
+  "source": "Public analysis commands with committed archive format",
+  "matches": [
+    {
+      "type": "table",
+      "file": "network-values.json"
+    },
+    {
+      "type": "figure",
+      "file": "firewall.png"
+    },
+    {
+      "type": "figure",
+      "file": "just_drop.png"
+    },
+    {
+      "type": "figure",
+      "file": "just_tx.png"
+    },
+    {
+      "type": "figure",
+      "file": "hal-aot/exec_bench.png"
+    },
+    {
+      "type": "figure",
+      "file": "hal-aot/firewall.png"
+    },
+    {
+      "type": "figure",
+      "file": "hal-aot/just_drop.png"
+    },
+    {
+      "type": "figure",
+      "file": "hal-aot/just_tx.png"
+    },
+    {
+      "type": "table",
+      "file": "medium/network-values.json"
+    },
+    {
+      "type": "figure",
+      "file": "medium/firewall.png"
+    },
+    {
+      "type": "figure",
+      "file": "medium/just_drop.png"
+    },
+    {
+      "type": "figure",
+      "file": "medium/just_tx.png"
+    },
+    {
+      "type": "figure",
+      "file": "medium/hal-aot/exec_bench.png"
+    },
+    {
+      "type": "figure",
+      "file": "medium/hal-aot/firewall.png"
+    },
+    {
+      "type": "figure",
+      "file": "medium/hal-aot/just_drop.png"
+    },
+    {
+      "type": "figure",
+      "file": "medium/hal-aot/just_tx.png"
+    },
+    {
+      "type": "figure",
+      "file": "exb2-full.png"
+    },
+    {
+      "type": "table",
+      "file": "exb2-bar-values.json"
+    },
+    {
+      "type": "figure",
+      "file": "case-packet-window.png"
+    },
+    {
+      "type": "figure",
+      "file": "case-switch-timeline.png"
+    },
+    {
+      "type": "table",
+      "file": "case-summary.json"
+    },
+    {
+      "type": "figure",
+      "file": "scale/exb2-scale.png"
+    },
+    {
+      "type": "table",
+      "file": "scale/scale-values.json"
+    },
+    {
+      "type": "figure",
+      "file": "network-diagnostics/paired-tx.png"
+    },
+    {
+      "type": "table",
+      "file": "network-diagnostics/diagnostic-values.json"
+    },
+    {
+      "type": "table",
+      "file": "network-diagnostics/diagnostics-decoded.json"
+    },
+    {
+      "type": "table",
+      "file": "standalone/medium/medium-values.json"
+    },
+    {
+      "type": "table",
+      "file": "standalone/hal-full/hal-full-values.json"
+    },
+    {
+      "type": "table",
+      "file": "standalone/xpost-full/xpost-full-values.json"
+    }
+  ]
+}

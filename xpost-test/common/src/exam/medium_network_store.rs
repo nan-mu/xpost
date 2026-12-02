@@ -103,8 +103,15 @@ impl Attempt {
         let drain = cell.timing.observation.as_nanos().to_string();
         let instrumentation = if variant == "trace" {
             "trace"
+        } else if params["lookup_timing"] == true {
+            "helper_hist"
         } else {
             "counter_only"
+        };
+        let phase = if params.get("diagnostic_id").is_some() {
+            "pilot"
+        } else {
+            "formal"
         };
         tx.execute(
             "INSERT INTO release.bench_condition(condition_id,experiment,protocol_version,parameters,planned_modes)
@@ -154,11 +161,11 @@ impl Attempt {
                 None
             }
         };
-        let release = (!cell.hal()).then_some("07a4ea9a81a7fedf7bef2d6ced8d7fcfcccfd113");
+        let release = (!cell.hal()).then_some(super::super::medium::RELEASE_COMMIT);
         tx.execute("INSERT INTO release.bench_run
             (run_id,condition_id,config_id,mode,experiment,variant,phase,repeat_no,seed,plan_order,status,run_uuid,libbpf_commit,xpost_commit)
-             VALUES($1,$2,$3,$4,$5,$6,'formal',$7,$8::text::release.bench_u64,$9,'running',$1,$10,$11)",
-            &[&run,&condition,&config,&mode,&name,&variant,&repeat,&seed(run).to_string(),&order,&release,&super::super::medium::revision()]).await?;
+             VALUES($1,$2,$3,$4,$5,$6,$12,$7,$8::text::release.bench_u64,$9,'running',$1,$10,$11)",
+            &[&run,&condition,&config,&mode,&name,&variant,&repeat,&seed(run).to_string(),&order,&release,&super::super::medium::revision(),&phase]).await?;
         if let Some(fixture) = fixture {
             protocol::link_artifact(&tx, run, "firewall_fixture", fixture).await?;
         }
@@ -198,6 +205,9 @@ impl Attempt {
         let meta = observation_json(out, &result.summary(out));
         let meta_bytes = serde_json::to_vec(&meta)?;
         protocol::artifact(&tx, run, "network_observation", &meta_bytes).await?;
+        if let Some(bytes) = &out.diagnostic_report {
+            protocol::artifact(&tx, run, "network_diagnostic_report", bytes).await?;
+        }
         let raw_perf = match out.perf.as_deref() {
             Some(bytes) => {
                 let role = if cell.variant == "trace" {
@@ -409,7 +419,7 @@ impl Attempt {
             &[&run,&self.config,&i64::from(trace.epoch),&boot,&trace.capacity,&(trace.events.len() as i32),
               &trace.dropped,&trace.flags,&trace.complete(),&result.data_ok.is_some(),&result.data_ok,
               &raw,&result.qualified,issues]).await?;
-        let event_ids: Vec<i32> = (1..=super::EVENT_NAMES.len() as i32).collect();
+        let event_ids: Vec<i32> = super::trace_event_ids().collect();
         tx.execute("INSERT INTO release.bench_event_definition(experiment,dictionary_version,event_id,name,semantics,boundary)
                     SELECT $1,$4,e.id,e.name,e.name,e.name FROM unnest($2::int[],$3::text[]) AS e(id,name)
                     ON CONFLICT DO NOTHING",
@@ -498,12 +508,13 @@ fn observation_json(out: &Observation, summary: &Value) -> Value {
         "before_blacklist":out.maps_before, "after_blacklist":out.maps_after,
         "firewall_tokens":out.tokens, "token_refused": out.refused,
         "rxcnt_before":out.rx_before, "rxcnt_after":out.rx_after,
+        "tx_ownership_before":out.tx_ownership_before, "tx_ownership_after":out.tx_ownership_after,
         "send_errors":out.sends.iter().filter_map(|send| send.error.as_ref().map(|e| (send.seq,e))).collect::<Vec<_>>(),
     })
 }
 
 pub(super) fn recover(run: Uuid, out: &Observation, summary: &Value) -> Result<PathBuf> {
-    let dir = PathBuf::from(format!("medium-network-{run}"));
+    let dir = std::env::temp_dir().join(format!("xpost-network-{run}"));
     fs::create_dir(&dir).context("create network evidence directory")?;
     fs::write(
         dir.join("observation.json"),
@@ -514,6 +525,9 @@ pub(super) fn recover(run: Uuid, out: &Observation, summary: &Value) -> Result<P
     sends.flush()?;
     if let Some(bytes) = &out.perf {
         fs::write(dir.join("perf.bin"), bytes)?;
+    }
+    if let Some(bytes) = &out.diagnostic_report {
+        fs::write(dir.join("diagnostic.bin"), bytes)?;
     }
     if let Some(capture) = &out.capture {
         fs::write(dir.join("network.pcap"), &capture.bytes)?;

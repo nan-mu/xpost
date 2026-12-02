@@ -1,0 +1,348 @@
+{
+  "suite": "standalone-hal-full",
+  "suite_id": "24d05de1-0502-497c-9d81-540d1402aa60",
+  "invocations": [
+    {
+      "start": {
+        "name": "standalone-hal-full",
+        "suite_id": "24d05de1-0502-497c-9d81-540d1402aa60",
+        "modes": [
+          "hal"
+        ],
+        "sampling": "full",
+        "revision": "ee3a72f5691595ed754d4942b2c6869d0e294dc9",
+        "retry_ids": [],
+        "at": "2026-12-02T05:05:32.513762+00:00"
+      },
+      "end": {
+        "name": "standalone-hal-full",
+        "suite_id": "24d05de1-0502-497c-9d81-540d1402aa60",
+        "modes": [
+          "hal"
+        ],
+        "sampling": "full",
+        "revision": "ee3a72f5691595ed754d4942b2c6869d0e294dc9",
+        "retry_ids": [],
+        "exit": 0,
+        "at": "2026-12-02T06:22:03.475566+00:00"
+      },
+      "elapsed_with_build_s": 4590.961804,
+      "configuration_and_runner_hashes": [
+        {
+          "path": "profile.toml",
+          "sha256": "878c35c8e154b1c60c83569b17b162f4ac08570303adda5295e5db7545254d5e"
+        },
+        {
+          "path": "config/default.toml",
+          "sha256": "1bfad095b9f381411d91173905a3673dba89fd91faa4a20b731e17ea913f3be8"
+        },
+        {
+          "path": "config/exec_bench.toml",
+          "sha256": "2a80f8e5026df705f4ca7cd9b9f95029f934f5b6ac296b84bab7d669b4257eae"
+        },
+        {
+          "path": "config/firewall.toml",
+          "sha256": "3410fbc8d34dcf49c061a136ea922175fd90103dc574dda7cb9d83e0c42b3a92"
+        },
+        {
+          "path": "target/aarch64-unknown-linux-musl/release/xpost-test",
+          "sha256": "5e9002abb169f3dc8472222e4c7028ac23bcff85ff295fd21cbbab5c7c436f79"
+        }
+      ],
+      "original_plan": [],
+      "plan_readback": [],
+      "diagnostic_start": [],
+      "diagnostic_summary": [],
+      "device_actions": [
+        {
+          "action": "enter_download",
+          "start_unix_us": 1796187948417558,
+          "duration_us": 378052,
+          "ok": true
+        },
+        {
+          "action": "firmware_write",
+          "start_unix_us": 1796187948797222,
+          "duration_us": 2088534,
+          "ok": true
+        },
+        {
+          "action": "enter_download",
+          "start_unix_us": 1796187950886372,
+          "duration_us": 377589,
+          "ok": true
+        },
+        {
+          "action": "enter_download",
+          "start_unix_us": 1796187951648934,
+          "duration_us": 378030,
+          "ok": true
+        },
+        {
+          "action": "reset_to_app",
+          "start_unix_us": 1796187952296720,
+          "duration_us": 330274,
+          "ok": true
+        },
+        {
+          "action": "enter_download",
+          "start_unix_us": 1796188520642131,
+          "duration_us": 377707,
+          "ok": true
+        },
+        {
+          "action": "firmware_write",
+          "start_unix_us": 1796188521021372,
+          "duration_us": 2043477,
+          "ok": true
+        },
+        {
+          "action": "enter_download",
+          "start_unix_us": 1796188523065366,
+          "duration_us": 369489,
+          "ok": true
+        },
+        {
+          "action": "enter_download",
+          "start_unix_us": 1796188523825118,
+          "duration_us": 377815,
+          "ok": true
+        },
+        {
+          "action": "reset_to_app",
+          "start_unix_us": 1796188524472703,
+          "duration_us": 327971,
+          "ok": true
+        },
+        {
+          "action": "enter_download",
+          "start_unix_us": 1796189092504740,
+          "duration_us": 378012,
+          "ok": true
+        },
+        {
+          "action": "firmware_write",
+          "start_unix_us": 1796189092884292,
+          "duration_us": 2029042,
+          "ok": true
+        },
+        {
+          "action": "enter_download",
+          "start_unix_us": 1796189094913890,
+          "duration_us": 368564,
+          "ok": true
+        },
+        {
+          "action": "enter_download",
+          "start_unix_us": 1796189095670916,
+          "duration_us": 378134,
+          "ok": true
+        },
+        {
+          "action": "reset_to_app",
+          "start_unix_us": 1796189096318792,
+          "duration_us": 330279,
+          "ok": true
+        },
+        {
+          "action": "enter_download",
+          "start_unix_us": 1796189664774637,
+          "duration_us": 378014,
+          "ok": true
+        },
+        {
+          "action": "firmware_write",
+          "start_unix_us": 1796189665154195,
+          "duration_us": 2020186,
+          "ok": true
+        },
+        {
+          "action": "enter_download",
+          "start_unix_us": 1796189667174977,
+          "duration_us": 377645,
+          "ok": true
+        },
+        {
+          "action": "enter_download",
+          "start_unix_us": 1796189667937399,
+          "duration_us": 377855,
+          "ok": true
+        },
+        {
+          "action": "reset_to_app",
+          "start_unix_us": 1796189668585003,
+          "duration_us": 330333,
+          "ok": true
+        },
+        {
+          "action": "enter_download",
+          "start_unix_us": 1796190236407645,
+          "duration_us": 374198,
+          "ok": true
+        },
+        {
+          "action": "firmware_write",
+          "start_unix_us": 1796190236783393,
+          "duration_us": 2066377,
+          "ok": true
+        },
+        {
+          "action": "enter_download",
+          "start_unix_us": 1796190238850347,
+          "duration_us": 377743,
+          "ok": true
+        },
+        {
+          "action": "enter_download",
+          "start_unix_us": 1796190239614620,
+          "duration_us": 377983,
+          "ok": true
+        },
+        {
+          "action": "reset_to_app",
+          "start_unix_us": 1796190240262766,
+          "duration_us": 321328,
+          "ok": true
+        },
+        {
+          "action": "enter_download",
+          "start_unix_us": 1796190808505733,
+          "duration_us": 360196,
+          "ok": true
+        },
+        {
+          "action": "firmware_write",
+          "start_unix_us": 1796190808867503,
+          "duration_us": 2034296,
+          "ok": true
+        },
+        {
+          "action": "enter_download",
+          "start_unix_us": 1796190810902400,
+          "duration_us": 360232,
+          "ok": true
+        },
+        {
+          "action": "enter_download",
+          "start_unix_us": 1796190811637681,
+          "duration_us": 358262,
+          "ok": true
+        },
+        {
+          "action": "reset_to_app",
+          "start_unix_us": 1796190812265720,
+          "duration_us": 311501,
+          "ok": true
+        },
+        {
+          "action": "enter_download",
+          "start_unix_us": 1796191380088326,
+          "duration_us": 377898,
+          "ok": true
+        },
+        {
+          "action": "firmware_write",
+          "start_unix_us": 1796191380467758,
+          "duration_us": 2051783,
+          "ok": true
+        },
+        {
+          "action": "enter_download",
+          "start_unix_us": 1796191382520179,
+          "duration_us": 377546,
+          "ok": true
+        },
+        {
+          "action": "enter_download",
+          "start_unix_us": 1796191383286286,
+          "duration_us": 377888,
+          "ok": true
+        },
+        {
+          "action": "reset_to_app",
+          "start_unix_us": 1796191383933882,
+          "duration_us": 323503,
+          "ok": true
+        },
+        {
+          "action": "enter_download",
+          "start_unix_us": 1796191951686686,
+          "duration_us": 377531,
+          "ok": true
+        },
+        {
+          "action": "firmware_write",
+          "start_unix_us": 1796191952065807,
+          "duration_us": 2033779,
+          "ok": true
+        },
+        {
+          "action": "enter_download",
+          "start_unix_us": 1796191954100178,
+          "duration_us": 377774,
+          "ok": true
+        },
+        {
+          "action": "enter_download",
+          "start_unix_us": 1796191954856556,
+          "duration_us": 377701,
+          "ok": true
+        },
+        {
+          "action": "reset_to_app",
+          "start_unix_us": 1796191955504001,
+          "duration_us": 328586,
+          "ok": true
+        }
+      ],
+      "confirmed_device_actions": {
+        "enter_download": 24,
+        "firmware_write": 8,
+        "reset_to_app": 8
+      },
+      "result_receipt_sha256": "2038f36d7a4e1f2520a9874ab938bee06071b0adc9e06b9440a194e8c10fb71c",
+      "attempt_run_ids": [
+        "050ad533-6a1e-4dd1-85ec-9cacb97433ba",
+        "05583fe0-6d3b-4ca6-aa94-a43a05c3c27d",
+        "14024bad-a102-4bfb-b647-0b434164cb25",
+        "16070dcc-25f5-41c9-8824-246572a37d36",
+        "20b21641-b775-45c9-bec4-838e1e66b73c",
+        "275c8ced-c330-4303-9fc6-4fecb80e41ea",
+        "2c623d88-eb9b-4e4a-8667-8535e03cb7ae",
+        "2cf7b2ba-b9b7-49ad-a39c-b9f83a6367c8",
+        "31bd0367-f9b3-4006-8902-1c310b891fdd",
+        "32fa98bf-adb6-42be-b1b9-5746e3800297",
+        "3886b7bd-3e59-4b99-bd20-7f03d4c7bdff",
+        "4397602c-c7d4-4a80-a69d-af2ec960d143",
+        "4659de29-b895-47d1-a351-3a30cf923494",
+        "47bce299-8fe2-4c22-849c-1e8dd4ab2137",
+        "4ce7f4be-fe46-4a85-a9f4-b0638aad9a2f",
+        "4fee92b1-e1e3-4db0-82fd-88024daa4cc5",
+        "6d1ce1ed-6ac1-4de3-b624-760e7d96cea3",
+        "7b198607-ed05-4255-a955-31f472a08dd5",
+        "7fcbae9c-0a38-4b7e-8f61-01ca024b213a",
+        "801cb9db-450e-4f1b-9044-993172fb9af2",
+        "8560b784-bfb8-441c-a476-5905f6d7dbfd",
+        "88634ec3-61da-4a42-a1f4-f4f5f1f7f643",
+        "8e1b36a9-c3ec-49df-8738-98d6566ddf33",
+        "9250ac00-8e11-4613-b093-eed3468ea434",
+        "97495a0f-0351-4eda-92b5-b3c216b98b8f",
+        "991af0b6-deea-4367-8aa6-4f449af13557",
+        "9d759124-33e2-4301-8bcb-e03be6f18273",
+        "a265d6f9-9a55-496d-a7ee-45277f4d0e85",
+        "ab780588-fa6e-4f54-bbcd-b86aaaf2259e",
+        "b0f569bf-5a11-45eb-9191-c04112b5802a",
+        "b53e63b1-8798-4afe-acce-5aa92d749e9d",
+        "b5609357-8084-4863-89bb-32d1faeb7620",
+        "b76c860c-9eea-4d28-bc70-a12be429a42a",
+        "d764a93e-f618-4691-99c7-b4b3fc142d64",
+        "e838b995-1b99-49d1-9276-31ec820084e0",
+        "eea61e7c-3323-4c6c-b61d-fcf2ab30a3b0",
+        "f3882a8c-0dbb-461c-8ad9-4e868588fc1a",
+        "f6a64003-f085-4f90-aab9-6d89cce654c5",
+        "f89053af-d444-4ce8-bd99-d3f861bf5566",
+        "ff9579c3-1ec0-402b-afe2-b0eb737c9309"
+      ]
+    }
+  ]
+}

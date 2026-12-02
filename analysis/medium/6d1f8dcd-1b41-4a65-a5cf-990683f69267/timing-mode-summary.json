@@ -1,0 +1,38 @@
+{
+  "aot": {
+    "runs": 40,
+    "boards_distinct_boot_epochs": 8,
+    "first_batch_unique_maximum": 8,
+    "median_host_batch_request_ns": 1124549638.5,
+    "runs_nonzero_later_parity_difference": 2,
+    "positive_even_later_difference": 1,
+    "negative_even_later_difference": 1
+  },
+  "hal": {
+    "runs": 40,
+    "boards_distinct_boot_epochs": 9,
+    "first_batch_unique_maximum": 36,
+    "median_host_batch_request_ns": 1124427995.25,
+    "runs_nonzero_later_parity_difference": 14,
+    "positive_even_later_difference": 8,
+    "negative_even_later_difference": 6
+  },
+  "jit": {
+    "runs": 40,
+    "boards_distinct_boot_epochs": 8,
+    "first_batch_unique_maximum": 8,
+    "median_host_batch_request_ns": 1124534897.75,
+    "runs_nonzero_later_parity_difference": 0,
+    "positive_even_later_difference": 0,
+    "negative_even_later_difference": 0
+  },
+  "rbpf": {
+    "runs": 40,
+    "boards_distinct_boot_epochs": 8,
+    "first_batch_unique_maximum": 40,
+    "median_host_batch_request_ns": 1125820127.0,
+    "runs_nonzero_later_parity_difference": 40,
+    "positive_even_later_difference": 40,
+    "negative_even_later_difference": 0
+  }
+}

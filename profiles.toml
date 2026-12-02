@@ -5,7 +5,7 @@
 # The Agent fetches XDP ELFs from the pinned release.
 
 # Pinned libbpf-mcu release. Each [[xdp]] names a program and a mode.
-xdp_release = "v0.1.1"
+xdp_release = "v0.1.3"
 
 # ---------------------------------------------------------------------------
 # just_tx (examples/just_xdp; co-flash uses the aot container)
@@ -72,8 +72,8 @@ name = "just-tx-metrics-lookup"
 target = "esp32c3"
 partition_table = "examples/just_xdp/partitions.csv"
 artifact = "examples/just_xdp/target/lookup/riscv32imc-unknown-none-elf/release/just_xdp"
-build = { cwd = "examples/just_xdp", command = ["cargo", "build", "--release", "--features", "perf-metrics,perf-lookup", "--target-dir", "target/lookup"] }
-xdp = ["just_tx"]
+build = { cwd = "examples/just_xdp", command = ["cargo", "build", "--release", "--features", "perf-metrics,perf-lookup,tx-copy-diagnostic", "--target-dir", "target/lookup"] }
+xdp = ["just_tx_lookup"]
 
 [[fw]]
 name = "firewall-metrics-lookup"
@@ -81,7 +81,19 @@ target = "esp32c3"
 partition_table = "examples/firewall/partitions.csv"
 artifact = "examples/firewall/target/lookup/riscv32imc-unknown-none-elf/release/firewall"
 build = { cwd = "examples/firewall", command = ["cargo", "build", "--release", "--features", "perf-metrics,perf-lookup", "--target-dir", "target/lookup"] }
-xdp = ["firewall"]
+xdp = ["firewall_lookup"]
+
+[[xdp]]
+name = "firewall_lookup"
+fw = "firewall-metrics-lookup"
+program = "firewall"
+mode = "aot"
+
+[[xdp]]
+name = "just_tx_lookup"
+fw = "just-tx-metrics-lookup"
+program = "just_tx"
+mode = "aot"
 
 # ---------------------------------------------------------------------------
 # HAL network carriers (app-layer policy; Metrics and Trace sessions)
@@ -380,144 +392,141 @@ name = "noop"
 fw = "exec-bench-aot"
 program = "noop"
 mode = "aot"
-release = "v0.1.2"
 
 [[xdp]]
 name = "noop_jit"
 fw = "exec-bench-aot"
 program = "noop"
 mode = "jit"
-release = "v0.1.2"
 
 [[xdp]]
 name = "noop_rbpf"
 fw = "exec-bench-rbpf"
 program = "noop"
 mode = "rbpf"
-release = "v0.1.2"
 
 [[xdp]]
 name = "prime"
 fw = "exec-bench-aot"
 program = "prime"
 mode = "aot"
-release = "v0.1.2"
 
 [[xdp]]
 name = "prime_jit"
 fw = "exec-bench-aot"
 program = "prime"
 mode = "jit"
-release = "v0.1.2"
 
 [[xdp]]
 name = "prime_rbpf"
 fw = "exec-bench-rbpf"
 program = "prime"
 mode = "rbpf"
-release = "v0.1.2"
 
 [[xdp]]
 name = "log2"
 fw = "exec-bench-aot"
 program = "log2"
 mode = "aot"
-release = "v0.1.2"
 
 [[xdp]]
 name = "log2_jit"
 fw = "exec-bench-aot"
 program = "log2"
 mode = "jit"
-release = "v0.1.2"
 
 [[xdp]]
 name = "log2_rbpf"
 fw = "exec-bench-rbpf"
 program = "log2"
 mode = "rbpf"
-release = "v0.1.2"
 
 [[xdp]]
 name = "copy"
 fw = "exec-bench-aot"
 program = "copy"
 mode = "aot"
-release = "v0.1.2"
 
 [[xdp]]
 name = "copy_jit"
 fw = "exec-bench-aot"
 program = "copy"
 mode = "jit"
-release = "v0.1.2"
 
 [[xdp]]
 name = "copy_rbpf"
 fw = "exec-bench-rbpf"
 program = "copy"
 mode = "rbpf"
-release = "v0.1.2"
 
 [[xdp]]
 name = "fletcher32"
 fw = "exec-bench-aot"
 program = "fletcher32"
 mode = "aot"
-release = "v0.1.2"
 
 [[xdp]]
 name = "fletcher32_jit"
 fw = "exec-bench-aot"
 program = "fletcher32"
 mode = "jit"
-release = "v0.1.2"
 
 [[xdp]]
 name = "fletcher32_rbpf"
 fw = "exec-bench-rbpf"
 program = "fletcher32"
 mode = "rbpf"
-release = "v0.1.2"
 
 [[xdp]]
 name = "bsort"
 fw = "exec-bench-aot"
 program = "bsort"
 mode = "aot"
-release = "v0.1.2"
 
 [[xdp]]
 name = "bsort_jit"
 fw = "exec-bench-aot"
 program = "bsort"
 mode = "jit"
-release = "v0.1.2"
 
 [[xdp]]
 name = "bsort_rbpf"
 fw = "exec-bench-rbpf"
 program = "bsort"
 mode = "rbpf"
-release = "v0.1.2"
 
 [[xdp]]
 name = "strcmp"
 fw = "exec-bench-aot"
 program = "strcmp"
 mode = "aot"
-release = "v0.1.2"
 
 [[xdp]]
 name = "strcmp_jit"
 fw = "exec-bench-aot"
 program = "strcmp"
 mode = "jit"
-release = "v0.1.2"
 
 [[xdp]]
 name = "strcmp_rbpf"
 fw = "exec-bench-rbpf"
 program = "strcmp"
 mode = "rbpf"
-release = "v0.1.2"
+
+[[xdp]]
+name = "matmul"
+fw = "exec-bench-aot"
+program = "matmul"
+mode = "aot"
+
+[[xdp]]
+name = "matmul_jit"
+fw = "exec-bench-aot"
+program = "matmul"
+mode = "jit"
+
+[[xdp]]
+name = "matmul_rbpf"
+fw = "exec-bench-rbpf"
+program = "matmul"
+mode = "rbpf"

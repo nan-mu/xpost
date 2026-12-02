@@ -33,7 +33,7 @@ fn canonical_ddl_describes_132_tables() -> Result<()> {
 
 #[test]
 fn hal_workload_check_requires_all_eight_values_and_accepts_reordering() -> Result<()> {
-    use super::{catalog, check_hal_workloads};
+    use super::{catalog, legacy_workload_checks};
 
     let ddl = Ddl::load()?;
     let values = "'matmul', 'strcmp', 'bsort', 'fletcher32', 'copy', 'log2', 'prime', 'noop'";
@@ -52,9 +52,9 @@ fn hal_workload_check_requires_all_eight_values_and_accepts_reordering() -> Resu
         }],
         ..Default::default()
     };
-    check_hal_workloads(&table, &ddl)?;
+    legacy_workload_checks("hal_exec_bench_config", &table, &ddl, false)?;
     table.objects[0].definition = format!("CHECK (workload IN ({values}))");
-    check_hal_workloads(&table, &ddl)?;
+    legacy_workload_checks("hal_exec_bench_config", &table, &ddl, false)?;
     for incompatible in [
         values.replace("'matmul', ", ""),
         values.replace("'noop'", "'other'"),
@@ -62,7 +62,10 @@ fn hal_workload_check_requires_all_eight_values_and_accepts_reordering() -> Resu
         "'matmul'".to_owned(),
     ] {
         table.objects[0].definition = format!("CHECK (workload IN ({incompatible}))");
-        assert!(check_hal_workloads(&table, &ddl).is_err(), "{incompatible}");
+        assert!(
+            legacy_workload_checks("hal_exec_bench_config", &table, &ddl, true).is_err(),
+            "{incompatible}"
+        );
     }
     Ok(())
 }

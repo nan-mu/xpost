@@ -124,6 +124,7 @@ pub enum ExecBenchSampling {
     #[default]
     Medium,
     Full,
+    Scale,
 }
 
 /// Standalone EXB2 selection. Legacy `arms` remains a read alias.
@@ -137,6 +138,14 @@ pub struct ExecBenchConfig {
     pub sampling: ExecBenchSampling,
     #[serde(default)]
     pub retry_run_ids: Vec<uuid::Uuid>,
+    pub resume_plan: Option<ExecBenchPlanResume>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ExecBenchPlanResume {
+    pub id: uuid::Uuid,
+    pub original_revision: String,
 }
 
 fn default_exec_modes() -> Vec<String> {
@@ -150,6 +159,7 @@ impl Default for ExecBenchConfig {
             workloads: Vec::new(),
             sampling: ExecBenchSampling::default(),
             retry_run_ids: Vec::new(),
+            resume_plan: None,
         }
     }
 }
@@ -265,6 +275,7 @@ impl FileConfig {
                         | "all-plan"
                         | "all-preflight"
                         | "db-preflight"
+                        | "network-diagnostics"
                 )
             })
         {
@@ -272,14 +283,22 @@ impl FileConfig {
         }
         for name in &self.run {
             match name.as_str() {
-                "all" | "all-plan" | "all-preflight" | "medium" | "medium-plan"
-                | "medium-preflight" | "db-preflight" | "exec_bench" | "dev" => {}
+                "all"
+                | "all-plan"
+                | "all-preflight"
+                | "medium"
+                | "medium-plan"
+                | "medium-preflight"
+                | "db-preflight"
+                | "exec_bench"
+                | "dev"
+                | "network-diagnostics" => {}
                 "just_tx" | "just_drop" | "firewall" => bail!(
                     "standalone {name} is retired; select all or medium for Protocol V1 network collection"
                 ),
                 "lookup" | "formal-clear" => bail!("run entry {name} is retired"),
                 other => bail!(
-                    "unknown experiment {other:?} in profile.toml `run`; use all / all-plan / all-preflight / medium / medium-plan / medium-preflight / db-preflight / exec_bench / dev"
+                    "unknown experiment {other:?} in profile.toml `run`; use all / all-plan / all-preflight / medium / medium-plan / medium-preflight / db-preflight / exec_bench / dev / network-diagnostics"
                 ),
             }
         }

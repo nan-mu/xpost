@@ -1,0 +1,4160 @@
+[
+  {
+    "experiment": "firewall",
+    "mode": "aot",
+    "pps": 400,
+    "runs": [
+      {
+        "run_id": "8911cdbd-19b8-4d54-9b9b-257c666da09a",
+        "repeat": 1,
+        "values": {
+          "offered": 399.9999840800006,
+          "legal": 1.0,
+          "hit": 1.0,
+          "loss": null,
+          "median_ms": null,
+          "p95_ms": null,
+          "reply_rate": null,
+          "ingress": null,
+          "drop": null,
+          "submitted": 2000,
+          "send_failed": 0,
+          "lost": null,
+          "loss_denominator": null,
+          "legal_delivery_pps": 39.99999840800006,
+          "sent_legal": 200,
+          "sent_illegal": 1800,
+          "matched_legal": 200,
+          "blocked_hit_delta": 1800,
+          "tagged_ingress": null,
+          "normal_drop": null,
+          "ingress_minus_normal_drop": null,
+          "emitted": null,
+          "damaged": null,
+          "out_of_order_replies": null,
+          "unattributed_capture_records": null,
+          "kernel_drops": null,
+          "returned": null,
+          "duplicate": null,
+          "late": null,
+          "rtt_samples": null
+        }
+      },
+      {
+        "run_id": "8b7375d8-3d73-4eb5-a0b3-54ba9bc5b01f",
+        "repeat": 2,
+        "values": {
+          "offered": 399.9999780800012,
+          "legal": 1.0,
+          "hit": 1.0,
+          "loss": null,
+          "median_ms": null,
+          "p95_ms": null,
+          "reply_rate": null,
+          "ingress": null,
+          "drop": null,
+          "submitted": 2000,
+          "send_failed": 0,
+          "lost": null,
+          "loss_denominator": null,
+          "legal_delivery_pps": 39.99999780800012,
+          "sent_legal": 200,
+          "sent_illegal": 1800,
+          "matched_legal": 200,
+          "blocked_hit_delta": 1800,
+          "tagged_ingress": null,
+          "normal_drop": null,
+          "ingress_minus_normal_drop": null,
+          "emitted": null,
+          "damaged": null,
+          "out_of_order_replies": null,
+          "unattributed_capture_records": null,
+          "kernel_drops": null,
+          "returned": null,
+          "duplicate": null,
+          "late": null,
+          "rtt_samples": null
+        }
+      }
+    ],
+    "statistics": {
+      "offered": {
+        "count": 2,
+        "mean": 399.9999810800009,
+        "sample_sd": 4.2426402744639776e-06
+      },
+      "legal": {
+        "count": 2,
+        "mean": 1.0,
+        "sample_sd": 0.0
+      },
+      "hit": {
+        "count": 2,
+        "mean": 1.0,
+        "sample_sd": 0.0
+      },
+      "loss": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "median_ms": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "p95_ms": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "reply_rate": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "ingress": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "drop": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "submitted": {
+        "count": 2,
+        "mean": 2000,
+        "sample_sd": 0.0
+      },
+      "send_failed": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "lost": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "loss_denominator": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "legal_delivery_pps": {
+        "count": 2,
+        "mean": 39.999998108000085,
+        "sample_sd": 4.242640284512569e-07
+      },
+      "sent_legal": {
+        "count": 2,
+        "mean": 200,
+        "sample_sd": 0.0
+      },
+      "sent_illegal": {
+        "count": 2,
+        "mean": 1800,
+        "sample_sd": 0.0
+      },
+      "matched_legal": {
+        "count": 2,
+        "mean": 200,
+        "sample_sd": 0.0
+      },
+      "blocked_hit_delta": {
+        "count": 2,
+        "mean": 1800,
+        "sample_sd": 0.0
+      },
+      "tagged_ingress": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "normal_drop": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "ingress_minus_normal_drop": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "emitted": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "damaged": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "out_of_order_replies": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "unattributed_capture_records": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "kernel_drops": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "returned": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "duplicate": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "late": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "rtt_samples": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      }
+    }
+  },
+  {
+    "experiment": "firewall",
+    "mode": "aot",
+    "pps": 1400,
+    "runs": [
+      {
+        "run_id": "4e49e799-46b1-4e73-b96b-34af49db2274",
+        "repeat": 1,
+        "values": {
+          "offered": 1399.9999454000022,
+          "legal": 1.0,
+          "hit": 1.0,
+          "loss": null,
+          "median_ms": null,
+          "p95_ms": null,
+          "reply_rate": null,
+          "ingress": null,
+          "drop": null,
+          "submitted": 7000,
+          "send_failed": 0,
+          "lost": null,
+          "loss_denominator": null,
+          "legal_delivery_pps": 139.99999454000022,
+          "sent_legal": 700,
+          "sent_illegal": 6300,
+          "matched_legal": 700,
+          "blocked_hit_delta": 6300,
+          "tagged_ingress": null,
+          "normal_drop": null,
+          "ingress_minus_normal_drop": null,
+          "emitted": null,
+          "damaged": null,
+          "out_of_order_replies": null,
+          "unattributed_capture_records": null,
+          "kernel_drops": null,
+          "returned": null,
+          "duplicate": null,
+          "late": null,
+          "rtt_samples": null
+        }
+      },
+      {
+        "run_id": "57b97879-177d-4ee0-aa45-00b51a913a83",
+        "repeat": 2,
+        "values": {
+          "offered": 1399.9999241200042,
+          "legal": 1.0,
+          "hit": 1.0,
+          "loss": null,
+          "median_ms": null,
+          "p95_ms": null,
+          "reply_rate": null,
+          "ingress": null,
+          "drop": null,
+          "submitted": 7000,
+          "send_failed": 0,
+          "lost": null,
+          "loss_denominator": null,
+          "legal_delivery_pps": 139.9999924120004,
+          "sent_legal": 700,
+          "sent_illegal": 6300,
+          "matched_legal": 700,
+          "blocked_hit_delta": 6300,
+          "tagged_ingress": null,
+          "normal_drop": null,
+          "ingress_minus_normal_drop": null,
+          "emitted": null,
+          "damaged": null,
+          "out_of_order_replies": null,
+          "unattributed_capture_records": null,
+          "kernel_drops": null,
+          "returned": null,
+          "duplicate": null,
+          "late": null,
+          "rtt_samples": null
+        }
+      }
+    ],
+    "statistics": {
+      "offered": {
+        "count": 2,
+        "mean": 1399.9999347600033,
+        "sample_sd": 1.5047230895835097e-05
+      },
+      "legal": {
+        "count": 2,
+        "mean": 1.0,
+        "sample_sd": 0.0
+      },
+      "hit": {
+        "count": 2,
+        "mean": 1.0,
+        "sample_sd": 0.0
+      },
+      "loss": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "median_ms": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "p95_ms": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "reply_rate": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "ingress": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "drop": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "submitted": {
+        "count": 2,
+        "mean": 7000,
+        "sample_sd": 0.0
+      },
+      "send_failed": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "lost": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "loss_denominator": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "legal_delivery_pps": {
+        "count": 2,
+        "mean": 139.99999347600033,
+        "sample_sd": 1.5047230936029464e-06
+      },
+      "sent_legal": {
+        "count": 2,
+        "mean": 700,
+        "sample_sd": 0.0
+      },
+      "sent_illegal": {
+        "count": 2,
+        "mean": 6300,
+        "sample_sd": 0.0
+      },
+      "matched_legal": {
+        "count": 2,
+        "mean": 700,
+        "sample_sd": 0.0
+      },
+      "blocked_hit_delta": {
+        "count": 2,
+        "mean": 6300,
+        "sample_sd": 0.0
+      },
+      "tagged_ingress": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "normal_drop": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "ingress_minus_normal_drop": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "emitted": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "damaged": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "out_of_order_replies": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "unattributed_capture_records": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "kernel_drops": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "returned": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "duplicate": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "late": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "rtt_samples": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      }
+    }
+  },
+  {
+    "experiment": "firewall",
+    "mode": "aot",
+    "pps": 4000,
+    "runs": [
+      {
+        "run_id": "04be9964-c6c4-4277-8e67-ceae23c3d61f",
+        "repeat": 2,
+        "values": {
+          "offered": 3999.993877609371,
+          "legal": 0.9795,
+          "hit": 1.0,
+          "loss": null,
+          "median_ms": null,
+          "p95_ms": null,
+          "reply_rate": null,
+          "ingress": null,
+          "drop": null,
+          "submitted": 20000,
+          "send_failed": 0,
+          "lost": null,
+          "loss_denominator": null,
+          "legal_delivery_pps": 391.79940031183787,
+          "sent_legal": 2000,
+          "sent_illegal": 18000,
+          "matched_legal": 1959,
+          "blocked_hit_delta": 18000,
+          "tagged_ingress": null,
+          "normal_drop": null,
+          "ingress_minus_normal_drop": null,
+          "emitted": null,
+          "damaged": null,
+          "out_of_order_replies": null,
+          "unattributed_capture_records": null,
+          "kernel_drops": null,
+          "returned": null,
+          "duplicate": null,
+          "late": null,
+          "rtt_samples": null
+        }
+      },
+      {
+        "run_id": "8823e109-6252-4807-b85e-098a2fa102bc",
+        "repeat": 1,
+        "values": {
+          "offered": 3999.999846400006,
+          "legal": 0.972,
+          "hit": 1.0,
+          "loss": null,
+          "median_ms": null,
+          "p95_ms": null,
+          "reply_rate": null,
+          "ingress": null,
+          "drop": null,
+          "submitted": 20000,
+          "send_failed": 0,
+          "lost": null,
+          "loss_denominator": null,
+          "legal_delivery_pps": 388.7999850700806,
+          "sent_legal": 2000,
+          "sent_illegal": 18000,
+          "matched_legal": 1944,
+          "blocked_hit_delta": 18000,
+          "tagged_ingress": null,
+          "normal_drop": null,
+          "ingress_minus_normal_drop": null,
+          "emitted": null,
+          "damaged": null,
+          "out_of_order_replies": null,
+          "unattributed_capture_records": null,
+          "kernel_drops": null,
+          "returned": null,
+          "duplicate": null,
+          "late": null,
+          "rtt_samples": null
+        }
+      }
+    ],
+    "statistics": {
+      "offered": {
+        "count": 2,
+        "mean": 3999.9968620046884,
+        "sample_sd": 0.004220572333527919
+      },
+      "legal": {
+        "count": 2,
+        "mean": 0.97575,
+        "sample_sd": 0.00530330085889915
+      },
+      "hit": {
+        "count": 2,
+        "mean": 1.0,
+        "sample_sd": 0.0
+      },
+      "loss": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "median_ms": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "p95_ms": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "reply_rate": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "ingress": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "drop": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "submitted": {
+        "count": 2,
+        "mean": 20000,
+        "sample_sd": 0.0
+      },
+      "send_failed": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "lost": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "loss_denominator": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "legal_delivery_pps": {
+        "count": 2,
+        "mean": 390.2996926909592,
+        "sample_sd": 2.120906857040858
+      },
+      "sent_legal": {
+        "count": 2,
+        "mean": 2000,
+        "sample_sd": 0.0
+      },
+      "sent_illegal": {
+        "count": 2,
+        "mean": 18000,
+        "sample_sd": 0.0
+      },
+      "matched_legal": {
+        "count": 2,
+        "mean": 1951.5,
+        "sample_sd": 10.606601717798213
+      },
+      "blocked_hit_delta": {
+        "count": 2,
+        "mean": 18000,
+        "sample_sd": 0.0
+      },
+      "tagged_ingress": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "normal_drop": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "ingress_minus_normal_drop": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "emitted": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "damaged": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "out_of_order_replies": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "unattributed_capture_records": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "kernel_drops": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "returned": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "duplicate": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "late": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "rtt_samples": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      }
+    }
+  },
+  {
+    "experiment": "firewall",
+    "mode": "hal",
+    "pps": 400,
+    "runs": [
+      {
+        "run_id": "ab1e4dd0-afc6-4efa-bf86-e23d3260cf6d",
+        "repeat": 1,
+        "values": {
+          "offered": 399.99998832000034,
+          "legal": 1.0,
+          "hit": 1.0,
+          "loss": null,
+          "median_ms": null,
+          "p95_ms": null,
+          "reply_rate": null,
+          "ingress": null,
+          "drop": null,
+          "submitted": 2000,
+          "send_failed": 0,
+          "lost": null,
+          "loss_denominator": null,
+          "legal_delivery_pps": 39.99999883200003,
+          "sent_legal": 200,
+          "sent_illegal": 1800,
+          "matched_legal": 200,
+          "blocked_hit_delta": 1800,
+          "tagged_ingress": null,
+          "normal_drop": null,
+          "ingress_minus_normal_drop": null,
+          "emitted": null,
+          "damaged": null,
+          "out_of_order_replies": null,
+          "unattributed_capture_records": null,
+          "kernel_drops": null,
+          "returned": null,
+          "duplicate": null,
+          "late": null,
+          "rtt_samples": null
+        }
+      },
+      {
+        "run_id": "bedda9ec-9c9f-4ba4-b45a-1448139bc2fc",
+        "repeat": 2,
+        "values": {
+          "offered": 399.9999699200023,
+          "legal": 1.0,
+          "hit": 1.0,
+          "loss": null,
+          "median_ms": null,
+          "p95_ms": null,
+          "reply_rate": null,
+          "ingress": null,
+          "drop": null,
+          "submitted": 2000,
+          "send_failed": 0,
+          "lost": null,
+          "loss_denominator": null,
+          "legal_delivery_pps": 39.99999699200023,
+          "sent_legal": 200,
+          "sent_illegal": 1800,
+          "matched_legal": 200,
+          "blocked_hit_delta": 1800,
+          "tagged_ingress": null,
+          "normal_drop": null,
+          "ingress_minus_normal_drop": null,
+          "emitted": null,
+          "damaged": null,
+          "out_of_order_replies": null,
+          "unattributed_capture_records": null,
+          "kernel_drops": null,
+          "returned": null,
+          "duplicate": null,
+          "late": null,
+          "rtt_samples": null
+        }
+      }
+    ],
+    "statistics": {
+      "offered": {
+        "count": 2,
+        "mean": 399.9999791200013,
+        "sample_sd": 1.3010763398491595e-05
+      },
+      "legal": {
+        "count": 2,
+        "mean": 1.0,
+        "sample_sd": 0.0
+      },
+      "hit": {
+        "count": 2,
+        "mean": 1.0,
+        "sample_sd": 0.0
+      },
+      "loss": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "median_ms": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "p95_ms": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "reply_rate": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "ingress": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "drop": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "submitted": {
+        "count": 2,
+        "mean": 2000,
+        "sample_sd": 0.0
+      },
+      "send_failed": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "lost": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "loss_denominator": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "legal_delivery_pps": {
+        "count": 2,
+        "mean": 39.999997912000126,
+        "sample_sd": 1.3010763388443003e-06
+      },
+      "sent_legal": {
+        "count": 2,
+        "mean": 200,
+        "sample_sd": 0.0
+      },
+      "sent_illegal": {
+        "count": 2,
+        "mean": 1800,
+        "sample_sd": 0.0
+      },
+      "matched_legal": {
+        "count": 2,
+        "mean": 200,
+        "sample_sd": 0.0
+      },
+      "blocked_hit_delta": {
+        "count": 2,
+        "mean": 1800,
+        "sample_sd": 0.0
+      },
+      "tagged_ingress": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "normal_drop": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "ingress_minus_normal_drop": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "emitted": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "damaged": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "out_of_order_replies": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "unattributed_capture_records": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "kernel_drops": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "returned": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "duplicate": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "late": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "rtt_samples": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      }
+    }
+  },
+  {
+    "experiment": "firewall",
+    "mode": "hal",
+    "pps": 1400,
+    "runs": [
+      {
+        "run_id": "0e474d95-d187-4fc4-9420-a175f8e53488",
+        "repeat": 1,
+        "values": {
+          "offered": 1399.9999381200028,
+          "legal": 0.9314285714285714,
+          "hit": 0.9495238095238095,
+          "loss": null,
+          "median_ms": null,
+          "p95_ms": null,
+          "reply_rate": null,
+          "ingress": null,
+          "drop": null,
+          "submitted": 7000,
+          "send_failed": 0,
+          "lost": null,
+          "loss_denominator": null,
+          "legal_delivery_pps": 130.39999423632025,
+          "sent_legal": 700,
+          "sent_illegal": 6300,
+          "matched_legal": 652,
+          "blocked_hit_delta": 5982,
+          "tagged_ingress": null,
+          "normal_drop": null,
+          "ingress_minus_normal_drop": null,
+          "emitted": null,
+          "damaged": null,
+          "out_of_order_replies": null,
+          "unattributed_capture_records": null,
+          "kernel_drops": null,
+          "returned": null,
+          "duplicate": null,
+          "late": null,
+          "rtt_samples": null
+        }
+      },
+      {
+        "run_id": "2ceb8cc8-0e03-4d16-97df-a43dc57a5031",
+        "repeat": 2,
+        "values": {
+          "offered": 1399.9999386800027,
+          "legal": 0.9571428571428572,
+          "hit": 0.9495238095238095,
+          "loss": null,
+          "median_ms": null,
+          "p95_ms": null,
+          "reply_rate": null,
+          "ingress": null,
+          "drop": null,
+          "submitted": 7000,
+          "send_failed": 0,
+          "lost": null,
+          "loss_denominator": null,
+          "legal_delivery_pps": 133.99999413080025,
+          "sent_legal": 700,
+          "sent_illegal": 6300,
+          "matched_legal": 670,
+          "blocked_hit_delta": 5982,
+          "tagged_ingress": null,
+          "normal_drop": null,
+          "ingress_minus_normal_drop": null,
+          "emitted": null,
+          "damaged": null,
+          "out_of_order_replies": null,
+          "unattributed_capture_records": null,
+          "kernel_drops": null,
+          "returned": null,
+          "duplicate": null,
+          "late": null,
+          "rtt_samples": null
+        }
+      }
+    ],
+    "statistics": {
+      "offered": {
+        "count": 2,
+        "mean": 1399.9999384000027,
+        "sample_sd": 3.9597979003361504e-07
+      },
+      "legal": {
+        "count": 2,
+        "mean": 0.9442857142857143,
+        "sample_sd": 0.018182745801939855
+      },
+      "hit": {
+        "count": 2,
+        "mean": 0.9495238095238095,
+        "sample_sd": 0.0
+      },
+      "loss": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "median_ms": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "p95_ms": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "reply_rate": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "ingress": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "drop": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "submitted": {
+        "count": 2,
+        "mean": 7000,
+        "sample_sd": 0.0
+      },
+      "send_failed": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "lost": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "loss_denominator": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "legal_delivery_pps": {
+        "count": 2,
+        "mean": 132.19999418356025,
+        "sample_sd": 2.5455843376576586
+      },
+      "sent_legal": {
+        "count": 2,
+        "mean": 700,
+        "sample_sd": 0.0
+      },
+      "sent_illegal": {
+        "count": 2,
+        "mean": 6300,
+        "sample_sd": 0.0
+      },
+      "matched_legal": {
+        "count": 2,
+        "mean": 661,
+        "sample_sd": 12.727922061357855
+      },
+      "blocked_hit_delta": {
+        "count": 2,
+        "mean": 5982,
+        "sample_sd": 0.0
+      },
+      "tagged_ingress": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "normal_drop": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "ingress_minus_normal_drop": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "emitted": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "damaged": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "out_of_order_replies": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "unattributed_capture_records": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "kernel_drops": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "returned": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "duplicate": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "late": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "rtt_samples": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      }
+    }
+  },
+  {
+    "experiment": "firewall",
+    "mode": "hal",
+    "pps": 4000,
+    "runs": [
+      {
+        "run_id": "0bac7267-20aa-43e6-afda-7a98dbf592aa",
+        "repeat": 2,
+        "values": {
+          "offered": 3999.9945968072984,
+          "legal": 0.5,
+          "hit": 0.5152222222222222,
+          "loss": null,
+          "median_ms": null,
+          "p95_ms": null,
+          "reply_rate": null,
+          "ingress": null,
+          "drop": null,
+          "submitted": 20000,
+          "send_failed": 0,
+          "lost": null,
+          "loss_denominator": null,
+          "legal_delivery_pps": 199.99972984036492,
+          "sent_legal": 2000,
+          "sent_illegal": 18000,
+          "matched_legal": 1000,
+          "blocked_hit_delta": 9274,
+          "tagged_ingress": null,
+          "normal_drop": null,
+          "ingress_minus_normal_drop": null,
+          "emitted": null,
+          "damaged": null,
+          "out_of_order_replies": null,
+          "unattributed_capture_records": null,
+          "kernel_drops": null,
+          "returned": null,
+          "duplicate": null,
+          "late": null,
+          "rtt_samples": null
+        }
+      },
+      {
+        "run_id": "9e5d6732-e72c-4e01-9190-a7d2861fd973",
+        "repeat": 1,
+        "values": {
+          "offered": 3995.799765046974,
+          "legal": 0.5087543771885943,
+          "hit": 0.5097886540600668,
+          "loss": null,
+          "median_ms": null,
+          "p95_ms": null,
+          "reply_rate": null,
+          "ingress": null,
+          "drop": null,
+          "submitted": 19979,
+          "send_failed": 0,
+          "lost": null,
+          "loss_denominator": null,
+          "legal_delivery_pps": 203.3999880400807,
+          "sent_legal": 1999,
+          "sent_illegal": 17980,
+          "matched_legal": 1017,
+          "blocked_hit_delta": 9166,
+          "tagged_ingress": null,
+          "normal_drop": null,
+          "ingress_minus_normal_drop": null,
+          "emitted": null,
+          "damaged": null,
+          "out_of_order_replies": null,
+          "unattributed_capture_records": null,
+          "kernel_drops": null,
+          "returned": null,
+          "duplicate": null,
+          "late": null,
+          "rtt_samples": null
+        }
+      }
+    ],
+    "statistics": {
+      "offered": {
+        "count": 2,
+        "mean": 3997.897180927136,
+        "sample_sd": 2.96619398366225
+      },
+      "legal": {
+        "count": 2,
+        "mean": 0.5043771885942971,
+        "sample_sd": 0.0061902794751198436
+      },
+      "hit": {
+        "count": 2,
+        "mean": 0.5125054381411445,
+        "sample_sd": 0.003842112893499449
+      },
+      "loss": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "median_ms": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "p95_ms": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "reply_rate": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "ingress": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "drop": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "submitted": {
+        "count": 2,
+        "mean": 19989.5,
+        "sample_sd": 14.849242404917497
+      },
+      "send_failed": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "lost": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "loss_denominator": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "legal_delivery_pps": {
+        "count": 2,
+        "mean": 201.6998589402228,
+        "sample_sd": 2.4043456308041895
+      },
+      "sent_legal": {
+        "count": 2,
+        "mean": 1999.5,
+        "sample_sd": 0.7071067811865476
+      },
+      "sent_illegal": {
+        "count": 2,
+        "mean": 17990,
+        "sample_sd": 14.142135623730951
+      },
+      "matched_legal": {
+        "count": 2,
+        "mean": 1008.5,
+        "sample_sd": 12.020815280171307
+      },
+      "blocked_hit_delta": {
+        "count": 2,
+        "mean": 9220,
+        "sample_sd": 76.36753236814714
+      },
+      "tagged_ingress": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "normal_drop": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "ingress_minus_normal_drop": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "emitted": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "damaged": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "out_of_order_replies": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "unattributed_capture_records": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "kernel_drops": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "returned": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "duplicate": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "late": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "rtt_samples": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      }
+    }
+  },
+  {
+    "experiment": "just_drop",
+    "mode": "aot",
+    "pps": 400,
+    "runs": [
+      {
+        "run_id": "7fe72950-5d99-4e4b-bf95-07c00e56f0ff",
+        "repeat": 1,
+        "values": {
+          "offered": 399.999979760001,
+          "legal": null,
+          "hit": null,
+          "loss": null,
+          "median_ms": null,
+          "p95_ms": null,
+          "reply_rate": null,
+          "ingress": 376.9379558240024,
+          "drop": 376.9379558240024,
+          "submitted": 2000,
+          "send_failed": 0,
+          "lost": null,
+          "loss_denominator": null,
+          "legal_delivery_pps": null,
+          "sent_legal": null,
+          "sent_illegal": null,
+          "matched_legal": null,
+          "blocked_hit_delta": null,
+          "tagged_ingress": 2000,
+          "normal_drop": 2000,
+          "ingress_minus_normal_drop": 0,
+          "emitted": null,
+          "damaged": null,
+          "out_of_order_replies": null,
+          "unattributed_capture_records": null,
+          "kernel_drops": null,
+          "returned": null,
+          "duplicate": null,
+          "late": null,
+          "rtt_samples": null
+        }
+      },
+      {
+        "run_id": "b81823b4-5ae2-45eb-86e4-8cafe08767ca",
+        "repeat": 2,
+        "values": {
+          "offered": 399.9999860000005,
+          "legal": null,
+          "hit": null,
+          "loss": null,
+          "median_ms": null,
+          "p95_ms": null,
+          "reply_rate": null,
+          "ingress": 376.26880191686377,
+          "drop": 376.26880191686377,
+          "submitted": 2000,
+          "send_failed": 0,
+          "lost": null,
+          "loss_denominator": null,
+          "legal_delivery_pps": null,
+          "sent_legal": null,
+          "sent_illegal": null,
+          "matched_legal": null,
+          "blocked_hit_delta": null,
+          "tagged_ingress": 2000,
+          "normal_drop": 2000,
+          "ingress_minus_normal_drop": 0,
+          "emitted": null,
+          "damaged": null,
+          "out_of_order_replies": null,
+          "unattributed_capture_records": null,
+          "kernel_drops": null,
+          "returned": null,
+          "duplicate": null,
+          "late": null,
+          "rtt_samples": null
+        }
+      }
+    ],
+    "statistics": {
+      "offered": {
+        "count": 2,
+        "mean": 399.99998288000074,
+        "sample_sd": 4.412345956184623e-06
+      },
+      "legal": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "hit": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "loss": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "median_ms": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "p95_ms": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "reply_rate": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "ingress": {
+        "count": 2,
+        "mean": 376.60337887043306,
+        "sample_sd": 0.4731632653952128
+      },
+      "drop": {
+        "count": 2,
+        "mean": 376.60337887043306,
+        "sample_sd": 0.4731632653952128
+      },
+      "submitted": {
+        "count": 2,
+        "mean": 2000,
+        "sample_sd": 0.0
+      },
+      "send_failed": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "lost": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "loss_denominator": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "legal_delivery_pps": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "sent_legal": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "sent_illegal": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "matched_legal": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "blocked_hit_delta": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "tagged_ingress": {
+        "count": 2,
+        "mean": 2000,
+        "sample_sd": 0.0
+      },
+      "normal_drop": {
+        "count": 2,
+        "mean": 2000,
+        "sample_sd": 0.0
+      },
+      "ingress_minus_normal_drop": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "emitted": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "damaged": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "out_of_order_replies": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "unattributed_capture_records": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "kernel_drops": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "returned": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "duplicate": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "late": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "rtt_samples": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      }
+    }
+  },
+  {
+    "experiment": "just_drop",
+    "mode": "aot",
+    "pps": 1400,
+    "runs": [
+      {
+        "run_id": "a1aef706-6faa-4ad6-b4d6-61efdcdf699f",
+        "repeat": 2,
+        "values": {
+          "offered": 1399.9999515600016,
+          "legal": null,
+          "hit": null,
+          "loss": null,
+          "median_ms": null,
+          "p95_ms": null,
+          "reply_rate": null,
+          "ingress": 1318.5817937007203,
+          "drop": 1318.5817937007203,
+          "submitted": 7000,
+          "send_failed": 0,
+          "lost": null,
+          "loss_denominator": null,
+          "legal_delivery_pps": null,
+          "sent_legal": null,
+          "sent_illegal": null,
+          "matched_legal": null,
+          "blocked_hit_delta": null,
+          "tagged_ingress": 7000,
+          "normal_drop": 7000,
+          "ingress_minus_normal_drop": 0,
+          "emitted": null,
+          "damaged": null,
+          "out_of_order_replies": null,
+          "unattributed_capture_records": null,
+          "kernel_drops": null,
+          "returned": null,
+          "duplicate": null,
+          "late": null,
+          "rtt_samples": null
+        }
+      },
+      {
+        "run_id": "bfa046ab-1580-4b94-b139-1dd7b73af1e0",
+        "repeat": 1,
+        "values": {
+          "offered": 1391.199909015526,
+          "legal": null,
+          "hit": null,
+          "loss": null,
+          "median_ms": null,
+          "p95_ms": null,
+          "reply_rate": null,
+          "ingress": 1311.876594582606,
+          "drop": 1311.876594582606,
+          "submitted": 6956,
+          "send_failed": 0,
+          "lost": null,
+          "loss_denominator": null,
+          "legal_delivery_pps": null,
+          "sent_legal": null,
+          "sent_illegal": null,
+          "matched_legal": null,
+          "blocked_hit_delta": null,
+          "tagged_ingress": 6956,
+          "normal_drop": 6956,
+          "ingress_minus_normal_drop": 0,
+          "emitted": null,
+          "damaged": null,
+          "out_of_order_replies": null,
+          "unattributed_capture_records": null,
+          "kernel_drops": null,
+          "returned": null,
+          "duplicate": null,
+          "late": null,
+          "rtt_samples": null
+        }
+      }
+    ],
+    "statistics": {
+      "offered": {
+        "count": 2,
+        "mean": 1395.5999302877638,
+        "sample_sd": 6.222569757928868
+      },
+      "legal": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "hit": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "loss": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "median_ms": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "p95_ms": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "reply_rate": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "ingress": {
+        "count": 2,
+        "mean": 1315.2291941416631,
+        "sample_sd": 4.741291765624645
+      },
+      "drop": {
+        "count": 2,
+        "mean": 1315.2291941416631,
+        "sample_sd": 4.741291765624645
+      },
+      "submitted": {
+        "count": 2,
+        "mean": 6978,
+        "sample_sd": 31.11269837220809
+      },
+      "send_failed": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "lost": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "loss_denominator": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "legal_delivery_pps": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "sent_legal": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "sent_illegal": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "matched_legal": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "blocked_hit_delta": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "tagged_ingress": {
+        "count": 2,
+        "mean": 6978,
+        "sample_sd": 31.11269837220809
+      },
+      "normal_drop": {
+        "count": 2,
+        "mean": 6978,
+        "sample_sd": 31.11269837220809
+      },
+      "ingress_minus_normal_drop": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "emitted": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "damaged": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "out_of_order_replies": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "unattributed_capture_records": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "kernel_drops": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "returned": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "duplicate": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "late": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "rtt_samples": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      }
+    }
+  },
+  {
+    "experiment": "just_drop",
+    "mode": "aot",
+    "pps": 4000,
+    "runs": [
+      {
+        "run_id": "e66b6be3-e1ee-41b7-8844-e779aac3e4b5",
+        "repeat": 2,
+        "values": {
+          "offered": 3999.9998024000097,
+          "legal": null,
+          "hit": null,
+          "loss": null,
+          "median_ms": null,
+          "p95_ms": null,
+          "reply_rate": null,
+          "ingress": 3779.6723175287593,
+          "drop": 3779.6723175287593,
+          "submitted": 20000,
+          "send_failed": 0,
+          "lost": null,
+          "loss_denominator": null,
+          "legal_delivery_pps": null,
+          "sent_legal": null,
+          "sent_illegal": null,
+          "matched_legal": null,
+          "blocked_hit_delta": null,
+          "tagged_ingress": 20000,
+          "normal_drop": 20000,
+          "ingress_minus_normal_drop": 0,
+          "emitted": null,
+          "damaged": null,
+          "out_of_order_replies": null,
+          "unattributed_capture_records": null,
+          "kernel_drops": null,
+          "returned": null,
+          "duplicate": null,
+          "late": null,
+          "rtt_samples": null
+        }
+      },
+      {
+        "run_id": "f509db45-6fa9-419a-87ee-e216c405ae62",
+        "repeat": 1,
+        "values": {
+          "offered": 3999.9998624000045,
+          "legal": null,
+          "hit": null,
+          "loss": null,
+          "median_ms": null,
+          "p95_ms": null,
+          "reply_rate": null,
+          "ingress": 3773.82415187076,
+          "drop": 3773.82415187076,
+          "submitted": 20000,
+          "send_failed": 0,
+          "lost": null,
+          "loss_denominator": null,
+          "legal_delivery_pps": null,
+          "sent_legal": null,
+          "sent_illegal": null,
+          "matched_legal": null,
+          "blocked_hit_delta": null,
+          "tagged_ingress": 20000,
+          "normal_drop": 20000,
+          "ingress_minus_normal_drop": 0,
+          "emitted": null,
+          "damaged": null,
+          "out_of_order_replies": null,
+          "unattributed_capture_records": null,
+          "kernel_drops": null,
+          "returned": null,
+          "duplicate": null,
+          "late": null,
+          "rtt_samples": null
+        }
+      }
+    ],
+    "statistics": {
+      "offered": {
+        "count": 2,
+        "mean": 3999.999832400007,
+        "sample_sd": 4.242640322697218e-05
+      },
+      "legal": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "hit": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "loss": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "median_ms": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "p95_ms": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "reply_rate": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "ingress": {
+        "count": 2,
+        "mean": 3776.7482346997595,
+        "sample_sd": 4.135277594273584
+      },
+      "drop": {
+        "count": 2,
+        "mean": 3776.7482346997595,
+        "sample_sd": 4.135277594273584
+      },
+      "submitted": {
+        "count": 2,
+        "mean": 20000,
+        "sample_sd": 0.0
+      },
+      "send_failed": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "lost": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "loss_denominator": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "legal_delivery_pps": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "sent_legal": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "sent_illegal": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "matched_legal": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "blocked_hit_delta": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "tagged_ingress": {
+        "count": 2,
+        "mean": 20000,
+        "sample_sd": 0.0
+      },
+      "normal_drop": {
+        "count": 2,
+        "mean": 20000,
+        "sample_sd": 0.0
+      },
+      "ingress_minus_normal_drop": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "emitted": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "damaged": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "out_of_order_replies": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "unattributed_capture_records": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "kernel_drops": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "returned": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "duplicate": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "late": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "rtt_samples": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      }
+    }
+  },
+  {
+    "experiment": "just_drop",
+    "mode": "hal",
+    "pps": 400,
+    "runs": [
+      {
+        "run_id": "a00a0273-0fe1-49a1-91cb-226e513c37f6",
+        "repeat": 2,
+        "values": {
+          "offered": 399.1999846707206,
+          "legal": null,
+          "hit": null,
+          "loss": null,
+          "median_ms": null,
+          "p95_ms": null,
+          "reply_rate": null,
+          "ingress": 375.91676795953657,
+          "drop": 375.91676795953657,
+          "submitted": 1996,
+          "send_failed": 0,
+          "lost": null,
+          "loss_denominator": null,
+          "legal_delivery_pps": null,
+          "sent_legal": null,
+          "sent_illegal": null,
+          "matched_legal": null,
+          "blocked_hit_delta": null,
+          "tagged_ingress": 1996,
+          "normal_drop": 1996,
+          "ingress_minus_normal_drop": 0,
+          "emitted": null,
+          "damaged": null,
+          "out_of_order_replies": null,
+          "unattributed_capture_records": null,
+          "kernel_drops": null,
+          "returned": null,
+          "duplicate": null,
+          "late": null,
+          "rtt_samples": null
+        }
+      },
+      {
+        "run_id": "bb0ae95f-cc5c-44ce-ad55-bf52ff67e1b4",
+        "repeat": 1,
+        "values": {
+          "offered": 399.9999907200002,
+          "legal": null,
+          "hit": null,
+          "loss": null,
+          "median_ms": null,
+          "p95_ms": null,
+          "reply_rate": null,
+          "ingress": 377.71511064408736,
+          "drop": 377.71511064408736,
+          "submitted": 2000,
+          "send_failed": 0,
+          "lost": null,
+          "loss_denominator": null,
+          "legal_delivery_pps": null,
+          "sent_legal": null,
+          "sent_illegal": null,
+          "matched_legal": null,
+          "blocked_hit_delta": null,
+          "tagged_ingress": 2000,
+          "normal_drop": 2000,
+          "ingress_minus_normal_drop": 0,
+          "emitted": null,
+          "damaged": null,
+          "out_of_order_replies": null,
+          "unattributed_capture_records": null,
+          "kernel_drops": null,
+          "returned": null,
+          "duplicate": null,
+          "late": null,
+          "rtt_samples": null
+        }
+      }
+    ],
+    "statistics": {
+      "offered": {
+        "count": 2,
+        "mean": 399.59998769536037,
+        "sample_sd": 0.5656897024358661
+      },
+      "legal": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "hit": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "loss": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "median_ms": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "p95_ms": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "reply_rate": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "ingress": {
+        "count": 2,
+        "mean": 376.81593930181197,
+        "sample_sd": 1.2716203071430834
+      },
+      "drop": {
+        "count": 2,
+        "mean": 376.81593930181197,
+        "sample_sd": 1.2716203071430834
+      },
+      "submitted": {
+        "count": 2,
+        "mean": 1998,
+        "sample_sd": 2.8284271247461903
+      },
+      "send_failed": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "lost": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "loss_denominator": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "legal_delivery_pps": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "sent_legal": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "sent_illegal": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "matched_legal": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "blocked_hit_delta": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "tagged_ingress": {
+        "count": 2,
+        "mean": 1998,
+        "sample_sd": 2.8284271247461903
+      },
+      "normal_drop": {
+        "count": 2,
+        "mean": 1998,
+        "sample_sd": 2.8284271247461903
+      },
+      "ingress_minus_normal_drop": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "emitted": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "damaged": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "out_of_order_replies": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "unattributed_capture_records": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "kernel_drops": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "returned": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "duplicate": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "late": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "rtt_samples": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      }
+    }
+  },
+  {
+    "experiment": "just_drop",
+    "mode": "hal",
+    "pps": 1400,
+    "runs": [
+      {
+        "run_id": "5bf12131-7cc3-4b88-8a9f-739046e9a6ce",
+        "repeat": 1,
+        "values": {
+          "offered": 1399.9999465200021,
+          "legal": null,
+          "hit": null,
+          "loss": null,
+          "median_ms": null,
+          "p95_ms": null,
+          "reply_rate": null,
+          "ingress": 1264.6794155391904,
+          "drop": 1264.6794155391904,
+          "submitted": 7000,
+          "send_failed": 0,
+          "lost": null,
+          "loss_denominator": null,
+          "legal_delivery_pps": null,
+          "sent_legal": null,
+          "sent_illegal": null,
+          "matched_legal": null,
+          "blocked_hit_delta": null,
+          "tagged_ingress": 6715,
+          "normal_drop": 6715,
+          "ingress_minus_normal_drop": 0,
+          "emitted": null,
+          "damaged": null,
+          "out_of_order_replies": null,
+          "unattributed_capture_records": null,
+          "kernel_drops": null,
+          "returned": null,
+          "duplicate": null,
+          "late": null,
+          "rtt_samples": null
+        }
+      },
+      {
+        "run_id": "f8fe20b6-52c4-4eb2-81b3-4cb17812d953",
+        "repeat": 2,
+        "values": {
+          "offered": 1399.9999468000021,
+          "legal": null,
+          "hit": null,
+          "loss": null,
+          "median_ms": null,
+          "p95_ms": null,
+          "reply_rate": null,
+          "ingress": 1267.8431415480711,
+          "drop": 1267.8431415480711,
+          "submitted": 7000,
+          "send_failed": 0,
+          "lost": null,
+          "loss_denominator": null,
+          "legal_delivery_pps": null,
+          "sent_legal": null,
+          "sent_illegal": null,
+          "matched_legal": null,
+          "blocked_hit_delta": null,
+          "tagged_ingress": 6717,
+          "normal_drop": 6717,
+          "ingress_minus_normal_drop": 0,
+          "emitted": null,
+          "damaged": null,
+          "out_of_order_replies": null,
+          "unattributed_capture_records": null,
+          "kernel_drops": null,
+          "returned": null,
+          "duplicate": null,
+          "late": null,
+          "rtt_samples": null
+        }
+      }
+    ],
+    "statistics": {
+      "offered": {
+        "count": 2,
+        "mean": 1399.999946660002,
+        "sample_sd": 1.9798989501680752e-07
+      },
+      "legal": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "hit": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "loss": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "median_ms": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "p95_ms": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "reply_rate": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "ingress": {
+        "count": 2,
+        "mean": 1266.2612785436309,
+        "sample_sd": 2.2370921146958356
+      },
+      "drop": {
+        "count": 2,
+        "mean": 1266.2612785436309,
+        "sample_sd": 2.2370921146958356
+      },
+      "submitted": {
+        "count": 2,
+        "mean": 7000,
+        "sample_sd": 0.0
+      },
+      "send_failed": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "lost": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "loss_denominator": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "legal_delivery_pps": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "sent_legal": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "sent_illegal": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "matched_legal": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "blocked_hit_delta": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "tagged_ingress": {
+        "count": 2,
+        "mean": 6716,
+        "sample_sd": 1.4142135623730951
+      },
+      "normal_drop": {
+        "count": 2,
+        "mean": 6716,
+        "sample_sd": 1.4142135623730951
+      },
+      "ingress_minus_normal_drop": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "emitted": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "damaged": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "out_of_order_replies": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "unattributed_capture_records": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "kernel_drops": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "returned": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "duplicate": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "late": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "rtt_samples": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      }
+    }
+  },
+  {
+    "experiment": "just_drop",
+    "mode": "hal",
+    "pps": 4000,
+    "runs": [
+      {
+        "run_id": "2a8b33fa-0978-4e67-9884-13e4a5eb7607",
+        "repeat": 2,
+        "values": {
+          "offered": 3995.5998497654455,
+          "legal": null,
+          "hit": null,
+          "loss": null,
+          "median_ms": null,
+          "p95_ms": null,
+          "reply_rate": null,
+          "ingress": 2442.9695286800165,
+          "drop": 2442.9695286800165,
+          "submitted": 19978,
+          "send_failed": 0,
+          "lost": null,
+          "loss_denominator": null,
+          "legal_delivery_pps": null,
+          "sent_legal": null,
+          "sent_illegal": null,
+          "matched_legal": null,
+          "blocked_hit_delta": null,
+          "tagged_ingress": 12939,
+          "normal_drop": 12939,
+          "ingress_minus_normal_drop": 0,
+          "emitted": null,
+          "damaged": null,
+          "out_of_order_replies": null,
+          "unattributed_capture_records": null,
+          "kernel_drops": null,
+          "returned": null,
+          "duplicate": null,
+          "late": null,
+          "rtt_samples": null
+        }
+      },
+      {
+        "run_id": "81a5f662-f892-4547-afb9-79e56a66cd8b",
+        "repeat": 1,
+        "values": {
+          "offered": 3999.997078402134,
+          "legal": null,
+          "hit": null,
+          "loss": null,
+          "median_ms": null,
+          "p95_ms": null,
+          "reply_rate": null,
+          "ingress": 2424.187941421376,
+          "drop": 2424.187941421376,
+          "submitted": 20000,
+          "send_failed": 0,
+          "lost": null,
+          "loss_denominator": null,
+          "legal_delivery_pps": null,
+          "sent_legal": null,
+          "sent_illegal": null,
+          "matched_legal": null,
+          "blocked_hit_delta": null,
+          "tagged_ingress": 12836,
+          "normal_drop": 12836,
+          "ingress_minus_normal_drop": 0,
+          "emitted": null,
+          "damaged": null,
+          "out_of_order_replies": null,
+          "unattributed_capture_records": null,
+          "kernel_drops": null,
+          "returned": null,
+          "duplicate": null,
+          "late": null,
+          "rtt_samples": null
+        }
+      }
+    ],
+    "statistics": {
+      "offered": {
+        "count": 2,
+        "mean": 3997.7984640837894,
+        "sample_sd": 3.1093101874300424
+      },
+      "legal": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "hit": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "loss": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "median_ms": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "p95_ms": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "reply_rate": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "ingress": {
+        "count": 2,
+        "mean": 2433.578735050696,
+        "sample_sd": 13.280587712031688
+      },
+      "drop": {
+        "count": 2,
+        "mean": 2433.578735050696,
+        "sample_sd": 13.280587712031688
+      },
+      "submitted": {
+        "count": 2,
+        "mean": 19989,
+        "sample_sd": 15.556349186104045
+      },
+      "send_failed": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "lost": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "loss_denominator": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "legal_delivery_pps": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "sent_legal": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "sent_illegal": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "matched_legal": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "blocked_hit_delta": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "tagged_ingress": {
+        "count": 2,
+        "mean": 12887.5,
+        "sample_sd": 72.8319984622144
+      },
+      "normal_drop": {
+        "count": 2,
+        "mean": 12887.5,
+        "sample_sd": 72.8319984622144
+      },
+      "ingress_minus_normal_drop": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "emitted": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "damaged": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "out_of_order_replies": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "unattributed_capture_records": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "kernel_drops": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "returned": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "duplicate": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "late": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "rtt_samples": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      }
+    }
+  },
+  {
+    "experiment": "just_tx",
+    "mode": "aot",
+    "pps": 400,
+    "runs": [
+      {
+        "run_id": "da8e3e9f-4f16-445b-af67-e8cbefa4ddd6",
+        "repeat": 2,
+        "values": {
+          "offered": 399.5999762637614,
+          "legal": null,
+          "hit": null,
+          "loss": 0.0,
+          "median_ms": 1.548,
+          "p95_ms": 4.169,
+          "reply_rate": 399.5999762637614,
+          "ingress": null,
+          "drop": null,
+          "submitted": 1998,
+          "send_failed": 0,
+          "lost": 0,
+          "loss_denominator": 1998,
+          "legal_delivery_pps": null,
+          "sent_legal": null,
+          "sent_illegal": null,
+          "matched_legal": null,
+          "blocked_hit_delta": null,
+          "tagged_ingress": null,
+          "normal_drop": null,
+          "ingress_minus_normal_drop": null,
+          "emitted": 1998,
+          "damaged": 0,
+          "out_of_order_replies": 0,
+          "unattributed_capture_records": 0,
+          "kernel_drops": 0,
+          "returned": 1998,
+          "duplicate": 0,
+          "late": 0,
+          "rtt_samples": 1998
+        }
+      },
+      {
+        "run_id": "ecd701bc-cd4b-446b-88c0-73b13f6cdb61",
+        "repeat": 1,
+        "values": {
+          "offered": 399.9999822400008,
+          "legal": null,
+          "hit": null,
+          "loss": 0.0,
+          "median_ms": 1.537,
+          "p95_ms": 4.376,
+          "reply_rate": 399.9999822400008,
+          "ingress": null,
+          "drop": null,
+          "submitted": 2000,
+          "send_failed": 0,
+          "lost": 0,
+          "loss_denominator": 2000,
+          "legal_delivery_pps": null,
+          "sent_legal": null,
+          "sent_illegal": null,
+          "matched_legal": null,
+          "blocked_hit_delta": null,
+          "tagged_ingress": null,
+          "normal_drop": null,
+          "ingress_minus_normal_drop": null,
+          "emitted": 2000,
+          "damaged": 0,
+          "out_of_order_replies": 0,
+          "unattributed_capture_records": 0,
+          "kernel_drops": 0,
+          "returned": 2000,
+          "duplicate": 0,
+          "late": 0,
+          "rtt_samples": 2000
+        }
+      }
+    ],
+    "statistics": {
+      "offered": {
+        "count": 2,
+        "mean": 399.7999792518811,
+        "sample_sd": 0.28284693831403396
+      },
+      "legal": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "hit": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "loss": {
+        "count": 2,
+        "mean": 0.0,
+        "sample_sd": 0.0
+      },
+      "median_ms": {
+        "count": 2,
+        "mean": 1.5425,
+        "sample_sd": 0.007778174593052108
+      },
+      "p95_ms": {
+        "count": 2,
+        "mean": 4.2725,
+        "sample_sd": 0.14637110370561587
+      },
+      "reply_rate": {
+        "count": 2,
+        "mean": 399.7999792518811,
+        "sample_sd": 0.28284693831403396
+      },
+      "ingress": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "drop": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "submitted": {
+        "count": 2,
+        "mean": 1999,
+        "sample_sd": 1.4142135623730951
+      },
+      "send_failed": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "lost": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "loss_denominator": {
+        "count": 2,
+        "mean": 1999,
+        "sample_sd": 1.4142135623730951
+      },
+      "legal_delivery_pps": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "sent_legal": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "sent_illegal": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "matched_legal": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "blocked_hit_delta": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "tagged_ingress": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "normal_drop": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "ingress_minus_normal_drop": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "emitted": {
+        "count": 2,
+        "mean": 1999,
+        "sample_sd": 1.4142135623730951
+      },
+      "damaged": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "out_of_order_replies": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "unattributed_capture_records": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "kernel_drops": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "returned": {
+        "count": 2,
+        "mean": 1999,
+        "sample_sd": 1.4142135623730951
+      },
+      "duplicate": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "late": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "rtt_samples": {
+        "count": 2,
+        "mean": 1999,
+        "sample_sd": 1.4142135623730951
+      }
+    }
+  },
+  {
+    "experiment": "just_tx",
+    "mode": "aot",
+    "pps": 1400,
+    "runs": [
+      {
+        "run_id": "2ebf4013-7b8d-4757-b51d-b4aa71b27d04",
+        "repeat": 2,
+        "values": {
+          "offered": 1394.1999394917227,
+          "legal": null,
+          "hit": null,
+          "loss": 0.0,
+          "median_ms": 6.138,
+          "p95_ms": 10.451,
+          "reply_rate": 1394.1999394917227,
+          "ingress": null,
+          "drop": null,
+          "submitted": 6971,
+          "send_failed": 0,
+          "lost": 0,
+          "loss_denominator": 6971,
+          "legal_delivery_pps": null,
+          "sent_legal": null,
+          "sent_illegal": null,
+          "matched_legal": null,
+          "blocked_hit_delta": null,
+          "tagged_ingress": null,
+          "normal_drop": null,
+          "ingress_minus_normal_drop": null,
+          "emitted": 6971,
+          "damaged": 0,
+          "out_of_order_replies": 0,
+          "unattributed_capture_records": 0,
+          "kernel_drops": 0,
+          "returned": 6971,
+          "duplicate": 0,
+          "late": 0,
+          "rtt_samples": 6971
+        }
+      },
+      {
+        "run_id": "9995466a-22eb-46be-afc8-141906bcb2f1",
+        "repeat": 1,
+        "values": {
+          "offered": 1394.5999389165227,
+          "legal": null,
+          "hit": null,
+          "loss": 0.0,
+          "median_ms": 6.125,
+          "p95_ms": 9.039,
+          "reply_rate": 1394.5999389165227,
+          "ingress": null,
+          "drop": null,
+          "submitted": 6973,
+          "send_failed": 0,
+          "lost": 0,
+          "loss_denominator": 6973,
+          "legal_delivery_pps": null,
+          "sent_legal": null,
+          "sent_illegal": null,
+          "matched_legal": null,
+          "blocked_hit_delta": null,
+          "tagged_ingress": null,
+          "normal_drop": null,
+          "ingress_minus_normal_drop": null,
+          "emitted": 6973,
+          "damaged": 0,
+          "out_of_order_replies": 0,
+          "unattributed_capture_records": 0,
+          "kernel_drops": 0,
+          "returned": 6973,
+          "duplicate": 0,
+          "late": 0,
+          "rtt_samples": 6973
+        }
+      }
+    ],
+    "statistics": {
+      "offered": {
+        "count": 2,
+        "mean": 1394.3999392041228,
+        "sample_sd": 0.2828423057467588
+      },
+      "legal": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "hit": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "loss": {
+        "count": 2,
+        "mean": 0.0,
+        "sample_sd": 0.0
+      },
+      "median_ms": {
+        "count": 2,
+        "mean": 6.1315,
+        "sample_sd": 0.009192388155425047
+      },
+      "p95_ms": {
+        "count": 2,
+        "mean": 9.745000000000001,
+        "sample_sd": 0.9984347750354057
+      },
+      "reply_rate": {
+        "count": 2,
+        "mean": 1394.3999392041228,
+        "sample_sd": 0.2828423057467588
+      },
+      "ingress": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "drop": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "submitted": {
+        "count": 2,
+        "mean": 6972,
+        "sample_sd": 1.4142135623730951
+      },
+      "send_failed": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "lost": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "loss_denominator": {
+        "count": 2,
+        "mean": 6972,
+        "sample_sd": 1.4142135623730951
+      },
+      "legal_delivery_pps": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "sent_legal": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "sent_illegal": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "matched_legal": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "blocked_hit_delta": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "tagged_ingress": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "normal_drop": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "ingress_minus_normal_drop": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "emitted": {
+        "count": 2,
+        "mean": 6972,
+        "sample_sd": 1.4142135623730951
+      },
+      "damaged": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "out_of_order_replies": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "unattributed_capture_records": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "kernel_drops": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "returned": {
+        "count": 2,
+        "mean": 6972,
+        "sample_sd": 1.4142135623730951
+      },
+      "duplicate": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "late": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "rtt_samples": {
+        "count": 2,
+        "mean": 6972,
+        "sample_sd": 1.4142135623730951
+      }
+    }
+  },
+  {
+    "experiment": "just_tx",
+    "mode": "aot",
+    "pps": 4000,
+    "runs": [
+      {
+        "run_id": "5ee934dc-6701-4ea8-9a69-2d2adacdb2a0",
+        "repeat": 2,
+        "values": {
+          "offered": 3961.199893047603,
+          "legal": null,
+          "hit": null,
+          "loss": 0.6970110067656266,
+          "median_ms": 70.061,
+          "p95_ms": 84.557,
+          "reply_rate": 1200.1999675946008,
+          "ingress": null,
+          "drop": null,
+          "submitted": 19806,
+          "send_failed": 0,
+          "lost": 13805,
+          "loss_denominator": 19806,
+          "legal_delivery_pps": null,
+          "sent_legal": null,
+          "sent_illegal": null,
+          "matched_legal": null,
+          "blocked_hit_delta": null,
+          "tagged_ingress": null,
+          "normal_drop": null,
+          "ingress_minus_normal_drop": null,
+          "emitted": 19806,
+          "damaged": 0,
+          "out_of_order_replies": 0,
+          "unattributed_capture_records": 0,
+          "kernel_drops": 0,
+          "returned": 6001,
+          "duplicate": 0,
+          "late": 0,
+          "rtt_samples": 6001
+        }
+      },
+      {
+        "run_id": "a46212e3-edd9-4be1-8d45-3783f475a025",
+        "repeat": 1,
+        "values": {
+          "offered": 3964.9998295050073,
+          "legal": null,
+          "hit": null,
+          "loss": 0.704312736443884,
+          "median_ms": 71.485,
+          "p95_ms": 87.194,
+          "reply_rate": 1172.3999495868022,
+          "ingress": null,
+          "drop": null,
+          "submitted": 19825,
+          "send_failed": 0,
+          "lost": 13963,
+          "loss_denominator": 19825,
+          "legal_delivery_pps": null,
+          "sent_legal": null,
+          "sent_illegal": null,
+          "matched_legal": null,
+          "blocked_hit_delta": null,
+          "tagged_ingress": null,
+          "normal_drop": null,
+          "ingress_minus_normal_drop": null,
+          "emitted": 19825,
+          "damaged": 0,
+          "out_of_order_replies": 0,
+          "unattributed_capture_records": 3,
+          "kernel_drops": 0,
+          "returned": 5862,
+          "duplicate": 0,
+          "late": 0,
+          "rtt_samples": 5862
+        }
+      }
+    ],
+    "statistics": {
+      "offered": {
+        "count": 2,
+        "mean": 3963.099861276305,
+        "sample_sd": 2.686960837108587
+      },
+      "legal": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "hit": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "loss": {
+        "count": 2,
+        "mean": 0.7006618716047552,
+        "sample_sd": 0.0051631025698869355
+      },
+      "median_ms": {
+        "count": 2,
+        "mean": 70.773,
+        "sample_sd": 1.0069200564096383
+      },
+      "p95_ms": {
+        "count": 2,
+        "mean": 85.8755,
+        "sample_sd": 1.8646405819889262
+      },
+      "reply_rate": {
+        "count": 2,
+        "mean": 1186.2999585907014,
+        "sample_sd": 19.657581250422524
+      },
+      "ingress": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "drop": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "submitted": {
+        "count": 2,
+        "mean": 19815.5,
+        "sample_sd": 13.435028842544403
+      },
+      "send_failed": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "lost": {
+        "count": 2,
+        "mean": 13884,
+        "sample_sd": 111.72287142747452
+      },
+      "loss_denominator": {
+        "count": 2,
+        "mean": 19815.5,
+        "sample_sd": 13.435028842544403
+      },
+      "legal_delivery_pps": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "sent_legal": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "sent_illegal": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "matched_legal": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "blocked_hit_delta": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "tagged_ingress": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "normal_drop": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "ingress_minus_normal_drop": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "emitted": {
+        "count": 2,
+        "mean": 19815.5,
+        "sample_sd": 13.435028842544403
+      },
+      "damaged": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "out_of_order_replies": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "unattributed_capture_records": {
+        "count": 2,
+        "mean": 1.5,
+        "sample_sd": 2.1213203435596424
+      },
+      "kernel_drops": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "returned": {
+        "count": 2,
+        "mean": 5931.5,
+        "sample_sd": 98.2878425849301
+      },
+      "duplicate": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "late": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "rtt_samples": {
+        "count": 2,
+        "mean": 5931.5,
+        "sample_sd": 98.2878425849301
+      }
+    }
+  },
+  {
+    "experiment": "just_tx",
+    "mode": "hal",
+    "pps": 400,
+    "runs": [
+      {
+        "run_id": "a9be5abf-cc0c-4111-b117-97e8aa1ccd0d",
+        "repeat": 1,
+        "values": {
+          "offered": 399.99998632000046,
+          "legal": null,
+          "hit": null,
+          "loss": 0.0,
+          "median_ms": 4.987,
+          "p95_ms": 7.353,
+          "reply_rate": 399.99998632000046,
+          "ingress": null,
+          "drop": null,
+          "submitted": 2000,
+          "send_failed": 0,
+          "lost": 0,
+          "loss_denominator": 2000,
+          "legal_delivery_pps": null,
+          "sent_legal": null,
+          "sent_illegal": null,
+          "matched_legal": null,
+          "blocked_hit_delta": null,
+          "tagged_ingress": null,
+          "normal_drop": null,
+          "ingress_minus_normal_drop": null,
+          "emitted": 2000,
+          "damaged": 0,
+          "out_of_order_replies": 0,
+          "unattributed_capture_records": 0,
+          "kernel_drops": 0,
+          "returned": 2000,
+          "duplicate": 0,
+          "late": 0,
+          "rtt_samples": 2000
+        }
+      },
+      {
+        "run_id": "c22f62de-f5b6-482d-ad43-2d809fc3a372",
+        "repeat": 2,
+        "values": {
+          "offered": 399.99997416000167,
+          "legal": null,
+          "hit": null,
+          "loss": 0.0,
+          "median_ms": 4.9455,
+          "p95_ms": 7.131,
+          "reply_rate": 399.99997416000167,
+          "ingress": null,
+          "drop": null,
+          "submitted": 2000,
+          "send_failed": 0,
+          "lost": 0,
+          "loss_denominator": 2000,
+          "legal_delivery_pps": null,
+          "sent_legal": null,
+          "sent_illegal": null,
+          "matched_legal": null,
+          "blocked_hit_delta": null,
+          "tagged_ingress": null,
+          "normal_drop": null,
+          "ingress_minus_normal_drop": null,
+          "emitted": 2000,
+          "damaged": 0,
+          "out_of_order_replies": 0,
+          "unattributed_capture_records": 0,
+          "kernel_drops": 0,
+          "returned": 2000,
+          "duplicate": 0,
+          "late": 0,
+          "rtt_samples": 2000
+        }
+      }
+    ],
+    "statistics": {
+      "offered": {
+        "count": 2,
+        "mean": 399.99998024000104,
+        "sample_sd": 8.59841760308444e-06
+      },
+      "legal": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "hit": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "loss": {
+        "count": 2,
+        "mean": 0.0,
+        "sample_sd": 0.0
+      },
+      "median_ms": {
+        "count": 2,
+        "mean": 4.9662500000000005,
+        "sample_sd": 0.02934493141924179
+      },
+      "p95_ms": {
+        "count": 2,
+        "mean": 7.242,
+        "sample_sd": 0.15697770542341322
+      },
+      "reply_rate": {
+        "count": 2,
+        "mean": 399.99998024000104,
+        "sample_sd": 8.59841760308444e-06
+      },
+      "ingress": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "drop": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "submitted": {
+        "count": 2,
+        "mean": 2000,
+        "sample_sd": 0.0
+      },
+      "send_failed": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "lost": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "loss_denominator": {
+        "count": 2,
+        "mean": 2000,
+        "sample_sd": 0.0
+      },
+      "legal_delivery_pps": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "sent_legal": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "sent_illegal": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "matched_legal": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "blocked_hit_delta": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "tagged_ingress": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "normal_drop": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "ingress_minus_normal_drop": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "emitted": {
+        "count": 2,
+        "mean": 2000,
+        "sample_sd": 0.0
+      },
+      "damaged": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "out_of_order_replies": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "unattributed_capture_records": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "kernel_drops": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "returned": {
+        "count": 2,
+        "mean": 2000,
+        "sample_sd": 0.0
+      },
+      "duplicate": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "late": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "rtt_samples": {
+        "count": 2,
+        "mean": 2000,
+        "sample_sd": 0.0
+      }
+    }
+  },
+  {
+    "experiment": "just_tx",
+    "mode": "hal",
+    "pps": 1400,
+    "runs": [
+      {
+        "run_id": "130062b3-5f42-4b24-9303-ce1a74b885a4",
+        "repeat": 2,
+        "values": {
+          "offered": 1394.1999537125616,
+          "legal": null,
+          "hit": null,
+          "loss": 0.14718117917085066,
+          "median_ms": 18.526,
+          "p95_ms": 25.7,
+          "reply_rate": 1188.9999605252012,
+          "ingress": null,
+          "drop": null,
+          "submitted": 6971,
+          "send_failed": 0,
+          "lost": 1026,
+          "loss_denominator": 6971,
+          "legal_delivery_pps": null,
+          "sent_legal": null,
+          "sent_illegal": null,
+          "matched_legal": null,
+          "blocked_hit_delta": null,
+          "tagged_ingress": null,
+          "normal_drop": null,
+          "ingress_minus_normal_drop": null,
+          "emitted": 6971,
+          "damaged": 0,
+          "out_of_order_replies": 0,
+          "unattributed_capture_records": 0,
+          "kernel_drops": 0,
+          "returned": 5945,
+          "duplicate": 0,
+          "late": 0,
+          "rtt_samples": 5945
+        }
+      },
+      {
+        "run_id": "1a0d5bfc-8747-4bbc-995c-0c5f5e559720",
+        "repeat": 1,
+        "values": {
+          "offered": 1393.9999531616015,
+          "legal": null,
+          "hit": null,
+          "loss": 0.15365853658536585,
+          "median_ms": 18.447,
+          "p95_ms": 24.667,
+          "reply_rate": 1179.7999603587214,
+          "ingress": null,
+          "drop": null,
+          "submitted": 6970,
+          "send_failed": 0,
+          "lost": 1071,
+          "loss_denominator": 6970,
+          "legal_delivery_pps": null,
+          "sent_legal": null,
+          "sent_illegal": null,
+          "matched_legal": null,
+          "blocked_hit_delta": null,
+          "tagged_ingress": null,
+          "normal_drop": null,
+          "ingress_minus_normal_drop": null,
+          "emitted": 6970,
+          "damaged": 0,
+          "out_of_order_replies": 0,
+          "unattributed_capture_records": 0,
+          "kernel_drops": 0,
+          "returned": 5899,
+          "duplicate": 0,
+          "late": 0,
+          "rtt_samples": 5899
+        }
+      }
+    ],
+    "statistics": {
+      "offered": {
+        "count": 2,
+        "mean": 1394.0999534370817,
+        "sample_sd": 0.14142174582494113
+      },
+      "legal": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "hit": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "loss": {
+        "count": 2,
+        "mean": 0.15041985787810824,
+        "sample_sd": 0.004580183351972653
+      },
+      "median_ms": {
+        "count": 2,
+        "mean": 18.4865,
+        "sample_sd": 0.055861435713737695
+      },
+      "p95_ms": {
+        "count": 2,
+        "mean": 25.183500000000002,
+        "sample_sd": 0.7304413049657019
+      },
+      "reply_rate": {
+        "count": 2,
+        "mean": 1184.3999604419614,
+        "sample_sd": 6.50538250463528
+      },
+      "ingress": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "drop": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "submitted": {
+        "count": 2,
+        "mean": 6970.5,
+        "sample_sd": 0.7071067811865476
+      },
+      "send_failed": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "lost": {
+        "count": 2,
+        "mean": 1048.5,
+        "sample_sd": 31.81980515339464
+      },
+      "loss_denominator": {
+        "count": 2,
+        "mean": 6970.5,
+        "sample_sd": 0.7071067811865476
+      },
+      "legal_delivery_pps": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "sent_legal": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "sent_illegal": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "matched_legal": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "blocked_hit_delta": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "tagged_ingress": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "normal_drop": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "ingress_minus_normal_drop": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "emitted": {
+        "count": 2,
+        "mean": 6970.5,
+        "sample_sd": 0.7071067811865476
+      },
+      "damaged": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "out_of_order_replies": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "unattributed_capture_records": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "kernel_drops": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "returned": {
+        "count": 2,
+        "mean": 5922,
+        "sample_sd": 32.526911934581186
+      },
+      "duplicate": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "late": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "rtt_samples": {
+        "count": 2,
+        "mean": 5922,
+        "sample_sd": 32.526911934581186
+      }
+    }
+  },
+  {
+    "experiment": "just_tx",
+    "mode": "hal",
+    "pps": 4000,
+    "runs": [
+      {
+        "run_id": "70e298fa-e394-47a4-bdea-d42cdcd53c36",
+        "repeat": 1,
+        "values": {
+          "offered": 3962.7998089930493,
+          "legal": null,
+          "hit": null,
+          "loss": 0.7575956394468557,
+          "median_ms": 38.369,
+          "p95_ms": 48.469,
+          "reply_rate": 960.5999536990822,
+          "ingress": null,
+          "drop": null,
+          "submitted": 19814,
+          "send_failed": 0,
+          "lost": 15011,
+          "loss_denominator": 19814,
+          "legal_delivery_pps": null,
+          "sent_legal": null,
+          "sent_illegal": null,
+          "matched_legal": null,
+          "blocked_hit_delta": null,
+          "tagged_ingress": null,
+          "normal_drop": null,
+          "ingress_minus_normal_drop": null,
+          "emitted": 19814,
+          "damaged": 0,
+          "out_of_order_replies": 0,
+          "unattributed_capture_records": 0,
+          "kernel_drops": 0,
+          "returned": 4803,
+          "duplicate": 0,
+          "late": 0,
+          "rtt_samples": 4803
+        }
+      },
+      {
+        "run_id": "dfb09689-c531-44e6-b2bf-f836c48ca6e0",
+        "repeat": 2,
+        "values": {
+          "offered": 3967.399873043204,
+          "legal": null,
+          "hit": null,
+          "loss": 0.7573221757322176,
+          "median_ms": 38.7755,
+          "p95_ms": 48.491,
+          "reply_rate": 962.7999691904009,
+          "ingress": null,
+          "drop": null,
+          "submitted": 19837,
+          "send_failed": 0,
+          "lost": 15023,
+          "loss_denominator": 19837,
+          "legal_delivery_pps": null,
+          "sent_legal": null,
+          "sent_illegal": null,
+          "matched_legal": null,
+          "blocked_hit_delta": null,
+          "tagged_ingress": null,
+          "normal_drop": null,
+          "ingress_minus_normal_drop": null,
+          "emitted": 19837,
+          "damaged": 0,
+          "out_of_order_replies": 0,
+          "unattributed_capture_records": 0,
+          "kernel_drops": 0,
+          "returned": 4814,
+          "duplicate": 0,
+          "late": 0,
+          "rtt_samples": 4814
+        }
+      }
+    ],
+    "statistics": {
+      "offered": {
+        "count": 2,
+        "mean": 3965.0998410181264,
+        "sample_sd": 3.252736483756873
+      },
+      "legal": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "hit": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "loss": {
+        "count": 2,
+        "mean": 0.7574589075895366,
+        "sample_sd": 0.00019336804702906364
+      },
+      "median_ms": {
+        "count": 2,
+        "mean": 38.57225,
+        "sample_sd": 0.2874389065523324
+      },
+      "p95_ms": {
+        "count": 2,
+        "mean": 48.480000000000004,
+        "sample_sd": 0.01555634918610296
+      },
+      "reply_rate": {
+        "count": 2,
+        "mean": 961.6999614447416,
+        "sample_sd": 1.5556458726269131
+      },
+      "ingress": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "drop": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "submitted": {
+        "count": 2,
+        "mean": 19825.5,
+        "sample_sd": 16.263455967290593
+      },
+      "send_failed": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "lost": {
+        "count": 2,
+        "mean": 15017,
+        "sample_sd": 8.48528137423857
+      },
+      "loss_denominator": {
+        "count": 2,
+        "mean": 19825.5,
+        "sample_sd": 16.263455967290593
+      },
+      "legal_delivery_pps": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "sent_legal": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "sent_illegal": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "matched_legal": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "blocked_hit_delta": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "tagged_ingress": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "normal_drop": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "ingress_minus_normal_drop": {
+        "count": 0,
+        "mean": null,
+        "sample_sd": null
+      },
+      "emitted": {
+        "count": 2,
+        "mean": 19825.5,
+        "sample_sd": 16.263455967290593
+      },
+      "damaged": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "out_of_order_replies": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "unattributed_capture_records": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "kernel_drops": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "returned": {
+        "count": 2,
+        "mean": 4808.5,
+        "sample_sd": 7.7781745930520225
+      },
+      "duplicate": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "late": {
+        "count": 2,
+        "mean": 0,
+        "sample_sd": 0.0
+      },
+      "rtt_samples": {
+        "count": 2,
+        "mean": 4808.5,
+        "sample_sd": 7.7781745930520225
+      }
+    }
+  }
+]

@@ -626,12 +626,17 @@ rbpf = { path = "rbpf", default-features = false, features = ["mcu"] }
 ```
 
 ```rust
-use rbpf::mcu::{McuEnv, Step};
+# #[cfg(feature = "mcu")]
+# {
+use rbpf::{EbpfVmMbuff, ebpf, mcu::McuEnv};
 
-let vm = rbpf::EbpfVmMbuff::new(Some(&bytecode))?;
-let mut stack = [0u8; 512];
-let action = vm.execute_program_mcu(packet, &ctx, &mut stack, &env)?;
-# let _ = (McuEnv::deny_all(), Step::Go, action);
+// Move 2 to r0, then return.
+let bytecode = [0xb7, 0, 0, 0, 2, 0, 0, 0, 0x95, 0, 0, 0, 0, 0, 0, 0];
+let vm = EbpfVmMbuff::new(Some(&bytecode)).unwrap();
+let mut stack = [0u8; ebpf::STACK_SIZE];
+let action = vm.execute_program_mcu(&[], &[], &mut stack, &McuEnv::deny_all()).unwrap();
+assert_eq!(action, 2);
+# }
 ```
 
 ### No allocator

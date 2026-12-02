@@ -13,13 +13,15 @@ use uuid::Uuid;
 
 use super::{exb2::Sampling, exec_bench::Mode as ExecMode, medium_network::NetworkPlan};
 use crate::{
-    agent::{AgentClient, DeploymentReport},
+    agent::{AgentClient, DeploymentReport, PreparedDeployment},
     config::{FileConfig, MediumStage},
     db::{Collection, Database},
 };
 
 const MODES: [&str; 4] = ["hal", "aot", "jit", "rbpf"];
 const NETWORK: [&str; 3] = ["firewall", "just_tx", "just_drop"];
+pub(super) const RELEASE: &str = "v0.1.3";
+pub(super) const RELEASE_COMMIT: &str = "917cceb77ec0016820a0b0092916873111004022";
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Volume {
@@ -76,6 +78,8 @@ struct Readiness {
     identities: BTreeMap<String, Value>,
     #[serde(skip)]
     deployments: BTreeMap<(String, String), String>,
+    #[serde(skip)]
+    manifest: Value,
 }
 
 #[derive(Serialize)]
@@ -209,7 +213,7 @@ pub async fn run(cfg: &FileConfig, volume: Volume) -> Result<()> {
         cfg.medium_stage == MediumStage::HalAot || cfg.medium_resume_id.is_some(),
         "JIT/rBPF requires the HAL/AOT campaign ID"
     );
-    let (ready, deployments) = preflight(cfg, volume).await?;
+    let ready = preflight(cfg, volume).await?;
     println!("{}", serde_json::to_string(&ready)?);
     ensure!(
         ready.unavailable.is_empty(),
@@ -220,11 +224,10 @@ pub async fn run(cfg: &FileConfig, volume: Volume) -> Result<()> {
     let collection = if cfg.medium_resume_id.is_some() {
         settings.resume().await?
     } else {
-        settings.prepare().await?
+        settings.prepare_append_only().await?
     };
     collection
         .protect(async {
-            check_resume(cfg, volume, &ready, &deployments, collection.client()).await?;
             collect(cfg, volume, ready, &collection, revision, preflight_started).await
         })
         .await
@@ -247,6 +250,18 @@ async fn collect(
     let expected: BTreeSet<String> = ready.identities.keys().cloned().collect();
     let medium_id = cfg.medium_resume_id.unwrap_or_else(Uuid::new_v4);
     collection.lock_campaign(medium_id).await?;
+    if cfg.medium_resume_id.is_some() {
+        check_resume(cfg, &ready, &database).await?;
+    } else {
+        database
+            .execute(
+                "INSERT INTO release.bench_condition
+             (condition_id, experiment, protocol_version, parameters)
+             VALUES ($1, 'exec_bench', '1', $2)",
+                &[&medium_id, &json!({"campaign_manifest": ready.manifest})],
+            )
+            .await?;
+    }
     let (mut resume, mut order) = match cfg.medium_resume_id {
         Some(id) => Resume::load(&database, id, &ready.identities).await?,
         None => (
@@ -272,6 +287,7 @@ async fn collect(
             "medium_id": medium_id, "stage": cfg.medium_stage.as_str(), "volume": volume.label(),
             "revision": revision, "planned_attempts": expected.len(), "preflight_s": preflight_s,
             "previously_complete": resume.completed.len(), "incompatible": resume.incompatible,
+            "manifest": ready.manifest,
         })
     );
     for (index, group) in ready.groups.iter().enumerate() {
@@ -343,17 +359,10 @@ async fn collect(
     if volume == Volume::All && cfg.medium_stage == MediumStage::HalAot {
         check_first_stage(&audit)?;
     }
-    let covers_plan = match volume {
-        Volume::Medium => audit.missing.is_empty(),
-        Volume::All => audit.unrecorded.is_empty(),
-    };
+    audit.require_qualified()?;
     ensure!(
-        covers_plan
-            && audit.duplicate.is_empty()
-            && audit.extra.is_empty()
-            && problems.is_empty()
-            && volume.accepts_duration(elapsed),
-        "medium {medium_id} did not meet all attempt, duplication, and elapsed-time criteria"
+        problems.is_empty() && volume.accepts_duration(elapsed),
+        "medium {medium_id} did not meet the collection and elapsed-time criteria"
     );
     Ok(())
 }
@@ -407,10 +416,6 @@ impl Resume {
         identities: &BTreeMap<String, Value>,
     ) -> Result<(Self, i32)> {
         let rows = attempt_rows(db, id).await?;
-        ensure!(
-            !rows.is_empty(),
-            "medium id {id} has no original attempt rows"
-        );
         let mut resume = Self {
             id,
             ..Self::default()
@@ -432,10 +437,19 @@ impl Resume {
             let condition = attempt_condition(experiment, variant, &parameters);
             let key = attempt_key(experiment, mode, variant, &condition, repeat);
             let run_id = row.get::<_, Uuid>(6);
-            if qualifies(identities, &key, status, &parameters, row.get(8)) {
+            if qualifies(
+                identities,
+                &key,
+                status,
+                &parameters,
+                row_qualified(&row, &parameters),
+            ) {
                 resume.completed.insert(key);
             } else {
-                if identities.contains_key(&key) && !compatible(identities, &key, &parameters) {
+                if identities.contains_key(&key)
+                    && (!compatible(identities, &key, &parameters)
+                        || !row_identity_matches(&row, &parameters))
+                {
                     resume.incompatible.push(Incompatible {
                         key: key.clone(),
                         run_id,
@@ -444,7 +458,7 @@ impl Resume {
                 resume.prior_attempts.insert(key, run_id);
                 if experiment == "case"
                     && !resume.completed.contains("case/aot/trace/A-to-B/1")
-                    && (status == "complete" || row.get::<_, bool>(9))
+                    && (status == "complete" || (row.get::<_, bool>(9) && !row.get::<_, bool>(15)))
                 {
                     resume.case_requires_recovery = Some(run_id);
                 }
@@ -505,6 +519,7 @@ struct DeviceDeployment {
     firmware_sha256: Option<String>,
     active: Option<String>,
     attest_on_resume: bool,
+    exec: super::exec_bench::ExecDevice,
 }
 
 async fn run_group(
@@ -551,7 +566,17 @@ async fn run_group(
                 *device = DeviceDeployment::default();
                 continue;
             }
-            if std::mem::take(&mut device.attest_on_resume) {
+            let xpost_exec = cell.experiment == "exec_bench" && cell.mode != "hal";
+            let network_image: Option<PreparedDeployment> = if cell.mode != "hal" && !xpost_exec {
+                let (condition, _) = &cell_conditions(cell)[0];
+                let identity = resume
+                    .identity(cell.experiment, cell.mode, cell.variant, condition, 1)
+                    .context("missing planned network deployment")?;
+                Some(serde_json::from_value(identity["deployment"].clone())?)
+            } else {
+                None
+            };
+            if !xpost_exec && std::mem::take(&mut device.attest_on_resume) {
                 let observed = agent.attest_deployment(firmware, hash).await?;
                 if observed.firmware_matches {
                     agent.get_init().await?;
@@ -561,16 +586,19 @@ async fn run_group(
                         .and_then(|digest| deployments.get(&(hash.clone(), digest)).cloned());
                 }
             }
-            if device.firmware_sha256.as_deref() != Some(hash) {
+            if !xpost_exec && device.firmware_sha256.as_deref() != Some(hash) {
                 let flash_started = Instant::now();
-                let evidence = agent.flash_fw_evidence(firmware, Some(hash)).await?;
+                if let Some(image) = &network_image {
+                    agent.install_bound_image(image, true).await?;
+                    actions.firmware_flash_confirmed += 1;
+                    actions.cold_install_confirmed += 1;
+                    device.active = Some(image.profile.clone());
+                } else {
+                    let evidence = agent.flash_fw_evidence(firmware, Some(hash)).await?;
+                    actions.note_flash(&evidence);
+                    device.active = None;
+                }
                 actions.firmware_flash_s += flash_started.elapsed().as_secs_f64();
-                actions.note_flash(&evidence);
-                device.active = evidence["containers"]
-                    .as_array()
-                    .and_then(|containers| containers.first())
-                    .and_then(|container| container["profile"].as_str())
-                    .map(str::to_owned);
                 agent.get_init().await?;
                 device.firmware_sha256 = Some(hash.clone());
             }
@@ -585,25 +613,26 @@ async fn run_group(
                     Some(medium_id),
                     order,
                     volume.sampling(),
-                    super::exec_bench::TrialPlan::Campaign(resume, &mut device.active, actions),
+                    super::exec_bench::TrialPlan::Campaign(resume, &mut device.exec, actions),
                 )
                 .await
                 .with_context(|| format!("exec_bench/{}/{}", cell.mode, cell.variant))?;
+                if xpost_exec {
+                    device.firmware_sha256 = None;
+                    device.active = None;
+                } else {
+                    device.exec = super::exec_bench::ExecDevice::default();
+                }
                 continue;
             }
-            if cell.mode != "hal" {
-                let name = if cell.mode == "aot" {
-                    cell.experiment.to_owned()
-                } else {
-                    format!("{}_{}", cell.experiment, cell.mode)
-                };
-                if device.active.as_deref() != Some(&name) {
+            if let Some(image) = network_image {
+                if device.active.as_deref() != Some(&image.profile) {
                     let install_started = Instant::now();
-                    agent.bind_xdp(&name, firmware, hash).await?;
+                    agent.install_bound_image(&image, false).await?;
                     actions.cold_install_s += install_started.elapsed().as_secs_f64();
                     actions.cold_install_confirmed += 1;
                     agent.get_init().await?;
-                    device.active = Some(name);
+                    device.active = Some(image.profile);
                 }
             }
             super::medium_network::qualify_group(cfg, agent, cell.experiment, cell.mode).await?;
@@ -642,28 +671,29 @@ fn planned_identities(
         for profile in &group.profiles {
             for cell in &profile.cells {
                 for (condition, repeats) in cell_conditions(cell) {
-                    let prepared_sha = |program: &str, slot: u8| -> Result<&str> {
-                        let prepared = report
-                            .prepared
-                            .iter()
-                            .find(|image| {
-                                image.program == program
-                                    && image.mode == cell.mode
-                                    && image.slot == slot
-                                    && image.firmware.firmware_profile == profile.firmware
-                            })
-                            .context("missing planned deployment identity")?;
-                        ensure!(
-                            prepared.container_sha256.len() == 64,
-                            "missing prepared XDP ELF digest"
-                        );
-                        Ok(prepared.container_sha256.as_str())
-                    };
+                    let binding =
+                        |program: &str, slot: u8| -> Result<&crate::agent::PreparedDeployment> {
+                            let prepared = report
+                                .prepared
+                                .iter()
+                                .find(|image| {
+                                    image.program == program
+                                        && image.mode == cell.mode
+                                        && image.slot == slot
+                                        && image.firmware.firmware_profile == profile.firmware
+                                })
+                                .context("missing planned deployment identity")?;
+                            ensure!(
+                                prepared.container_sha256.len() == 64,
+                                "missing prepared XDP ELF digest"
+                            );
+                            Ok(prepared)
+                        };
                     let deployment = match (cell.experiment, cell.mode) {
                         (_, "hal") => None,
-                        ("case", _) => Some(prepared_sha("case_swap", 0)?),
-                        ("exec_bench", _) => Some(prepared_sha(&condition, 0)?),
-                        (program, _) => Some(prepared_sha(program, 0)?),
+                        ("case", _) => Some(binding("case_swap", 0)?),
+                        ("exec_bench", _) => Some(binding(&condition, 0)?),
+                        (program, _) => Some(binding(program, 0)?),
                     };
                     let input = if cell.experiment == "exec_bench" {
                         cell.conditions["workloads"]
@@ -674,7 +704,7 @@ fn planned_identities(
                             .context("missing EXB2 workload input")?
                             .clone()
                     } else if cell.experiment == "case" {
-                        super::case::planned_input(cfg, prepared_sha("case_mark", 1)?)?
+                        super::case::planned_input(cfg, &binding("case_mark", 1)?.container_sha256)?
                     } else {
                         super::medium_network::planned_input(
                             cfg,
@@ -686,12 +716,16 @@ fn planned_identities(
                     };
                     let mut identity = json!({
                         "stage": stage.as_str(),
+                        "volume": volume.label(),
+                        "revision": revision(),
+                        "protocol": "1",
                         "firmware_sha256": group.firmware_sha256,
-                        "container_sha256": deployment,
+                        "container_sha256": deployment.map(|image| &image.container_sha256),
+                        "deployment": deployment,
                         "input": input,
                     });
-                    if volume == Volume::All {
-                        identity["volume"] = json!(volume.label());
+                    if cell.experiment == "case" {
+                        identity["slot_b"] = json!(binding("case_mark", 1)?);
                     }
                     for repeat in 1..=repeats {
                         identities.insert(
@@ -764,14 +798,43 @@ struct Reconciliation {
     duplicate: Vec<String>,
     extra: Vec<String>,
     incompatible: Vec<Incompatible>,
+    rejected_evidence: Vec<EvidenceRejection>,
     status_counts: BTreeMap<String, usize>,
     accepted_run_ids: BTreeMap<String, Uuid>,
+}
+
+impl Reconciliation {
+    fn require_qualified(&self) -> Result<()> {
+        ensure!(
+            self.missing.is_empty()
+                && self.duplicate.is_empty()
+                && self.extra.is_empty()
+                && self.incompatible.is_empty(),
+            "campaign qualification failed: missing [{}], duplicate [{}], unexpected [{}], incompatible [{}]",
+            self.missing.join(", "),
+            self.duplicate.join(", "),
+            self.extra.join(", "),
+            self.incompatible
+                .iter()
+                .map(|attempt| format!("{} ({})", attempt.key, attempt.run_id))
+                .collect::<Vec<_>>()
+                .join(", "),
+        );
+        Ok(())
+    }
 }
 
 #[derive(Serialize)]
 struct Incompatible {
     key: String,
     run_id: Uuid,
+}
+
+#[derive(Serialize)]
+struct EvidenceRejection {
+    key: String,
+    run_id: Uuid,
+    reason: String,
 }
 
 async fn reconcile(
@@ -787,6 +850,7 @@ async fn reconcile(
     let mut duplicate = Vec::new();
     let mut extra = Vec::new();
     let mut incompatible = Vec::new();
+    let mut rejected_evidence = Vec::new();
     let mut terminal = BTreeSet::new();
     let stage = identities.values().next().context("empty campaign plan")?["stage"].clone();
     for row in rows {
@@ -795,13 +859,15 @@ async fn reconcile(
         let parameters: Value = row.get(5);
         let field = attempt_condition(experiment, variant, &parameters);
         let key = attempt_key(experiment, mode, variant, &field, row.get(3));
-        if parameters["stage"] != stage {
+        if !expected.contains(&key) && parameters["stage"] != stage {
             continue;
         }
         *status_counts.entry(status.to_owned()).or_insert(0) += 1;
         if !expected.contains(&key) {
             extra.push(key);
-        } else if !compatible(identities, &key, &parameters) {
+        } else if !compatible(identities, &key, &parameters)
+            || !row_identity_matches(&row, &parameters)
+        {
             incompatible.push(Incompatible {
                 key,
                 run_id: row.get(6),
@@ -810,11 +876,23 @@ async fn reconcile(
             if terminal_attempt(status, &row.get(10)) {
                 terminal.insert(key.clone());
             }
-            if qualifies(identities, &key, status, &parameters, row.get(8)) {
+            if qualifies(
+                identities,
+                &key,
+                status,
+                &parameters,
+                row_qualified(&row, &parameters),
+            ) {
                 if !observed.insert(key.clone()) {
                     duplicate.push(key.clone());
                 }
                 accepted_run_ids.insert(key, row.get(6));
+            } else if let Some(reason) = row_evidence_error(&row) {
+                rejected_evidence.push(EvidenceRejection {
+                    key,
+                    run_id: row.get(6),
+                    reason: reason.to_owned(),
+                });
             }
         }
     }
@@ -827,6 +905,7 @@ async fn reconcile(
         duplicate,
         extra,
         incompatible,
+        rejected_evidence,
         status_counts,
         accepted_run_ids,
     })
@@ -837,8 +916,60 @@ async fn attempt_rows(
     db: &impl tokio_postgres::GenericClient,
     campaign: Uuid,
 ) -> Result<Vec<tokio_postgres::Row>> {
-    Ok(db.query(
-        "SELECT r.experiment,r.mode,r.variant,r.repeat_no,r.status,c.parameters,r.run_id,r.plan_order,
+    let exec_evidence = MODES
+        .map(|mode| {
+            format!(
+                "WHEN '{mode}' THEN EXISTS (
+            SELECT 1 FROM release.{mode}_exec_bench_metrics_data d
+            JOIN release.{mode}_exec_bench_config cfg USING (config_id)
+            WHERE d.run_id = r.run_id AND d.qualified
+              AND cfg.config_id = r.config_id AND cfg.condition_id = r.condition_id
+              AND cfg.samples_per_run = CASE c.parameters#>>'{{medium_identity,volume}}'
+                 WHEN 'all' THEN 100 WHEN 'medium' THEN 1 END
+              AND d.batches_expected = cfg.samples_per_run
+              AND d.batches_expected = d.batches_completed AND d.batches_completed = d.valid_batches
+              AND cfg.profile_hash = c.parameters#>>'{{medium_identity,firmware_sha256}}'
+              AND cfg.workload = c.parameters->>'workload'
+              AND cfg.batch_count = 3
+              AND (SELECT count(*) FROM release.{mode}_exec_batch b
+                   WHERE b.run_id=r.run_id AND b.qualified AND b.result_ok
+                     AND b.batch_count=3 AND b.completed_iterations=3
+                     AND b.sample_index < d.batches_expected) = d.batches_expected
+        )"
+            )
+        })
+        .join(" ");
+    let exec_profile = MODES
+        .map(|mode| {
+            format!(
+                "WHEN '{mode}' THEN (
+                SELECT cfg.profile_hash FROM release.{mode}_exec_bench_config cfg
+                WHERE cfg.config_id=r.config_id AND cfg.condition_id=r.condition_id
+            )"
+            )
+        })
+        .join(" ");
+    let trace_tables = MODES
+        .map(|mode| {
+            format!(
+                "SELECT mode,run_id,config_id,epoch,dictionary_version,boot_id,
+            clock_id,capacity,written,dropped,flags,complete,result_checked,result_ok,
+            raw_artifact_id,qualified FROM release.{mode}_just_tx_trace_data"
+            )
+        })
+        .join(" UNION ALL ");
+    let probe_tables = MODES
+        .map(|mode| {
+            format!(
+                "SELECT mode,run_id,analysis_id,seq,returned,tx_capture_id,
+            tx_record_index,rx_capture_id,rx_record_index,rtt_ns,qualified
+            FROM release.{mode}_probe_result"
+            )
+        })
+        .join(" UNION ALL ");
+    let sql = format!(
+        "WITH trace_data AS ({trace_tables}), probe_result AS ({probe_tables})
+        SELECT r.experiment,r.mode,r.variant,r.repeat_no,r.status,c.parameters,r.run_id,r.plan_order,
         COALESCE((SELECT CASE WHEN count(*)=1 THEN bool_and(a.qualified AND
             (r.status <> 'inconclusive' OR EXISTS (
                 SELECT 1 FROM release.bench_analysis previous
@@ -854,14 +985,192 @@ async fn attempt_rows(
               AND newer.analysis_id <> a.analysis_id
               AND newer.issues @> jsonb_build_array(jsonb_build_object('supersedes_analysis_id',a.analysis_id))
           )),false),
-        EXISTS(SELECT 1 FROM release.bench_run_artifact ra WHERE ra.run_id=r.run_id AND ra.role='case_publish_intent'),r.issues
+        EXISTS(SELECT 1 FROM release.bench_run_artifact ra WHERE ra.run_id=r.run_id AND ra.role='case_publish_intent'),r.issues,
+        c.protocol_version, r.xpost_commit, r.libbpf_commit,
+        CASE r.experiment WHEN 'exec_bench' THEN
+            (r.mode='hal' OR r.boot_id::text = c.parameters->>'deployment_boot')
+            AND CASE r.mode {exec_evidence} ELSE false END
+        WHEN 'case' THEN
+            EXISTS(SELECT 1 FROM release.aot_case_switch s WHERE s.run_id=r.run_id
+                AND s.qualified AND s.boot_unchanged AND s.dut_begin_tick IS NOT NULL
+                AND s.dut_end_tick IS NOT NULL AND s.source_generation IS NOT NULL
+                AND s.target_generation > s.source_generation
+                AND s.last_old_capture_id IS NOT NULL AND s.first_new_capture_id IS NOT NULL
+                AND EXISTS(SELECT 1 FROM release.bench_send_attempt p WHERE p.run_id=s.run_id
+                    AND p.submitted AND p.mono_ns<=s.host_command_begin_ns)
+                AND EXISTS(SELECT 1 FROM release.bench_send_attempt p WHERE p.run_id=s.run_id
+                    AND p.submitted AND p.mono_ns>=s.host_reply_ns))
+            AND EXISTS(SELECT 1 FROM release.aot_case_trace_data t WHERE t.run_id=r.run_id
+                AND t.complete AND t.qualified)
+            AND EXISTS(SELECT 1 FROM release.bench_capture p WHERE p.run_id=r.run_id AND p.complete)
+        WHEN 'just_tx' THEN (
+          SELECT count(*)=2 AND count(DISTINCT p.direction)=2
+            AND count(DISTINCT p.artifact_id)=1 AND count(DISTINCT p.clock_id)=1
+            AND bool_and(p.complete AND p.kernel_dropped=0 AND p.listening
+              AND p.exited_by_controller AND p.exit_code=0)
+          FROM release.bench_capture p WHERE p.run_id=r.run_id
+        ) AND EXISTS (
+          SELECT 1 FROM release.bench_capture p
+          JOIN LATERAL (
+            SELECT f.file_offset, s.payload FROM release.bench_packet_fact f
+            JOIN release.bench_send_attempt s ON s.run_id=p.run_id AND s.seq=f.seq AND s.submitted
+            WHERE f.capture_id=p.capture_id AND f.observed_uuid=p.run_id
+              AND f.identity_ok AND f.payload_ok AND f.parse_status='ok'
+              AND f.timestamp_hz=p.precision AND f.captured_len=f.original_len
+            ORDER BY f.record_index LIMIT 1
+          ) f ON true
+          JOIN release.bench_artifact raw ON raw.artifact_id=p.artifact_id
+          WHERE p.run_id=r.run_id AND p.direction='tx' AND octet_length(f.payload)=40
+            AND substring(f.payload FROM 1 FOR 4)=decode('4a545831','hex')
+            AND substring(f.payload FROM 9 FOR 16)=uuid_send(r.run_id)
+            AND substring(raw.original_bytes FROM (f.file_offset+59)::int FOR 40)=f.payload
+        )
+        ELSE
+            EXISTS(SELECT 1 FROM release.bench_send_attempt p WHERE p.run_id=r.run_id AND p.submitted)
+            AND EXISTS(SELECT 1 FROM release.bench_run_artifact ra WHERE ra.run_id=r.run_id
+              AND ra.role=CASE r.variant WHEN 'trace' THEN 'network_trace' ELSE 'network_metrics' END)
+            AND EXISTS(SELECT 1 FROM release.bench_run_artifact ra WHERE ra.run_id=r.run_id
+              AND ra.role='network_observation')
+        END evidence,
+        EXISTS(SELECT 1 FROM release.aot_case_switch s
+            JOIN release.aot_case_trace_data t USING(run_id)
+            JOIN release.aot_case_event e USING(run_id)
+            WHERE s.run_id=r.run_id AND s.boot_unchanged AND t.complete AND t.boot_id=r.boot_id
+                AND e.source='dut' AND e.event_id=4 AND e.kind='end'
+                AND e.arg0=s.target_slot AND e.arg1=s.target_generation) AS case_publish_resolved,
+        CASE WHEN r.experiment='exec_bench' AND c.parameters#>>'{{medium_identity,firmware_sha256}}'
+            IS DISTINCT FROM (CASE r.mode {exec_profile} END)
+            THEN 'firmware hash mismatch' END AS evidence_error,
+        trace.original_bytes, trace.epoch, trace.boot_id, trace.capacity,
+        CASE WHEN r.experiment='just_tx' AND r.variant='trace' THEN EXISTS (
+            SELECT 1 FROM probe_result q
+            JOIN release.bench_analysis a USING (analysis_id,run_id)
+            JOIN release.bench_send_attempt s USING (run_id,seq)
+            JOIN release.bench_capture tx ON tx.capture_id=q.tx_capture_id AND tx.run_id=q.run_id
+            JOIN release.bench_capture rx ON rx.capture_id=q.rx_capture_id AND rx.run_id=q.run_id
+            JOIN release.bench_packet_fact sent ON sent.capture_id=tx.capture_id
+                AND sent.record_index=q.tx_record_index
+            JOIN release.bench_packet_fact got ON got.capture_id=rx.capture_id
+                AND got.record_index=q.rx_record_index
+            JOIN release.bench_clock clk ON clk.run_id=tx.run_id AND clk.clock_id=tx.clock_id
+            JOIN release.bench_artifact pcap ON pcap.artifact_id=tx.artifact_id
+            CROSS JOIN LATERAL (SELECT
+              CASE WHEN sent.file_offset BETWEEN 24 AND octet_length(pcap.original_bytes)-98
+                THEN substring(pcap.original_bytes FROM (sent.file_offset+17)::int FOR 82) END AS sent_frame,
+              CASE WHEN got.file_offset BETWEEN 24 AND octet_length(pcap.original_bytes)-98
+                THEN substring(pcap.original_bytes FROM (got.file_offset+17)::int FOR 82) END AS got_frame
+            ) wire
+            WHERE q.mode=r.mode AND q.run_id=r.run_id AND q.seq=1 AND q.qualified
+              AND q.returned AND s.submitted AND a.qualified
+              AND NOT EXISTS (
+                SELECT 1 FROM release.bench_analysis newer
+                WHERE newer.run_id=a.run_id AND newer.source_digest=a.source_digest
+                  AND newer.created_at>=a.created_at AND newer.analysis_id<>a.analysis_id
+                  AND newer.issues @> jsonb_build_array(jsonb_build_object('supersedes_analysis_id',a.analysis_id))
+              )
+              AND 1=(SELECT count(*) FROM release.bench_send_attempt p WHERE p.run_id=r.run_id AND p.submitted)
+              AND tx.direction='tx' AND rx.direction='rx' AND tx.clock_id=rx.clock_id
+              AND tx.artifact_id=rx.artifact_id AND clk.domain='host_pcap' AND clk.tick_bits=64
+              AND pcap.role='network_pcap' AND pcap.sha256=encode(sha256(pcap.original_bytes),'hex')
+              AND tx.precision=clk.tick_hz AND rx.precision=clk.tick_hz
+              AND sent.observed_uuid=r.run_id AND got.observed_uuid=r.run_id
+              AND sent.seq=q.seq AND got.seq=q.seq AND sent.file_offset<>got.file_offset
+              AND sent.record_index<>got.record_index AND sent.parse_status='ok' AND got.parse_status='ok'
+              AND sent.identity_ok AND sent.payload_ok AND got.identity_ok AND got.payload_ok
+              AND sent.timestamp_hz=clk.tick_hz AND got.timestamp_hz=clk.tick_hz
+              AND sent.captured_len=sent.original_len AND sent.captured_len=82
+              AND got.captured_len=got.original_len AND got.captured_len=82
+              AND q.rtt_ns=((got.ts_sec::numeric-sent.ts_sec)*clk.tick_hz
+                  +got.ts_subsec-sent.ts_subsec)*(1000000000/clk.tick_hz)
+              AND octet_length(s.payload)=40
+              AND substring(s.payload FROM 1 FOR 8)=decode('4a54583101000020','hex')
+              AND substring(s.payload FROM 9 FOR 16)=uuid_send(r.run_id)
+              AND substring(s.payload FROM 25 FOR 8)=int8send(q.seq)
+              AND substring(wire.got_frame FROM 1 FOR 12)=
+                  substring(wire.sent_frame FROM 7 FOR 6) || substring(wire.sent_frame FROM 1 FOR 6)
+              AND substring(wire.sent_frame FROM 13 FOR 12)=decode('080045000044000000004011','hex')
+              AND family(s.source_ip)=4
+              AND substring(wire.sent_frame FROM 27 FOR 4)=substring(inet_send(s.source_ip) FROM 5 FOR 4)
+              AND substring(wire.sent_frame FROM 39 FOR 4)=decode('00300000','hex')
+              AND CASE WHEN r.mode='hal' THEN
+                  substring(wire.got_frame FROM 13 FOR 3)=decode('080045','hex')
+                  AND substring(wire.got_frame FROM 17 FOR 2)=decode('0044','hex')
+                  AND substring(wire.got_frame FROM 21 FOR 2) IN (decode('0000','hex'),decode('4000','hex'))
+                  AND substring(wire.got_frame FROM 24 FOR 1)=decode('11','hex')
+                  AND substring(wire.got_frame FROM 27 FOR 12)=
+                      substring(wire.sent_frame FROM 31 FOR 4) || substring(wire.sent_frame FROM 27 FOR 4) ||
+                      substring(wire.sent_frame FROM 37 FOR 2) || substring(wire.sent_frame FROM 35 FOR 2)
+                  AND substring(wire.got_frame FROM 39 FOR 2)=decode('0030','hex')
+                ELSE substring(wire.got_frame FROM 13 FOR 30)=substring(wire.sent_frame FROM 13 FOR 30)
+                END
+              AND substring(wire.sent_frame FROM 43 FOR 40)=s.payload
+              AND substring(wire.got_frame FROM 43 FOR 40)=s.payload
+        ) ELSE false END AS trace_reply
         FROM release.bench_run r JOIN release.bench_condition c USING(condition_id)
+        LEFT JOIN LATERAL (
+            SELECT raw.original_bytes,t.epoch,t.boot_id::text AS boot_id,t.capacity
+            FROM trace_data t
+            JOIN release.bench_clock clk USING(run_id,clock_id)
+            JOIN release.bench_run_artifact link ON link.run_id=t.run_id
+                AND link.artifact_id=t.raw_artifact_id AND link.role='network_trace'
+            JOIN release.bench_artifact raw ON raw.artifact_id=t.raw_artifact_id
+            WHERE r.experiment='just_tx' AND r.variant='trace'
+              AND t.run_id=r.run_id AND t.config_id=r.config_id AND t.mode=r.mode
+              AND t.boot_id=r.boot_id AND clk.boot_id=r.boot_id AND clk.domain='dut'
+              AND clk.tick_hz=1000000 AND clk.tick_bits=64
+              AND t.dictionary_version=4 AND t.complete AND t.qualified AND t.dropped=0 AND t.flags=0
+              AND t.result_checked AND t.result_ok AND raw.role='network_trace'
+              AND t.written=CASE r.mode WHEN 'hal' THEN 3 ELSE 8 END
+              AND raw.size_bytes=57+40*t.written AND raw.sha256=encode(sha256(raw.original_bytes),'hex')
+        ) trace ON true
         WHERE r.phase='formal' AND c.parameters->>'medium_id'=$1
-        ORDER BY r.plan_order",
-        &[&campaign.to_string()],
-    ).await?)
+        ORDER BY r.plan_order");
+    Ok(db.query(&sql, &[&campaign.to_string()]).await?)
 }
 
+fn row_qualified(row: &tokio_postgres::Row, parameters: &Value) -> bool {
+    row.get::<_, bool>(8)
+        && row_identity_matches(row, parameters)
+        && (parameters["medium_identity"]["protocol"].is_null()
+            || (row.get::<_, Option<bool>>(14) == Some(true) && row_evidence_error(row).is_none()))
+}
+
+fn row_evidence_error(row: &tokio_postgres::Row) -> Option<&str> {
+    if row.get::<_, &str>(0) == "just_tx" && row.get::<_, &str>(2) == "trace" {
+        let bytes: Option<&[u8]> = row.get(17);
+        let trace_valid = bytes.is_some_and(|bytes| {
+            let Ok(epoch) = u32::try_from(row.get::<_, i64>(18)) else {
+                return false;
+            };
+            let Ok(boot) = row.get::<_, &str>(19).parse() else {
+                return false;
+            };
+            super::medium_network::proves_stored_just_tx_path(
+                bytes,
+                row.get(6),
+                epoch,
+                boot,
+                row.get(20),
+                row.get::<_, &str>(1) == "hal",
+            )
+        });
+        if !trace_valid {
+            return Some("invalid or missing Just TX device Trace");
+        }
+        if !row.get::<_, bool>(21) {
+            return Some("missing valid Just TX Trace reply");
+        }
+    }
+    row.get(16)
+}
+
+fn row_identity_matches(row: &tokio_postgres::Row, parameters: &Value) -> bool {
+    let identity = &parameters["medium_identity"];
+    identity["protocol"].is_null()
+        || (identity["protocol"].as_str() == Some(row.get::<_, &str>(11))
+            && identity["revision"].as_str() == row.get::<_, Option<&str>>(12)
+            && identity["deployment"]["release_commit"].as_str() == row.get::<_, Option<&str>>(13))
+}
 fn qualifies(
     identities: &BTreeMap<String, Value>,
     key: &str,
@@ -889,17 +1198,15 @@ fn terminal_attempt(status: &str, issues: &Value) -> bool {
 }
 
 pub async fn check(cfg: &FileConfig, volume: Volume) -> Result<()> {
-    let (ready, deployments) = preflight(cfg, volume).await?;
+    let ready = preflight(cfg, volume).await?;
     let settings = Database::load()?;
-    let collection = settings.resume().await?;
+    let collection = if cfg.medium_resume_id.is_some() {
+        settings.resume().await?
+    } else {
+        settings.preflight().await?
+    };
     collection
-        .protect(check_resume(
-            cfg,
-            volume,
-            &ready,
-            &deployments,
-            collection.client(),
-        ))
+        .protect(check_resume(cfg, &ready, collection.client()))
         .await?;
     println!("{}", serde_json::to_string_pretty(&ready)?);
     ensure!(
@@ -910,7 +1217,7 @@ pub async fn check(cfg: &FileConfig, volume: Volume) -> Result<()> {
     Ok(())
 }
 
-async fn preflight(cfg: &FileConfig, volume: Volume) -> Result<(Readiness, DeploymentReport)> {
+async fn preflight(cfg: &FileConfig, volume: Volume) -> Result<Readiness> {
     let planned = plan(volume, cfg.medium_stage);
     if let Some(experiment) = &cfg.medium_resume_experiment {
         ensure!(
@@ -939,14 +1246,18 @@ async fn preflight(cfg: &FileConfig, volume: Volume) -> Result<(Readiness, Deplo
         agent.medium_preflight(Some(if volume == Volume::All {
             "full"
         } else {
-            cfg.medium_stage.as_str()
+            "medium"
         })),
     )
     .await
     .context("medium deployment preflight deadline")??;
     ensure!(
-        deployments.release == "v0.1.1",
-        "medium requires the v0.1.1 release"
+        deployments.release == RELEASE
+            && deployments.commit == RELEASE_COMMIT
+            && deployments.prepared.iter().all(|image| {
+                image.release == RELEASE && image.release_commit == RELEASE_COMMIT
+            }),
+        "medium requires one pinned {RELEASE} release for all XPOST targets"
     );
     let mut unavailable = BTreeSet::new();
     for cell in planned.iter().flat_map(|group| &group.cells) {
@@ -967,6 +1278,20 @@ async fn preflight(cfg: &FileConfig, volume: Volume) -> Result<(Readiness, Deplo
     }
     let groups = bind_firmware(planned, &deployments)?;
     let identities = planned_identities(cfg, volume, cfg.medium_stage, &groups, &deployments)?;
+    let other = match cfg.medium_stage {
+        MediumStage::HalAot => MediumStage::JitRbpf,
+        MediumStage::JitRbpf => MediumStage::HalAot,
+    };
+    let other_groups = bind_firmware(plan(volume, other), &deployments)?;
+    let other_identities = planned_identities(cfg, volume, other, &other_groups, &deployments)?;
+    let manifest = json!({
+        "release": deployments.release,
+        "release_commit": deployments.commit,
+        "revision": revision(),
+        "protocol": "1",
+        "volume": volume.label(),
+        "stages": { (cfg.medium_stage.as_str()): identities, (other.as_str()): other_identities }
+    });
     let containers = deployments
         .prepared
         .iter()
@@ -986,45 +1311,35 @@ async fn preflight(cfg: &FileConfig, volume: Volume) -> Result<(Readiness, Deplo
     );
     check_host(cfg)?;
     super::medium_network::check_capture_path(cfg)?;
-    Ok((
-        Readiness {
-            release: deployments.release.clone(),
-            volume: volume.label(),
-            stage: cfg.medium_stage.as_str(),
-            groups,
-            unavailable: unavailable.into_iter().collect(),
-            identities,
-            deployments: containers,
-        },
-        deployments,
-    ))
+    Ok(Readiness {
+        release: deployments.release.clone(),
+        volume: volume.label(),
+        stage: cfg.medium_stage.as_str(),
+        groups,
+        unavailable: unavailable.into_iter().collect(),
+        identities,
+        deployments: containers,
+        manifest,
+    })
 }
 
-async fn check_resume(
-    cfg: &FileConfig,
-    volume: Volume,
-    ready: &Readiness,
-    deployments: &DeploymentReport,
-    database: &Client,
-) -> Result<()> {
+async fn check_resume(cfg: &FileConfig, ready: &Readiness, database: &Client) -> Result<()> {
     if let Some(id) = cfg.medium_resume_id {
-        Resume::load(database, id, &ready.identities).await?;
+        let stored = database
+            .query_opt(
+                "SELECT parameters->'campaign_manifest' FROM release.bench_condition
+             WHERE condition_id=$1",
+                &[&id],
+            )
+            .await?
+            .and_then(|row| row.get::<_, Option<Value>>(0));
+        ensure!(
+            stored.as_ref() == Some(&ready.manifest),
+            "campaign {id} does not match the original manifest"
+        );
         if cfg.medium_stage == MediumStage::JitRbpf {
-            let first_deployments;
-            let report = if volume == Volume::All {
-                deployments
-            } else {
-                let endpoint = cfg
-                    .agent
-                    .resolved_endpoint()
-                    .context("medium needs [agent].endpoint")?;
-                first_deployments = AgentClient::new(endpoint)
-                    .medium_preflight(Some("hal-aot"))
-                    .await?;
-                &first_deployments
-            };
-            let first = bind_firmware(plan(volume, MediumStage::HalAot), report)?;
-            let first = planned_identities(cfg, volume, MediumStage::HalAot, &first, report)?;
+            let first: BTreeMap<String, Value> =
+                serde_json::from_value(ready.manifest["stages"]["hal-aot"].clone())?;
             let expected = first.keys().cloned().collect();
             let audit = reconcile(database, id, &expected, &first).await?;
             check_first_stage(&audit)?;
@@ -1039,23 +1354,9 @@ async fn check_resume(
 }
 
 fn check_first_stage(audit: &Reconciliation) -> Result<()> {
-    ensure!(
-        audit.unrecorded.is_empty(),
-        "HAL/AOT attempts lack compatible terminal records: {}",
-        audit.unrecorded.join(", ")
-    );
-    for experiment in ["exec_bench", "firewall", "just_tx", "just_drop"] {
-        for mode in MediumStage::HalAot.modes() {
-            ensure!(
-                audit
-                    .accepted_run_ids
-                    .keys()
-                    .any(|key| key.starts_with(&format!("{experiment}/{mode}/metrics/"))),
-                "missing plot-ready HAL/AOT Metrics for {experiment}/{mode}"
-            );
-        }
-    }
-    Ok(())
+    audit
+        .require_qualified()
+        .context("HAL/AOT stage is incomplete")
 }
 
 fn check_host(cfg: &FileConfig) -> Result<()> {
@@ -1193,7 +1494,7 @@ mod tests {
                 .flat_map(|cell| super::cell_conditions(cell))
                 .map(|(_, repeats)| repeats)
                 .sum::<i32>(),
-            74
+            76
         );
         assert_eq!(
             keys.iter().map(|key| key.1).collect::<BTreeSet<_>>(),
@@ -1205,7 +1506,7 @@ mod tests {
     }
 
     #[test]
-    fn every_hal_workload_uses_a_distinct_profile_and_matmul_stays_hal_only() {
+    fn every_hal_workload_has_its_own_profile_and_all_modes_include_matmul() {
         for volume in [super::Volume::Medium, super::Volume::All] {
             let groups = super::plan(volume, super::MediumStage::HalAot);
             let hal = groups
@@ -1237,8 +1538,8 @@ mod tests {
                 {
                     if cell.mode != "hal" && cell.experiment == "exec_bench" {
                         let workloads = super::cell_conditions(cell);
-                        assert_eq!(workloads.len(), 7);
-                        assert!(workloads.iter().all(|(name, _)| name != "matmul"));
+                        assert_eq!(workloads.len(), 8);
+                        assert!(workloads.iter().any(|(name, _)| name == "matmul"));
                     }
                 }
             }
@@ -1288,7 +1589,7 @@ mod tests {
 
         // PR41 used the same Firmware ELF across every HAL EXB2 workload.
         let legacy_digest = "aa".repeat(32);
-        for program in crate::exam::exb2::xdp_programs() {
+        for program in &crate::exam::exb2::PROGRAMS {
             let key = format!("exec_bench/hal/metrics/{program}/1");
             let mut identity = identities[&key].clone();
             identity["firmware_sha256"] = json!(legacy_digest);
@@ -1314,7 +1615,7 @@ mod tests {
                 .flat_map(|cell| super::cell_conditions(cell))
                 .map(|(_, repeats)| repeats)
                 .sum::<i32>(),
-            72
+            76
         );
         let mut order = cells.iter().map(|cell| cell.experiment).collect::<Vec<_>>();
         order.dedup();
@@ -1322,7 +1623,7 @@ mod tests {
     }
 
     #[test]
-    fn all_has_630_attempts_with_hal_matmul() {
+    fn all_has_645_attempts_with_matmul_in_each_mode() {
         use super::{MediumStage, Volume, cell_conditions, plan};
         let hal_aot = plan(Volume::All, MediumStage::HalAot);
         let jit_rbpf = plan(Volume::All, MediumStage::JitRbpf);
@@ -1332,14 +1633,14 @@ mod tests {
         assert_eq!(second.clone().count(), 15);
         assert_eq!(
             first.flat_map(cell_conditions).map(|(_, n)| n).sum::<i32>(),
-            317
+            322
         );
         assert_eq!(
             second
                 .flat_map(cell_conditions)
                 .map(|(_, n)| n)
                 .sum::<i32>(),
-            313
+            323
         );
         let elapsed = std::time::Duration::from_secs(14_508);
         assert!(Volume::All.accepts_duration(elapsed));
@@ -1366,6 +1667,7 @@ mod tests {
             duplicate: vec![],
             extra: vec![],
             incompatible: vec![],
+            rejected_evidence: vec![],
             status_counts: Default::default(),
             accepted_run_ids: ["exec_bench", "firewall", "just_tx", "just_drop"]
                 .into_iter()
@@ -1380,21 +1682,40 @@ mod tests {
                 .collect(),
         };
         assert!(check_first_stage(&audit).is_ok());
-        audit.unrecorded.push("firewall/hal/trace/miss/1".into());
-        assert!(
-            check_first_stage(&audit)
-                .unwrap_err()
-                .to_string()
-                .contains("firewall/hal/trace/miss/1")
-        );
-        audit.unrecorded.clear();
-        audit.accepted_run_ids.remove("just_tx/hal/metrics/input/1");
-        assert!(
-            check_first_stage(&audit)
-                .unwrap_err()
-                .to_string()
-                .contains("just_tx/hal")
-        );
+        // A terminal partial capture has a recorded status but no accepted run.
+        // That key must prevent the next phase from starting.
+        audit.missing.push("firewall/hal/trace/miss/1".into());
+        assert!(check_first_stage(&audit).is_err());
+        assert!(audit.unrecorded.is_empty());
+        audit.missing.clear();
+        audit.duplicate.push("just_tx/hal/metrics/400/1".into());
+        let error = format!("{:#}", check_first_stage(&audit).unwrap_err());
+        assert!(error.contains("just_tx/hal/metrics/400/1"));
+    }
+
+    #[test]
+    fn incompatible_attempt_blocks_stage_even_with_a_qualified_replacement() {
+        use super::{Incompatible, Reconciliation, Uuid, check_first_stage};
+        let key = "exec_bench/hal/metrics/noop/1";
+        let incompatible_run = Uuid::new_v4();
+        let audit = Reconciliation {
+            planned: 1,
+            completed: 1,
+            missing: vec![],
+            unrecorded: vec![],
+            duplicate: vec![],
+            extra: vec![],
+            incompatible: vec![Incompatible {
+                key: key.into(),
+                run_id: incompatible_run,
+            }],
+            rejected_evidence: vec![],
+            status_counts: Default::default(),
+            accepted_run_ids: [(key.to_owned(), Uuid::new_v4())].into(),
+        };
+        let error = format!("{:#}", check_first_stage(&audit).unwrap_err());
+        assert!(error.contains(key));
+        assert!(error.contains(&incompatible_run.to_string()));
     }
 
     #[test]
@@ -1484,6 +1805,70 @@ mod tests {
             .collect::<Vec<_>>();
         assert_eq!(accepted, [false, true]);
         tx.rollback().await?;
+        Ok(())
+    }
+
+    #[tokio::test]
+    #[ignore = "requires the disposable PostgreSQL acceptance fixture"]
+    async fn full_reconciliation_reads_persisted_acceptance_evidence() -> anyhow::Result<()> {
+        use super::{BTreeMap, BTreeSet, Uuid, Value};
+        use serde::Deserialize;
+
+        #[derive(Deserialize)]
+        struct Fixture {
+            campaign: Uuid,
+            key: String,
+            identity: Value,
+            run_id: Uuid,
+            accepted: bool,
+            evidence_error: Option<String>,
+        }
+
+        let path = std::env::var_os("XPOST_ACCEPTANCE_FIXTURES")
+            .expect("set XPOST_ACCEPTANCE_FIXTURES to the generated fixture specification");
+        let fixtures: Vec<Fixture> = serde_json::from_slice(&std::fs::read(path)?)?;
+        assert!(!fixtures.is_empty());
+        let database = crate::db::Database::load_fixture()?;
+        let client = database.connect().await?;
+        let name: String = client
+            .query_one("SELECT current_database()::text", &[])
+            .await?
+            .get(0);
+        assert_eq!(name, "revision_evidence_fixture");
+        for fixture in fixtures {
+            let keys = BTreeSet::from([fixture.key.clone()]);
+            let identities = BTreeMap::from([(fixture.key.clone(), fixture.identity)]);
+            let audit = super::reconcile(&client, fixture.campaign, &keys, &identities).await?;
+            let context = (&fixture.key, fixture.run_id);
+            assert_eq!(
+                audit.completed,
+                usize::from(fixture.accepted),
+                "{context:?}"
+            );
+            assert!(
+                audit.duplicate.is_empty() && audit.extra.is_empty(),
+                "{context:?}"
+            );
+            if fixture.accepted {
+                assert_eq!(
+                    audit.accepted_run_ids.get(&fixture.key),
+                    Some(&fixture.run_id)
+                );
+                assert!(
+                    audit.missing.is_empty() && audit.rejected_evidence.is_empty(),
+                    "{context:?}"
+                );
+            } else {
+                assert_eq!(audit.missing, [fixture.key.clone()]);
+                assert_eq!(audit.rejected_evidence.len(), 1, "{context:?}");
+                let rejection = &audit.rejected_evidence[0];
+                assert_eq!((&rejection.key, rejection.run_id), context);
+                assert_eq!(
+                    Some(rejection.reason.as_str()),
+                    fixture.evidence_error.as_deref()
+                );
+            }
+        }
         Ok(())
     }
 

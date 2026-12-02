@@ -33,6 +33,8 @@ struct MediumPreflight {
 #[derive(Deserialize)]
 pub struct DeploymentReport {
     pub release: String,
+    #[serde(default)]
+    pub commit: String,
     required: usize,
     deployments: Vec<serde_json::Value>,
     issues: Vec<String>,
@@ -56,6 +58,10 @@ pub struct PreparedDeployment {
     pub release_commit: String,
     #[serde(default)]
     pub asset_sha256: String,
+    #[serde(default)]
+    pub member: String,
+    #[serde(default)]
+    pub release_sha256: String,
     #[serde(default)]
     pub payload_sha256: String,
     #[serde(default)]
@@ -181,7 +187,7 @@ impl AgentClient {
         self.preflight_digest("xdp", name).await
     }
 
-    pub async fn preflight_exec_image(&self, name: &str) -> Result<PreparedDeployment> {
+    pub async fn preflight_image(&self, name: &str) -> Result<PreparedDeployment> {
         let result: ApiResp = self
             .http
             .get(format!("{}/v1/preflight/xdp/{name}", self.base))
@@ -193,7 +199,7 @@ impl AgentClient {
         anyhow::ensure!(result.ok, "{}", result.message);
         result
             .prepared
-            .context("Agent returned no prepared EXB2 identity")
+            .context("Agent returned no prepared XDP identity")
     }
 
     pub async fn preflight_hal_exec(&self, name: &str) -> Result<String> {
@@ -373,16 +379,8 @@ impl AgentClient {
             .context("Agent returned no installed deployment")
     }
 
-    /// Replace a single installed image using its checked Firmware ELF and partition.
-    pub async fn bind_xdp(&self, name: &str, firmware: &str, sha256: &str) -> Result<()> {
-        let body =
-            serde_json::json!({ "name": name, "firmware": firmware, "expected_sha256": sha256 });
-        let message = self.post_json("/v1/flash/xdp", &body).await?;
-        log::info!("bind_xdp: {message}");
-        Ok(())
-    }
-
-    pub async fn install_exec_image(
+    /// Install the retained deployment against its checked Firmware ELF.
+    pub async fn install_bound_image(
         &self,
         image: &PreparedDeployment,
         write_firmware: bool,
@@ -411,14 +409,14 @@ impl AgentClient {
             .post_response(route, &body)
             .await?
             .flash
-            .context("Agent returned no EXB2 install identity")?;
+            .context("Agent returned no XDP install identity")?;
         let installed: Vec<PreparedDeployment> =
             serde_json::from_value(evidence["containers"].clone())?;
         anyhow::ensure!(
             evidence["firmware_profile"] == *firmware
                 && evidence["firmware_sha256"] == *fw_sha
                 && installed.as_slice() == std::slice::from_ref(image),
-            "Agent installed a different EXB2 identity"
+            "Agent installed a different XDP identity"
         );
         Ok(())
     }
@@ -563,6 +561,11 @@ impl AgentClient {
             .map(|ip| (ip.to_string(), "0".to_string()))
             .collect();
         self.update_map_batch(name, &entries).await
+    }
+
+    pub async fn clear_perf(&self) -> Result<String> {
+        self.post_json("/v1/clear/perf", &serde_json::json!({}))
+            .await
     }
 
     /// `GET /v1/get/perf` — message carries `b64=…` (or equivalent).

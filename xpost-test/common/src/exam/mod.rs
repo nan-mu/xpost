@@ -8,7 +8,7 @@ mod dev;
 mod exb2;
 mod exec_bench;
 pub mod medium;
-mod medium_network;
+pub(crate) mod medium_network;
 
 pub use dev::run_dev;
 pub use exec_bench::run_exec_bench;

@@ -1,0 +1,970 @@
+{
+  "batches": 64,
+  "failures": [],
+  "plan_id": null,
+  "points": [
+    {
+      "mean_us_per_round": 5.0,
+      "mode": "aot",
+      "runs": [
+        {
+          "batches": 1,
+          "boot_id": 2660445257,
+          "expected_sha256": "e273666ed8cee8dce44805eb13dade4c8a9a42f51858b795c8c19a969e7a6826",
+          "input_sha256": "2e50b873f85c527ce87ece473f07141465980f68b069eb56450618f442d8f40f",
+          "repeat": 1,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "fc4be02c-e33f-4e4f-aeb7-c40cce73e622",
+          "us_per_round": 5.333333333333333
+        },
+        {
+          "batches": 1,
+          "boot_id": 2660445257,
+          "expected_sha256": "e273666ed8cee8dce44805eb13dade4c8a9a42f51858b795c8c19a969e7a6826",
+          "input_sha256": "2e50b873f85c527ce87ece473f07141465980f68b069eb56450618f442d8f40f",
+          "repeat": 2,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "b205e4e5-5ef9-424e-a898-3fac24e07de6",
+          "us_per_round": 4.666666666666667
+        }
+      ],
+      "sample_sd_us_per_round": 0.4714045207910313,
+      "workload": "bsort"
+    },
+    {
+      "mean_us_per_round": 2.333333333333333,
+      "mode": "aot",
+      "runs": [
+        {
+          "batches": 1,
+          "boot_id": 1451939961,
+          "expected_sha256": "24fd27d20768044d3f853b15708515ebe941dbd16c0ec889fab09b2798750c16",
+          "input_sha256": "c6c4cf978a4e9243d2985f5dd141b88a6f6bb606ddf51261db103a19f64a8b8a",
+          "repeat": 1,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "81a86193-d29e-423f-9f8f-22e57193d88a",
+          "us_per_round": 2.6666666666666665
+        },
+        {
+          "batches": 1,
+          "boot_id": 1451939961,
+          "expected_sha256": "24fd27d20768044d3f853b15708515ebe941dbd16c0ec889fab09b2798750c16",
+          "input_sha256": "c6c4cf978a4e9243d2985f5dd141b88a6f6bb606ddf51261db103a19f64a8b8a",
+          "repeat": 2,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "9d015e7c-dc7e-495d-8fb2-1aa0efb63446",
+          "us_per_round": 2.0
+        }
+      ],
+      "sample_sd_us_per_round": 0.47140452079103157,
+      "workload": "copy"
+    },
+    {
+      "mean_us_per_round": 2.333333333333333,
+      "mode": "aot",
+      "runs": [
+        {
+          "batches": 1,
+          "boot_id": 4108605519,
+          "expected_sha256": "b25f0879b801963d1b0f0b2d743861189bce5df1d61dcc5c828bb5fbf16392a9",
+          "input_sha256": "2c56b3ae662b85d012197438cbca51822093225c59313ea6c22f5f9a1c0ca493",
+          "repeat": 1,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "c7c83804-3c3e-40da-885d-97e346b09ca8",
+          "us_per_round": 2.6666666666666665
+        },
+        {
+          "batches": 1,
+          "boot_id": 4108605519,
+          "expected_sha256": "b25f0879b801963d1b0f0b2d743861189bce5df1d61dcc5c828bb5fbf16392a9",
+          "input_sha256": "2c56b3ae662b85d012197438cbca51822093225c59313ea6c22f5f9a1c0ca493",
+          "repeat": 2,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "0822eee2-44fe-460e-bc49-82d1dacb3515",
+          "us_per_round": 2.0
+        }
+      ],
+      "sample_sd_us_per_round": 0.47140452079103157,
+      "workload": "fletcher32"
+    },
+    {
+      "mean_us_per_round": 3.333333333333333,
+      "mode": "aot",
+      "runs": [
+        {
+          "batches": 1,
+          "boot_id": 2104664522,
+          "expected_sha256": "decff218d9bd895a593a14c2e963c83622e8ecd3c499740462e330e464cf8b1f",
+          "input_sha256": "413ceda03a3144407370594de35b822f210e84eca8b0293ee7410443d298d3fa",
+          "repeat": 1,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "fa3f3df0-cab6-4060-96d9-75cc28c561d5",
+          "us_per_round": 3.6666666666666665
+        },
+        {
+          "batches": 1,
+          "boot_id": 2104664522,
+          "expected_sha256": "decff218d9bd895a593a14c2e963c83622e8ecd3c499740462e330e464cf8b1f",
+          "input_sha256": "413ceda03a3144407370594de35b822f210e84eca8b0293ee7410443d298d3fa",
+          "repeat": 2,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "78a9a3c1-f2ad-4e06-809d-90cb1a53cb20",
+          "us_per_round": 3.0
+        }
+      ],
+      "sample_sd_us_per_round": 0.47140452079103157,
+      "workload": "log2"
+    },
+    {
+      "mean_us_per_round": 5.333333333333334,
+      "mode": "aot",
+      "runs": [
+        {
+          "batches": 1,
+          "boot_id": 2428405779,
+          "expected_sha256": "d120e10dd238fb672275debbc681d5fa145d2d188411ca1b219af2b19c002e60",
+          "input_sha256": "916a25977ef33bbfff09996ecea0bff3898301d789af3ce229cafbab8de3840a",
+          "repeat": 1,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "e34179e4-c3b1-4674-b24b-f9c707f10085",
+          "us_per_round": 5.666666666666667
+        },
+        {
+          "batches": 1,
+          "boot_id": 2428405779,
+          "expected_sha256": "d120e10dd238fb672275debbc681d5fa145d2d188411ca1b219af2b19c002e60",
+          "input_sha256": "916a25977ef33bbfff09996ecea0bff3898301d789af3ce229cafbab8de3840a",
+          "repeat": 2,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "5611563b-4af6-49ff-82f3-a15ee6367f82",
+          "us_per_round": 5.0
+        }
+      ],
+      "sample_sd_us_per_round": 0.4714045207910319,
+      "workload": "matmul"
+    },
+    {
+      "mean_us_per_round": 1.6666666666666665,
+      "mode": "aot",
+      "runs": [
+        {
+          "batches": 1,
+          "boot_id": 4118063831,
+          "expected_sha256": "39465d8a2d7c4a5b43b97f874813f0aaafa5bb51d528d8b26700a71f1e9e3b74",
+          "input_sha256": "022e3be07dd1c0b87e7d2fee3750c8c0a8736f0e7448439ac79eca8d31172c7a",
+          "repeat": 1,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "b29e3818-9372-4272-a1b0-67f94e516115",
+          "us_per_round": 2.0
+        },
+        {
+          "batches": 1,
+          "boot_id": 4118063831,
+          "expected_sha256": "39465d8a2d7c4a5b43b97f874813f0aaafa5bb51d528d8b26700a71f1e9e3b74",
+          "input_sha256": "022e3be07dd1c0b87e7d2fee3750c8c0a8736f0e7448439ac79eca8d31172c7a",
+          "repeat": 2,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "770c8449-cfff-4083-a6c8-c49f735dcbda",
+          "us_per_round": 1.3333333333333333
+        }
+      ],
+      "sample_sd_us_per_round": 0.47140452079103173,
+      "workload": "noop"
+    },
+    {
+      "mean_us_per_round": 11.5,
+      "mode": "aot",
+      "runs": [
+        {
+          "batches": 1,
+          "boot_id": 660925453,
+          "expected_sha256": "00123462ef46dbd14c5588a508237795e3724ac5fe93ad11a4a90897dba36955",
+          "input_sha256": "fd8f40a4f05efdd1cd31f5215a1916e03222ffc0fdf41f584f806dec9c405a3e",
+          "repeat": 1,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "a72acd3d-15c1-4651-8993-224a26de9e36",
+          "us_per_round": 12.0
+        },
+        {
+          "batches": 1,
+          "boot_id": 660925453,
+          "expected_sha256": "00123462ef46dbd14c5588a508237795e3724ac5fe93ad11a4a90897dba36955",
+          "input_sha256": "fd8f40a4f05efdd1cd31f5215a1916e03222ffc0fdf41f584f806dec9c405a3e",
+          "repeat": 2,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "c99f3d32-cfe9-4932-91ac-dab0e718fdf0",
+          "us_per_round": 11.0
+        }
+      ],
+      "sample_sd_us_per_round": 0.7071067811865476,
+      "workload": "prime"
+    },
+    {
+      "mean_us_per_round": 2.0,
+      "mode": "aot",
+      "runs": [
+        {
+          "batches": 1,
+          "boot_id": 1166245914,
+          "expected_sha256": "efda8be4c67f195977a44fec55aadb9c78a26e70c52a12b66fc5846e2b80114a",
+          "input_sha256": "4165f0d96cb46f9a2309714298eb45c2f99069cfd7f18a8ba1aff938e27e23e0",
+          "repeat": 1,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "53da17ff-dcb7-4aad-acf3-12928b380d0d",
+          "us_per_round": 2.3333333333333335
+        },
+        {
+          "batches": 1,
+          "boot_id": 1166245914,
+          "expected_sha256": "efda8be4c67f195977a44fec55aadb9c78a26e70c52a12b66fc5846e2b80114a",
+          "input_sha256": "4165f0d96cb46f9a2309714298eb45c2f99069cfd7f18a8ba1aff938e27e23e0",
+          "repeat": 2,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "7b36ee7f-5a45-4410-9fed-96c8240f6c52",
+          "us_per_round": 1.6666666666666667
+        }
+      ],
+      "sample_sd_us_per_round": 0.47140452079103173,
+      "workload": "strcmp"
+    },
+    {
+      "mean_us_per_round": 22.0,
+      "mode": "hal",
+      "runs": [
+        {
+          "batches": 1,
+          "boot_id": 1705710513,
+          "expected_sha256": "e273666ed8cee8dce44805eb13dade4c8a9a42f51858b795c8c19a969e7a6826",
+          "input_sha256": "2e50b873f85c527ce87ece473f07141465980f68b069eb56450618f442d8f40f",
+          "repeat": 1,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "8e9a15fe-346b-472f-af3a-966101c25e60",
+          "us_per_round": 36.0
+        },
+        {
+          "batches": 1,
+          "boot_id": 1705710513,
+          "expected_sha256": "e273666ed8cee8dce44805eb13dade4c8a9a42f51858b795c8c19a969e7a6826",
+          "input_sha256": "2e50b873f85c527ce87ece473f07141465980f68b069eb56450618f442d8f40f",
+          "repeat": 2,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "43eed35c-b073-4d8f-960e-a1a2234fd04c",
+          "us_per_round": 8.0
+        }
+      ],
+      "sample_sd_us_per_round": 19.79898987322333,
+      "workload": "bsort"
+    },
+    {
+      "mean_us_per_round": 11.333333333333334,
+      "mode": "hal",
+      "runs": [
+        {
+          "batches": 1,
+          "boot_id": 1875755924,
+          "expected_sha256": "24fd27d20768044d3f853b15708515ebe941dbd16c0ec889fab09b2798750c16",
+          "input_sha256": "c6c4cf978a4e9243d2985f5dd141b88a6f6bb606ddf51261db103a19f64a8b8a",
+          "repeat": 1,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "50dafd10-8e58-4c38-999f-4fe985b87c65",
+          "us_per_round": 18.0
+        },
+        {
+          "batches": 1,
+          "boot_id": 1875755924,
+          "expected_sha256": "24fd27d20768044d3f853b15708515ebe941dbd16c0ec889fab09b2798750c16",
+          "input_sha256": "c6c4cf978a4e9243d2985f5dd141b88a6f6bb606ddf51261db103a19f64a8b8a",
+          "repeat": 2,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "b416e401-d2f5-4626-ac4a-9f9bf1a7e4a7",
+          "us_per_round": 4.666666666666667
+        }
+      ],
+      "sample_sd_us_per_round": 9.428090415820634,
+      "workload": "copy"
+    },
+    {
+      "mean_us_per_round": 20.833333333333336,
+      "mode": "hal",
+      "runs": [
+        {
+          "batches": 1,
+          "boot_id": 75799855,
+          "expected_sha256": "b25f0879b801963d1b0f0b2d743861189bce5df1d61dcc5c828bb5fbf16392a9",
+          "input_sha256": "2c56b3ae662b85d012197438cbca51822093225c59313ea6c22f5f9a1c0ca493",
+          "repeat": 1,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "9f43b4b9-700a-4679-af20-9aab6320a0db",
+          "us_per_round": 28.666666666666668
+        },
+        {
+          "batches": 1,
+          "boot_id": 75799855,
+          "expected_sha256": "b25f0879b801963d1b0f0b2d743861189bce5df1d61dcc5c828bb5fbf16392a9",
+          "input_sha256": "2c56b3ae662b85d012197438cbca51822093225c59313ea6c22f5f9a1c0ca493",
+          "repeat": 2,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "63419fd3-dd86-4e5b-82f3-3cc529476014",
+          "us_per_round": 13.0
+        }
+      ],
+      "sample_sd_us_per_round": 11.078006238589245,
+      "workload": "fletcher32"
+    },
+    {
+      "mean_us_per_round": 26.166666666666668,
+      "mode": "hal",
+      "runs": [
+        {
+          "batches": 1,
+          "boot_id": 2471867537,
+          "expected_sha256": "decff218d9bd895a593a14c2e963c83622e8ecd3c499740462e330e464cf8b1f",
+          "input_sha256": "413ceda03a3144407370594de35b822f210e84eca8b0293ee7410443d298d3fa",
+          "repeat": 1,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "96180862-4f5b-4be9-af3d-3aebe3095343",
+          "us_per_round": 33.333333333333336
+        },
+        {
+          "batches": 1,
+          "boot_id": 2471867537,
+          "expected_sha256": "decff218d9bd895a593a14c2e963c83622e8ecd3c499740462e330e464cf8b1f",
+          "input_sha256": "413ceda03a3144407370594de35b822f210e84eca8b0293ee7410443d298d3fa",
+          "repeat": 2,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "b48a20c6-7337-4ed5-b7c3-ea4394f11cc2",
+          "us_per_round": 19.0
+        }
+      ],
+      "sample_sd_us_per_round": 10.135197197007184,
+      "workload": "log2"
+    },
+    {
+      "mean_us_per_round": 33.333333333333336,
+      "mode": "hal",
+      "runs": [
+        {
+          "batches": 1,
+          "boot_id": 467194685,
+          "expected_sha256": "d120e10dd238fb672275debbc681d5fa145d2d188411ca1b219af2b19c002e60",
+          "input_sha256": "916a25977ef33bbfff09996ecea0bff3898301d789af3ce229cafbab8de3840a",
+          "repeat": 1,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "38c95fd3-ed6b-4793-8e2f-cf5b15372bbb",
+          "us_per_round": 40.333333333333336
+        },
+        {
+          "batches": 1,
+          "boot_id": 467194685,
+          "expected_sha256": "d120e10dd238fb672275debbc681d5fa145d2d188411ca1b219af2b19c002e60",
+          "input_sha256": "916a25977ef33bbfff09996ecea0bff3898301d789af3ce229cafbab8de3840a",
+          "repeat": 2,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "d3b611d1-10a9-4e89-8577-dbbd5b5ce2d8",
+          "us_per_round": 26.333333333333332
+        }
+      ],
+      "sample_sd_us_per_round": 9.899494936611667,
+      "workload": "matmul"
+    },
+    {
+      "mean_us_per_round": 8.0,
+      "mode": "hal",
+      "runs": [
+        {
+          "batches": 1,
+          "boot_id": 3809089807,
+          "expected_sha256": "39465d8a2d7c4a5b43b97f874813f0aaafa5bb51d528d8b26700a71f1e9e3b74",
+          "input_sha256": "022e3be07dd1c0b87e7d2fee3750c8c0a8736f0e7448439ac79eca8d31172c7a",
+          "repeat": 1,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "01ca459d-77c2-454e-83a6-d75c21726578",
+          "us_per_round": 15.333333333333334
+        },
+        {
+          "batches": 1,
+          "boot_id": 3809089807,
+          "expected_sha256": "39465d8a2d7c4a5b43b97f874813f0aaafa5bb51d528d8b26700a71f1e9e3b74",
+          "input_sha256": "022e3be07dd1c0b87e7d2fee3750c8c0a8736f0e7448439ac79eca8d31172c7a",
+          "repeat": 2,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "f6691685-4907-4169-b10c-4f6934a93a08",
+          "us_per_round": 0.6666666666666666
+        }
+      ],
+      "sample_sd_us_per_round": 10.370899457402697,
+      "workload": "noop"
+    },
+    {
+      "mean_us_per_round": 19.5,
+      "mode": "hal",
+      "runs": [
+        {
+          "batches": 1,
+          "boot_id": 2782745970,
+          "expected_sha256": "00123462ef46dbd14c5588a508237795e3724ac5fe93ad11a4a90897dba36955",
+          "input_sha256": "fd8f40a4f05efdd1cd31f5215a1916e03222ffc0fdf41f584f806dec9c405a3e",
+          "repeat": 1,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "a99b34a5-0aa6-463d-85ea-2b6a5b39e5f4",
+          "us_per_round": 26.333333333333332
+        },
+        {
+          "batches": 1,
+          "boot_id": 2782745970,
+          "expected_sha256": "00123462ef46dbd14c5588a508237795e3724ac5fe93ad11a4a90897dba36955",
+          "input_sha256": "fd8f40a4f05efdd1cd31f5215a1916e03222ffc0fdf41f584f806dec9c405a3e",
+          "repeat": 2,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "7ddafd37-daaf-4d00-87da-a5c039d705a3",
+          "us_per_round": 12.666666666666666
+        }
+      ],
+      "sample_sd_us_per_round": 9.663792676216149,
+      "workload": "prime"
+    },
+    {
+      "mean_us_per_round": 20.333333333333336,
+      "mode": "hal",
+      "runs": [
+        {
+          "batches": 1,
+          "boot_id": 3594075446,
+          "expected_sha256": "efda8be4c67f195977a44fec55aadb9c78a26e70c52a12b66fc5846e2b80114a",
+          "input_sha256": "4165f0d96cb46f9a2309714298eb45c2f99069cfd7f18a8ba1aff938e27e23e0",
+          "repeat": 1,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "531e6adb-4e93-4d99-ad80-0cf085210427",
+          "us_per_round": 30.666666666666668
+        },
+        {
+          "batches": 1,
+          "boot_id": 3594075446,
+          "expected_sha256": "efda8be4c67f195977a44fec55aadb9c78a26e70c52a12b66fc5846e2b80114a",
+          "input_sha256": "4165f0d96cb46f9a2309714298eb45c2f99069cfd7f18a8ba1aff938e27e23e0",
+          "repeat": 2,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "91938890-d1ea-4511-8a78-19f7ff43dd78",
+          "us_per_round": 10.0
+        }
+      ],
+      "sample_sd_us_per_round": 14.613540144521982,
+      "workload": "strcmp"
+    },
+    {
+      "mean_us_per_round": 35.0,
+      "mode": "jit",
+      "runs": [
+        {
+          "batches": 1,
+          "boot_id": 2213308613,
+          "expected_sha256": "e273666ed8cee8dce44805eb13dade4c8a9a42f51858b795c8c19a969e7a6826",
+          "input_sha256": "2e50b873f85c527ce87ece473f07141465980f68b069eb56450618f442d8f40f",
+          "repeat": 1,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "a15096e6-d1b0-48b8-b8cf-403a2472077b",
+          "us_per_round": 35.333333333333336
+        },
+        {
+          "batches": 1,
+          "boot_id": 2213308613,
+          "expected_sha256": "e273666ed8cee8dce44805eb13dade4c8a9a42f51858b795c8c19a969e7a6826",
+          "input_sha256": "2e50b873f85c527ce87ece473f07141465980f68b069eb56450618f442d8f40f",
+          "repeat": 2,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "686f7648-0ebd-42f8-aec1-b7c28779b452",
+          "us_per_round": 34.666666666666664
+        }
+      ],
+      "sample_sd_us_per_round": 0.471404520791035,
+      "workload": "bsort"
+    },
+    {
+      "mean_us_per_round": 8.166666666666666,
+      "mode": "jit",
+      "runs": [
+        {
+          "batches": 1,
+          "boot_id": 3099244547,
+          "expected_sha256": "24fd27d20768044d3f853b15708515ebe941dbd16c0ec889fab09b2798750c16",
+          "input_sha256": "c6c4cf978a4e9243d2985f5dd141b88a6f6bb606ddf51261db103a19f64a8b8a",
+          "repeat": 1,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "b54dfa1b-2317-46b0-8157-af0c39a97497",
+          "us_per_round": 8.666666666666666
+        },
+        {
+          "batches": 1,
+          "boot_id": 3099244547,
+          "expected_sha256": "24fd27d20768044d3f853b15708515ebe941dbd16c0ec889fab09b2798750c16",
+          "input_sha256": "c6c4cf978a4e9243d2985f5dd141b88a6f6bb606ddf51261db103a19f64a8b8a",
+          "repeat": 2,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "1cab21cb-522e-4722-9771-3a29973fca2e",
+          "us_per_round": 7.666666666666667
+        }
+      ],
+      "sample_sd_us_per_round": 0.7071067811865469,
+      "workload": "copy"
+    },
+    {
+      "mean_us_per_round": 7.666666666666666,
+      "mode": "jit",
+      "runs": [
+        {
+          "batches": 1,
+          "boot_id": 4074562078,
+          "expected_sha256": "b25f0879b801963d1b0f0b2d743861189bce5df1d61dcc5c828bb5fbf16392a9",
+          "input_sha256": "2c56b3ae662b85d012197438cbca51822093225c59313ea6c22f5f9a1c0ca493",
+          "repeat": 1,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "3e13c370-7519-4dc2-b83d-db3432a7f7b0",
+          "us_per_round": 8.0
+        },
+        {
+          "batches": 1,
+          "boot_id": 4074562078,
+          "expected_sha256": "b25f0879b801963d1b0f0b2d743861189bce5df1d61dcc5c828bb5fbf16392a9",
+          "input_sha256": "2c56b3ae662b85d012197438cbca51822093225c59313ea6c22f5f9a1c0ca493",
+          "repeat": 2,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "2f3323e6-10b0-40ed-9541-a162ebf2b051",
+          "us_per_round": 7.333333333333333
+        }
+      ],
+      "sample_sd_us_per_round": 0.4714045207910319,
+      "workload": "fletcher32"
+    },
+    {
+      "mean_us_per_round": 15.666666666666668,
+      "mode": "jit",
+      "runs": [
+        {
+          "batches": 1,
+          "boot_id": 105659306,
+          "expected_sha256": "decff218d9bd895a593a14c2e963c83622e8ecd3c499740462e330e464cf8b1f",
+          "input_sha256": "413ceda03a3144407370594de35b822f210e84eca8b0293ee7410443d298d3fa",
+          "repeat": 1,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "eba0714e-5952-429b-8787-12929fe2079c",
+          "us_per_round": 16.0
+        },
+        {
+          "batches": 1,
+          "boot_id": 105659306,
+          "expected_sha256": "decff218d9bd895a593a14c2e963c83622e8ecd3c499740462e330e464cf8b1f",
+          "input_sha256": "413ceda03a3144407370594de35b822f210e84eca8b0293ee7410443d298d3fa",
+          "repeat": 2,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "3754ac93-a92b-4273-b400-510552944f72",
+          "us_per_round": 15.333333333333334
+        }
+      ],
+      "sample_sd_us_per_round": 0.4714045207910313,
+      "workload": "log2"
+    },
+    {
+      "mean_us_per_round": 31.166666666666668,
+      "mode": "jit",
+      "runs": [
+        {
+          "batches": 1,
+          "boot_id": 1444403620,
+          "expected_sha256": "d120e10dd238fb672275debbc681d5fa145d2d188411ca1b219af2b19c002e60",
+          "input_sha256": "916a25977ef33bbfff09996ecea0bff3898301d789af3ce229cafbab8de3840a",
+          "repeat": 1,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "3f8a8822-7cc4-4d00-bf1f-46649661a0f7",
+          "us_per_round": 31.666666666666668
+        },
+        {
+          "batches": 1,
+          "boot_id": 1444403620,
+          "expected_sha256": "d120e10dd238fb672275debbc681d5fa145d2d188411ca1b219af2b19c002e60",
+          "input_sha256": "916a25977ef33bbfff09996ecea0bff3898301d789af3ce229cafbab8de3840a",
+          "repeat": 2,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "03f8d6f5-1b3f-4741-8e41-6f6c53f00a0b",
+          "us_per_round": 30.666666666666668
+        }
+      ],
+      "sample_sd_us_per_round": 0.7071067811865476,
+      "workload": "matmul"
+    },
+    {
+      "mean_us_per_round": 3.666666666666667,
+      "mode": "jit",
+      "runs": [
+        {
+          "batches": 1,
+          "boot_id": 3354425062,
+          "expected_sha256": "39465d8a2d7c4a5b43b97f874813f0aaafa5bb51d528d8b26700a71f1e9e3b74",
+          "input_sha256": "022e3be07dd1c0b87e7d2fee3750c8c0a8736f0e7448439ac79eca8d31172c7a",
+          "repeat": 1,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "8b9ce2f7-800d-452c-839b-e106f36b7172",
+          "us_per_round": 4.0
+        },
+        {
+          "batches": 1,
+          "boot_id": 3354425062,
+          "expected_sha256": "39465d8a2d7c4a5b43b97f874813f0aaafa5bb51d528d8b26700a71f1e9e3b74",
+          "input_sha256": "022e3be07dd1c0b87e7d2fee3750c8c0a8736f0e7448439ac79eca8d31172c7a",
+          "repeat": 2,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "bf8a0b02-0d4a-4dfa-ac7d-6abdffdb6577",
+          "us_per_round": 3.3333333333333335
+        }
+      ],
+      "sample_sd_us_per_round": 0.47140452079103157,
+      "workload": "noop"
+    },
+    {
+      "mean_us_per_round": 21.666666666666664,
+      "mode": "jit",
+      "runs": [
+        {
+          "batches": 1,
+          "boot_id": 20309298,
+          "expected_sha256": "00123462ef46dbd14c5588a508237795e3724ac5fe93ad11a4a90897dba36955",
+          "input_sha256": "fd8f40a4f05efdd1cd31f5215a1916e03222ffc0fdf41f584f806dec9c405a3e",
+          "repeat": 1,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "edcfa81c-afe2-47f7-a533-bcf93393fb30",
+          "us_per_round": 22.0
+        },
+        {
+          "batches": 1,
+          "boot_id": 20309298,
+          "expected_sha256": "00123462ef46dbd14c5588a508237795e3724ac5fe93ad11a4a90897dba36955",
+          "input_sha256": "fd8f40a4f05efdd1cd31f5215a1916e03222ffc0fdf41f584f806dec9c405a3e",
+          "repeat": 2,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "c992ba6c-5fa8-49fa-a2e8-20808776de6f",
+          "us_per_round": 21.333333333333332
+        }
+      ],
+      "sample_sd_us_per_round": 0.4714045207910325,
+      "workload": "prime"
+    },
+    {
+      "mean_us_per_round": 12.166666666666666,
+      "mode": "jit",
+      "runs": [
+        {
+          "batches": 1,
+          "boot_id": 3737168807,
+          "expected_sha256": "efda8be4c67f195977a44fec55aadb9c78a26e70c52a12b66fc5846e2b80114a",
+          "input_sha256": "4165f0d96cb46f9a2309714298eb45c2f99069cfd7f18a8ba1aff938e27e23e0",
+          "repeat": 1,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "84d40e79-7de8-40c1-a875-4c801beb7259",
+          "us_per_round": 12.666666666666666
+        },
+        {
+          "batches": 1,
+          "boot_id": 3737168807,
+          "expected_sha256": "efda8be4c67f195977a44fec55aadb9c78a26e70c52a12b66fc5846e2b80114a",
+          "input_sha256": "4165f0d96cb46f9a2309714298eb45c2f99069cfd7f18a8ba1aff938e27e23e0",
+          "repeat": 2,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "627dc1f5-86fc-4d80-bae4-573654e59ef0",
+          "us_per_round": 11.666666666666666
+        }
+      ],
+      "sample_sd_us_per_round": 0.7071067811865476,
+      "workload": "strcmp"
+    },
+    {
+      "mean_us_per_round": 896.5,
+      "mode": "rbpf",
+      "runs": [
+        {
+          "batches": 1,
+          "boot_id": 398985341,
+          "expected_sha256": "e273666ed8cee8dce44805eb13dade4c8a9a42f51858b795c8c19a969e7a6826",
+          "input_sha256": "2e50b873f85c527ce87ece473f07141465980f68b069eb56450618f442d8f40f",
+          "repeat": 1,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "aff846e2-ca05-4de5-84a9-de5184ece860",
+          "us_per_round": 910.6666666666666
+        },
+        {
+          "batches": 1,
+          "boot_id": 398985341,
+          "expected_sha256": "e273666ed8cee8dce44805eb13dade4c8a9a42f51858b795c8c19a969e7a6826",
+          "input_sha256": "2e50b873f85c527ce87ece473f07141465980f68b069eb56450618f442d8f40f",
+          "repeat": 2,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "0103c26c-35fc-424a-8bbc-08596a64a99a",
+          "us_per_round": 882.3333333333334
+        }
+      ],
+      "sample_sd_us_per_round": 20.034692133618794,
+      "workload": "bsort"
+    },
+    {
+      "mean_us_per_round": 341.1666666666667,
+      "mode": "rbpf",
+      "runs": [
+        {
+          "batches": 1,
+          "boot_id": 4238975855,
+          "expected_sha256": "24fd27d20768044d3f853b15708515ebe941dbd16c0ec889fab09b2798750c16",
+          "input_sha256": "c6c4cf978a4e9243d2985f5dd141b88a6f6bb606ddf51261db103a19f64a8b8a",
+          "repeat": 1,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "5463821e-e426-4748-b9f9-a93854120174",
+          "us_per_round": 354.6666666666667
+        },
+        {
+          "batches": 1,
+          "boot_id": 4238975855,
+          "expected_sha256": "24fd27d20768044d3f853b15708515ebe941dbd16c0ec889fab09b2798750c16",
+          "input_sha256": "c6c4cf978a4e9243d2985f5dd141b88a6f6bb606ddf51261db103a19f64a8b8a",
+          "repeat": 2,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "983375aa-ffc1-4a15-888a-16392c0a4fdb",
+          "us_per_round": 327.6666666666667
+        }
+      ],
+      "sample_sd_us_per_round": 19.091883092036785,
+      "workload": "copy"
+    },
+    {
+      "mean_us_per_round": 340.83333333333337,
+      "mode": "rbpf",
+      "runs": [
+        {
+          "batches": 1,
+          "boot_id": 659804021,
+          "expected_sha256": "b25f0879b801963d1b0f0b2d743861189bce5df1d61dcc5c828bb5fbf16392a9",
+          "input_sha256": "2c56b3ae662b85d012197438cbca51822093225c59313ea6c22f5f9a1c0ca493",
+          "repeat": 1,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "565e0c0b-08e5-4203-acce-98a6d4e244e3",
+          "us_per_round": 355.0
+        },
+        {
+          "batches": 1,
+          "boot_id": 659804021,
+          "expected_sha256": "b25f0879b801963d1b0f0b2d743861189bce5df1d61dcc5c828bb5fbf16392a9",
+          "input_sha256": "2c56b3ae662b85d012197438cbca51822093225c59313ea6c22f5f9a1c0ca493",
+          "repeat": 2,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "5c746cf3-6d18-40ca-95ad-db8b01bac126",
+          "us_per_round": 326.6666666666667
+        }
+      ],
+      "sample_sd_us_per_round": 20.034692133618833,
+      "workload": "fletcher32"
+    },
+    {
+      "mean_us_per_round": 538.5,
+      "mode": "rbpf",
+      "runs": [
+        {
+          "batches": 1,
+          "boot_id": 4078378370,
+          "expected_sha256": "decff218d9bd895a593a14c2e963c83622e8ecd3c499740462e330e464cf8b1f",
+          "input_sha256": "413ceda03a3144407370594de35b822f210e84eca8b0293ee7410443d298d3fa",
+          "repeat": 1,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "b7b39cfc-5418-430b-a5d3-9b11fdfac5b3",
+          "us_per_round": 555.0
+        },
+        {
+          "batches": 1,
+          "boot_id": 4078378370,
+          "expected_sha256": "decff218d9bd895a593a14c2e963c83622e8ecd3c499740462e330e464cf8b1f",
+          "input_sha256": "413ceda03a3144407370594de35b822f210e84eca8b0293ee7410443d298d3fa",
+          "repeat": 2,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "abbc3c16-f2be-49a5-916a-e7ed0d2136a2",
+          "us_per_round": 522.0
+        }
+      ],
+      "sample_sd_us_per_round": 23.33452377915607,
+      "workload": "log2"
+    },
+    {
+      "mean_us_per_round": 926.6666666666667,
+      "mode": "rbpf",
+      "runs": [
+        {
+          "batches": 1,
+          "boot_id": 2223246088,
+          "expected_sha256": "d120e10dd238fb672275debbc681d5fa145d2d188411ca1b219af2b19c002e60",
+          "input_sha256": "916a25977ef33bbfff09996ecea0bff3898301d789af3ce229cafbab8de3840a",
+          "repeat": 1,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "7d9634d0-6c27-4f81-b762-5446f3f1315d",
+          "us_per_round": 943.3333333333334
+        },
+        {
+          "batches": 1,
+          "boot_id": 2223246088,
+          "expected_sha256": "d120e10dd238fb672275debbc681d5fa145d2d188411ca1b219af2b19c002e60",
+          "input_sha256": "916a25977ef33bbfff09996ecea0bff3898301d789af3ce229cafbab8de3840a",
+          "repeat": 2,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "ab286a1e-9944-4493-8071-35dfa4513e2f",
+          "us_per_round": 910.0
+        }
+      ],
+      "sample_sd_us_per_round": 23.57022603955161,
+      "workload": "matmul"
+    },
+    {
+      "mean_us_per_round": 212.66666666666669,
+      "mode": "rbpf",
+      "runs": [
+        {
+          "batches": 1,
+          "boot_id": 948709915,
+          "expected_sha256": "39465d8a2d7c4a5b43b97f874813f0aaafa5bb51d528d8b26700a71f1e9e3b74",
+          "input_sha256": "022e3be07dd1c0b87e7d2fee3750c8c0a8736f0e7448439ac79eca8d31172c7a",
+          "repeat": 1,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "64eb7008-7b30-4523-9d3b-fd540ffd2846",
+          "us_per_round": 229.0
+        },
+        {
+          "batches": 1,
+          "boot_id": 948709915,
+          "expected_sha256": "39465d8a2d7c4a5b43b97f874813f0aaafa5bb51d528d8b26700a71f1e9e3b74",
+          "input_sha256": "022e3be07dd1c0b87e7d2fee3750c8c0a8736f0e7448439ac79eca8d31172c7a",
+          "repeat": 2,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "dbab2421-fa94-4e1d-81ac-4b9f1c0c26a3",
+          "us_per_round": 196.33333333333334
+        }
+      ],
+      "sample_sd_us_per_round": 23.098821518760545,
+      "workload": "noop"
+    },
+    {
+      "mean_us_per_round": 555.1666666666667,
+      "mode": "rbpf",
+      "runs": [
+        {
+          "batches": 1,
+          "boot_id": 3141735823,
+          "expected_sha256": "00123462ef46dbd14c5588a508237795e3724ac5fe93ad11a4a90897dba36955",
+          "input_sha256": "fd8f40a4f05efdd1cd31f5215a1916e03222ffc0fdf41f584f806dec9c405a3e",
+          "repeat": 1,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "c610c9a6-1030-4601-99c2-f689d0a8731d",
+          "us_per_round": 568.0
+        },
+        {
+          "batches": 1,
+          "boot_id": 3141735823,
+          "expected_sha256": "00123462ef46dbd14c5588a508237795e3724ac5fe93ad11a4a90897dba36955",
+          "input_sha256": "fd8f40a4f05efdd1cd31f5215a1916e03222ffc0fdf41f584f806dec9c405a3e",
+          "repeat": 2,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "306a212c-0019-432e-a12a-08fceff6022a",
+          "us_per_round": 542.3333333333334
+        }
+      ],
+      "sample_sd_us_per_round": 18.149074050454693,
+      "workload": "prime"
+    },
+    {
+      "mean_us_per_round": 387.16666666666663,
+      "mode": "rbpf",
+      "runs": [
+        {
+          "batches": 1,
+          "boot_id": 284801381,
+          "expected_sha256": "efda8be4c67f195977a44fec55aadb9c78a26e70c52a12b66fc5846e2b80114a",
+          "input_sha256": "4165f0d96cb46f9a2309714298eb45c2f99069cfd7f18a8ba1aff938e27e23e0",
+          "repeat": 1,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "e6f4db18-5d59-438c-a035-53ac82156d02",
+          "us_per_round": 401.0
+        },
+        {
+          "batches": 1,
+          "boot_id": 284801381,
+          "expected_sha256": "efda8be4c67f195977a44fec55aadb9c78a26e70c52a12b66fc5846e2b80114a",
+          "input_sha256": "4165f0d96cb46f9a2309714298eb45c2f99069cfd7f18a8ba1aff938e27e23e0",
+          "repeat": 2,
+          "retry_of": null,
+          "rounds": 3,
+          "run_id": "661ad1d2-822b-4b4c-86de-8e861a714bf5",
+          "us_per_round": 373.3333333333333
+        }
+      ],
+      "sample_sd_us_per_round": 19.56328761282783,
+      "workload": "strcmp"
+    }
+  ],
+  "rounds": 192,
+  "runs": 64,
+  "suite": "medium"
+}

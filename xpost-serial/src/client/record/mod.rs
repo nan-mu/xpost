@@ -36,11 +36,18 @@ pub const ROTATE_KEEP: u32 = 5;
 /// Shared transcript (internal to [`crate::client::SerialHandler`]).
 pub(crate) type SharedRecord = Arc<SharedRecordInner>;
 
+/// Start of a reply search. Live commands use transcript order.
+#[derive(Clone, Copy)]
+pub(crate) enum ReplyAfter {
+    Cursor(usize),
+    Wall(SystemTime),
+}
+
 pub(crate) struct SharedRecordInner {
     inner: Mutex<Record>,
     notify: Notify,
     /// Last flash `Begin` — GetInit must not match a previous image's `OK init`.
-    init_after: Mutex<Option<SystemTime>>,
+    init_after: Mutex<Option<ReplyAfter>>,
 }
 
 impl SharedRecordInner {
@@ -80,20 +87,23 @@ impl SharedRecordInner {
         self.inner.lock().unwrap_or_else(|e| e.into_inner())
     }
 
-    /// Bound GetInit to UART lines after this flash started.
-    pub fn mark_init_after(&self, at: SystemTime) {
-        *self.init_after.lock().unwrap_or_else(|e| e.into_inner()) = Some(at);
+    /// Bound GetInit to UART entries appended after this mark.
+    pub fn mark_init_after(&self) {
+        let after = self.lock().reply_cursor();
+        *self.init_after.lock().unwrap_or_else(|e| e.into_inner()) = Some(after);
     }
 
-    /// After last flash Begin; otherwise a short lookback for already-booted DUT.
-    pub fn init_after(&self) -> SystemTime {
+    /// After the last flash mark, or a short lookback for an already-booted DUT.
+    pub fn init_after(&self) -> ReplyAfter {
         self.init_after
             .lock()
             .unwrap_or_else(|e| e.into_inner())
             .unwrap_or_else(|| {
-                SystemTime::now()
-                    .checked_sub(Duration::from_secs(15))
-                    .unwrap_or(UNIX_EPOCH)
+                ReplyAfter::Wall(
+                    SystemTime::now()
+                        .checked_sub(Duration::from_secs(15))
+                        .unwrap_or(UNIX_EPOCH),
+                )
             })
     }
 
@@ -119,7 +129,7 @@ impl SharedRecordInner {
     pub(crate) async fn wait_reply<E>(
         &self,
         cmd: &Command<'_>,
-        after: SystemTime,
+        after: ReplyAfter,
     ) -> core::result::Result<(Found, SystemTime), E>
     where
         E: crate::client::error::RequestError,
@@ -262,16 +272,26 @@ impl Record {
         self.entries.get(i)
     }
 
-    pub fn indices_after(&self, after: SystemTime) -> impl Iterator<Item = usize> + '_ {
-        let start = if self.chronological {
-            self.entries.partition_point(|entry| entry.at() <= after)
-        } else {
-            0
+    pub fn reply_cursor(&self) -> ReplyAfter {
+        ReplyAfter::Cursor(self.entries.len())
+    }
+
+    pub fn indices_after(&self, after: ReplyAfter) -> impl Iterator<Item = usize> + '_ {
+        let (start, wall_after) = match after {
+            ReplyAfter::Cursor(next) => (next, None),
+            ReplyAfter::Wall(at) => {
+                let start = if self.chronological {
+                    self.entries.partition_point(|entry| entry.at() <= at)
+                } else {
+                    0
+                };
+                (start, Some(at))
+            }
         };
         self.entries[start..]
             .iter()
             .enumerate()
-            .filter(move |(_, e)| e.at() > after)
+            .filter(move |(_, entry)| wall_after.is_none_or(|at| entry.at() > at))
             .map(move |(i, _)| start + i)
     }
 
@@ -284,7 +304,10 @@ impl Record {
     }
 
     pub fn uart(&mut self, line: &[u8]) {
-        let at = SystemTime::now();
+        self.uart_at(line, SystemTime::now());
+    }
+
+    pub(super) fn uart_at(&mut self, line: &[u8], at: SystemTime) {
         let shown = String::from_utf8_lossy(line);
         self.append_file_at(at, &format!("[uart] {shown}"));
         if let Some(dir) = &self.rotate_dir
@@ -623,6 +646,28 @@ fn civil_from_days(z: i64) -> (i32, u32, u32) {
 #[cfg(all(test, feature = "dev"))]
 mod tests {
     use super::*;
+
+    #[cfg(feature = "server")]
+    #[tokio::test]
+    async fn init_after_flash_does_not_use_wall_clock_order() {
+        use crate::tests::harness::TestError;
+        let record = SharedRecordInner::create_memory();
+        let old_clock = SystemTime::now();
+        record.lock().uart_at(b"OK init", old_clock);
+        record.mark_init_after();
+        let new_clock = old_clock - Duration::from_secs(60);
+        record.lock().uart_at(b"OK init", new_clock);
+
+        let (reply, wall_time) = tokio::time::timeout(
+            Duration::from_millis(30),
+            record.wait_reply::<TestError>(&Command::GetInit, record.init_after()),
+        )
+        .await
+        .expect("the new boot reply is present")
+        .unwrap();
+        assert!(matches!(reply, Found::Init));
+        assert_eq!(wall_time, new_clock);
+    }
 
     #[tokio::test]
     async fn waiter_observes_a_reply_appended_before_its_first_poll() {

@@ -1,0 +1,21 @@
+{
+  "original_runner_revision": "ee3a72f5691595ed754d4942b2c6869d0e294dc9",
+  "resume_runner_revision": "0f56973fe7aaa6a582f241973f16c684098cc149",
+  "unchanged_paths": [
+    "xpost-agent",
+    "xpost-serial",
+    "examples",
+    "xpost-test/common/src/exam/exb2.rs",
+    "xpost-test/Cargo.lock",
+    "xpost-test/scripts/xpost-test.fish",
+    "xpost-test/sql/protocol_v1.sql",
+    "xpost-test/config/default.toml",
+    "xpost-test/config/exec_bench.toml"
+  ],
+  "unchanged_measurement_sections_sha256": {
+    "xpost-test/common/src/exam/exec_bench.rs:async fn collect(": "a173ab274d80731abcb2732a43fe4ad461facd3ef6b9d9d5ddc48aec465922eb",
+    "xpost-test/common/src/exam/exec_bench.rs:fn verified(": "134c5bf3c41296c79a9510123bface0b833a45128e4c8ab4fd656adda96c8328",
+    "xpost-test/common/src/exam/exec_bench.rs:async fn finish(": "b941c33d9afbf85a6d28cd6e234932c6b36654fb9bfa79f8669fb49966c50e76",
+    "xpost-test/common/src/exam/exec_bench/standalone.rs:impl Device": "f1da776fe08bcd73e142eecc017f942bce8f017eddd20c387b35ef3aaadc6f85"
+  }
+}

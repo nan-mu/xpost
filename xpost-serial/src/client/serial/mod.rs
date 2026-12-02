@@ -8,13 +8,13 @@ pub mod perf;
 pub use perf::{Report, decode as decode_perf, mask_for_len};
 
 use std::sync::Arc;
-use std::time::{Duration, SystemTime};
+use std::time::SystemTime;
 
 use futures::FutureExt;
 
 use crate::client::error::{Interrupted, RequestError, RequestTimeout};
 use crate::client::port::AppLink;
-use crate::client::record::{Found, SharedRecord, WriteRecord};
+use crate::client::record::{Found, ReplyAfter, SharedRecord, WriteRecord};
 use crate::client::{DEFAULT_REQUEST_TIMEOUT, GET_MAP_TIMEOUT};
 use crate::r#type::command::{Command, GET_FINISH_TIMEOUT, GET_INIT_TIMEOUT};
 
@@ -43,7 +43,7 @@ where
         cmd.write_to(&mut rec);
     }
     // GetInit / GetFinish: open reader only — never serialize / write a UART verb.
-    // GetInit: lower bound is last flash Begin (else 15s lookback if never flashed).
+    // GetInit: start at the last flash mark, or use the existing boot lookback.
     // GetFinish: the device prints `OK finish` right after its `enable exec`
     // reply, which is before this request exists. A lower bound of "now minus a
     // window" therefore lands after the line being sought, and the finder skips
@@ -51,8 +51,10 @@ where
     // when the line arrived does not matter.
     let after = match cmd {
         Command::GetInit => record.init_after(),
-        Command::GetFinish => SystemTime::UNIX_EPOCH,
-        _ => uart.write_command(cmd.to_string().as_str())?,
+        Command::GetFinish => ReplyAfter::Wall(SystemTime::UNIX_EPOCH),
+        // A wall-clock step can invert UART timestamps. Take the append position
+        // before the newline, so a fast reply during flush still belongs here.
+        _ => uart.write_with_cutoff(cmd.to_string().as_str(), || record.lock().reply_cursor())?,
     };
 
     let (found, at) = tokio::select! {

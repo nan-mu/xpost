@@ -7,6 +7,9 @@
 
 #[path = "medium_network_capture.rs"]
 mod capture;
+#[path = "medium_network_diagnostic.rs"]
+mod diagnostic;
+pub use diagnostic::run as run_diagnostics;
 #[path = "medium_network_store.rs"]
 mod store;
 
@@ -288,107 +291,135 @@ pub(super) async fn run_cell(
             "window_ns": stimulus.rate().map(|_| cell.timing.window.as_nanos() as u64),
             "drain_ns": cell.timing.observation.as_nanos() as u64,
         });
-        let attempt = match store::Attempt::start(
+        run_attempt(
+            agent,
+            database,
             client,
             &cell,
             &link,
+            &rules,
             run,
             order,
             repeat,
             stimulus,
             &profile,
             &parameters,
-            &rules,
+            None,
         )
-        .await
-        {
-            Ok(attempt) => attempt,
-            Err(error) => {
-                println!(
-                    "XPOST_RESULT {}",
-                    json!({
-                        "medium_id": campaign.to_string(), "run_id": run.to_string(), "mode": mode, "experiment": experiment.name(),
-                        "variant": variant, "condition": parameters, "repeat": repeat, "plan_order": order,
-                        "status": "database_error", "error": format!("{error:#}"),
-                    })
-                );
-                return Err(error).with_context(|| format!("start network attempt {run}"));
-            }
-        };
-        let mut observation = Observation::default();
-        if let Err(error) = collect(
-            agent,
-            &cell,
-            &link,
-            &rules,
-            run,
-            stimulus,
-            &profile,
-            &mut observation,
-        )
-        .await
-        {
-            observation.fail(format!("{error:#}"));
-        }
-        let analysis_started = Instant::now();
-        let result = analyze(
-            &cell,
-            &link,
-            &rules,
-            run,
-            stimulus,
-            &profile,
-            &mut observation,
-        );
-        let summary = result.summary(&observation);
-        let analysis_s = analysis_started.elapsed().as_secs_f64();
-        let persistence_started = Instant::now();
-        let intended_status = observation.status(&result);
-        let (status, recovered) = match attempt
-            .finish_recovering(
-                client,
-                database,
-                &cell,
-                &link,
-                &observation,
-                &result,
-                intended_status,
-            )
-            .await
-        {
-            Ok(value) => value,
-            Err(error) => {
-                let observed = protocol::run_status(database, run).await;
-                let recovery =
-                    store::recover(run, &observation, &summary).map(|p| p.display().to_string());
-                println!(
-                    "XPOST_RESULT {}",
-                    json!({
-                        "medium_id": campaign.to_string(), "run_id": run.to_string(), "mode": mode, "experiment": experiment.name(), "variant": variant,
-                        "condition": parameters, "repeat": repeat, "plan_order": order, "status": "database_error",
-                        "database_status": observed, "error": format!("{error:#}"),
-                        "evidence": recovery.as_ref().ok(), "evidence_error": recovery.err().map(|error| error.to_string()),
-                        "result": summary,
-                    })
-                );
-                return Err(error).context("persist network attempt");
-            }
-        };
-        println!(
-            "XPOST_RESULT {}",
-            json!({
-                "medium_id": campaign.to_string(), "run_id": run.to_string(), "mode": mode, "experiment": experiment.name(), "variant": variant,
-                "condition": parameters, "repeat": repeat, "plan_order": order, "status": status,
-                "issues": observation.issues, "result": summary, "database_recovered": recovered,
-                "analysis_s": analysis_s, "persistence_s": persistence_started.elapsed().as_secs_f64(),
-            })
-        );
-        ensure!(
-            !observation.unsafe_to_continue,
-            "network session or policy cleanup failed for {run}"
-        );
+        .await?;
     }
     Ok(())
+}
+
+async fn run_attempt(
+    agent: &AgentClient,
+    database: &Collection<'_>,
+    client: &mut Client,
+    cell: &Cell<'_>,
+    link: &Link,
+    rules: &[Ipv4Addr],
+    run: Uuid,
+    order: i32,
+    repeat: i32,
+    stimulus: Stimulus,
+    profile: &[u8; 32],
+    parameters: &serde_json::Value,
+    diagnostic: Option<diagnostic::Setting>,
+) -> Result<bool> {
+    let attempt = match store::Attempt::start(
+        client, cell, link, run, order, repeat, stimulus, profile, parameters, rules,
+    )
+    .await
+    {
+        Ok(attempt) => attempt,
+        Err(error) => {
+            println!(
+                "XPOST_RESULT {}",
+                json!({
+                    "medium_id": parameters.get("medium_id"), "diagnostic_id": parameters.get("diagnostic_id"), "run_id": run.to_string(), "mode": cell.mode, "experiment": cell.experiment.name(),
+                    "variant": cell.variant, "condition": parameters, "repeat": repeat, "plan_order": order,
+                    "status": "database_error", "error": format!("{error:#}"),
+                })
+            );
+            return Err(error).with_context(|| format!("start network attempt {run}"));
+        }
+    };
+    let mut observation = Observation::default();
+    let capture = async {
+        if let Some(setting) = diagnostic {
+            setting.prepare(agent, &mut observation).await?;
+        }
+        collect(
+            agent,
+            cell,
+            link,
+            rules,
+            run,
+            stimulus,
+            profile,
+            &mut observation,
+        )
+        .await
+    }
+    .await;
+    if let Err(error) = capture {
+        observation.fail(format!("{error:#}"));
+    }
+    if let Some(setting) = diagnostic {
+        if let Err(error) = setting.observe_after(agent, &mut observation).await {
+            observation.fail(format!("diagnostic readback: {error:#}"));
+        }
+    }
+    let analysis_started = Instant::now();
+    let result = analyze(cell, link, rules, run, stimulus, profile, &mut observation);
+    let summary = result.summary(&observation);
+    let analysis_s = analysis_started.elapsed().as_secs_f64();
+    let persistence_started = Instant::now();
+    let intended_status = observation.status(&result);
+    let (status, recovered) = match attempt
+        .finish_recovering(
+            client,
+            database,
+            cell,
+            link,
+            &observation,
+            &result,
+            intended_status,
+        )
+        .await
+    {
+        Ok(value) => value,
+        Err(error) => {
+            let observed = protocol::run_status(database, run).await;
+            let recovery =
+                store::recover(run, &observation, &summary).map(|p| p.display().to_string());
+            println!(
+                "XPOST_RESULT {}",
+                json!({
+                    "medium_id": parameters.get("medium_id"), "diagnostic_id": parameters.get("diagnostic_id"), "run_id": run.to_string(), "mode": cell.mode, "experiment": cell.experiment.name(), "variant": cell.variant,
+                    "condition": parameters, "repeat": repeat, "plan_order": order, "status": "database_error",
+                    "database_status": observed, "error": format!("{error:#}"),
+                    "evidence": recovery.as_ref().ok(), "evidence_error": recovery.err().map(|error| error.to_string()),
+                    "result": summary,
+                })
+            );
+            return Err(error).context("persist network attempt");
+        }
+    };
+    println!(
+        "XPOST_RESULT {}",
+        json!({
+            "medium_id": parameters.get("medium_id"), "diagnostic_id": parameters.get("diagnostic_id"), "run_id": run.to_string(), "mode": cell.mode, "experiment": cell.experiment.name(), "variant": cell.variant,
+            "condition": parameters, "repeat": repeat, "plan_order": order, "status": status,
+            "issues": observation.issues, "result": summary, "database_recovered": recovered,
+            "analysis_s": analysis_s, "persistence_s": persistence_started.elapsed().as_secs_f64(),
+        })
+    );
+    ensure!(
+        !observation.unsafe_to_continue,
+        "network session or policy cleanup failed for {run}"
+    );
+    Ok(status == "complete")
 }
 
 impl Serialize for Cell<'_> {
@@ -521,6 +552,9 @@ struct Observation {
     refused: Option<u64>,
     rx_before: Option<u64>,
     rx_after: Option<u64>,
+    diagnostic_report: Option<Vec<u8>>,
+    tx_ownership_before: Option<[u64; 8]>,
+    tx_ownership_after: Option<[u64; 8]>,
 }
 
 impl Observation {
@@ -1053,6 +1087,8 @@ impl Analysis {
             "qualified_loss": self.tx.as_ref().filter(|tx| tx.capture_qualified)
                 .and_then(|tx| ratio(self.sent - tx.returned, self.sent)),
             "trace_events": self.trace.as_ref().map(|trace| trace.events.len()),
+            "helper_calls": self.trace.as_ref().map(DutTrace::helper_calls),
+            "helper_tick_hz": self.trace.as_ref().map(|_| 1_000_000),
             "outcome_proved": self.data_ok,
         })
     }
@@ -1160,7 +1196,15 @@ fn analyze(
                 Err(error) => out.issues.push(format!("invalid Metrics: {error:#}")),
             }
         } else {
-            match DutTrace::decode(bytes, run, epoch, boot, arm, freeze, cell.hal()) {
+            match DutTrace::decode(
+                bytes,
+                run,
+                epoch,
+                boot,
+                arm,
+                (freeze.tick, freeze.flags),
+                cell.hal(),
+            ) {
                 Ok(trace) => {
                     if !trace.complete() {
                         out.issues.push("DUT Trace is empty or overflowed".into());
@@ -1400,9 +1444,24 @@ fn analyze_tx(
     result.tx = Some(tx);
 }
 
-// Network Trace dictionary 3. The ESP32-C3 supplies all ticks in microseconds.
-const TRACE_DICTIONARY: i32 = 3;
-const EVENT_NAMES: [&str; 28] = [
+// Network Trace dictionary 4. The ESP32-C3 supplies all ticks in microseconds.
+const TRACE_DICTIONARY: i32 = 4;
+const HELPER_ENTER: i32 = 36;
+const HELPER_LEAVE: i32 = 37;
+
+pub(super) fn proves_stored_just_tx_path(
+    bytes: &[u8],
+    run: Uuid,
+    epoch: u32,
+    boot: u64,
+    capacity: i32,
+    hal: bool,
+) -> bool {
+    DutTrace::decode(bytes, run, epoch, boot, 0, (u64::MAX, 0), hal).is_ok_and(|trace| {
+        trace.capacity == capacity && trace.proves_path(Workload::Tx, Stimulus::Tagged, hal)
+    })
+}
+const EVENT_NAMES: [&str; 30] = [
     "driver_rx",
     "xdp_run_enter",
     "xdp_action_pass",
@@ -1431,7 +1490,13 @@ const EVENT_NAMES: [&str; 28] = [
     "driver_packet_fault",
     "driver_tx_enqueued",
     "xdp_policy_returned",
+    "helper_enter",
+    "helper_leave",
 ];
+
+fn trace_event_ids() -> impl Iterator<Item = i32> {
+    (1..=28).chain([HELPER_ENTER, HELPER_LEAVE])
+}
 
 struct DutTrace {
     epoch: u32,
@@ -1458,14 +1523,34 @@ impl DutTrace {
         self.flags == 0 && self.dropped == 0 && !self.events.is_empty()
     }
 
+    fn helper_calls(&self) -> Vec<serde_json::Value> {
+        self.events
+            .windows(2)
+            .filter_map(|pair| {
+                let (begin, end) = (&pair[0], &pair[1]);
+                (begin.id == HELPER_ENTER
+                    && end.id == HELPER_LEAVE
+                    && begin.arg0 == end.arg0
+                    && begin.probe_seq == end.probe_seq)
+                    .then(|| {
+                        json!({ "id": begin.arg0, "probe_seq": begin.probe_seq,
+                    "begin_tick": begin.tick, "end_tick": end.tick })
+                    })
+            })
+            .collect()
+    }
+
     fn proves_path(&self, experiment: Workload, stimulus: Stimulus, hal: bool) -> bool {
         let expected: &[i32] = match (hal, experiment, stimulus) {
             (true, Workload::Firewall, Stimulus::Miss) => &[15, 17],
             (true, Workload::Firewall | Workload::Drop, _) => &[15, 16],
             (true, Workload::Tx, _) => &[15, 21, 18],
-            (false, Workload::Firewall, Stimulus::Miss) => &[1, 2, 3, 28, 7, 23],
-            (false, Workload::Firewall | Workload::Drop, _) => &[1, 2, 4, 28, 8, 25, 23],
-            (false, Workload::Tx, _) => &[1, 2, 5, 28, 27, 23],
+            (false, Workload::Firewall, Stimulus::Miss) => {
+                &[1, 2, HELPER_ENTER, HELPER_LEAVE, 3, 28, 7, 23]
+            }
+            (false, Workload::Firewall, _) => &[1, 2, HELPER_ENTER, HELPER_LEAVE, 4, 28, 8, 25, 23],
+            (false, Workload::Drop, _) => &[1, 2, 4, 28, 8, 25, 23],
+            (false, Workload::Tx, _) => &[1, 2, HELPER_ENTER, HELPER_LEAVE, 5, 28, 27, 23],
         };
         self.complete()
             && self
@@ -1473,6 +1558,11 @@ impl DutTrace {
                 .iter()
                 .map(|event| (event.id, event.probe_seq))
                 .eq(expected.iter().map(|&id| (id, Some(1))))
+            && self
+                .events
+                .iter()
+                .filter(|event| matches!(event.id, HELPER_ENTER | HELPER_LEAVE))
+                .all(|event| event.arg0 == 1 && event.arg1 == 0)
     }
 
     fn decode(
@@ -1481,7 +1571,7 @@ impl DutTrace {
         epoch: u32,
         boot: u64,
         arm: u64,
-        freeze: PerfFreeze,
+        (end_tick, freeze_flags): (u64, u32),
         hal: bool,
     ) -> Result<Self> {
         ensure!(bytes.len() >= 57, "short Trace header");
@@ -1512,9 +1602,7 @@ impl DutTrace {
             "invalid Trace extent"
         );
         ensure!(
-            freeze.tick >= arm
-                && flags == i64::from(freeze.flags)
-                && flags == i64::from(dropped > 0),
+            end_tick >= arm && flags == i64::from(freeze_flags) && flags == i64::from(dropped > 0),
             "Trace flags or freeze boundary disagree"
         );
         let mut events = Vec::with_capacity(written);
@@ -1527,7 +1615,7 @@ impl DutTrace {
             let probe = u64_at(at + 16);
             let socket = (15..=21).contains(&id);
             ensure!(
-                (1..=EVENT_NAMES.len() as i32).contains(&id)
+                trace_event_ids().any(|event| event == id)
                     && socket == hal
                     && context == if hal { 2 } else { 1 },
                 "unknown Trace event"
@@ -1537,7 +1625,7 @@ impl DutTrace {
                 "network Trace requires instant observations"
             );
             ensure!(
-                u32_at(at) as usize == i && (prior..=freeze.tick).contains(&tick),
+                u32_at(at) as usize == i && (prior..=end_tick).contains(&tick),
                 "Trace order"
             );
             prior = tick;
@@ -1668,7 +1756,7 @@ mod attribution_tests {
                     context: 1,
                     tick: sequence.to_string(),
                     probe_seq: Some(1),
-                    arg0: 0,
+                    arg0: i64::from(matches!(id, HELPER_ENTER | HELPER_LEAVE)),
                     arg1: 0,
                 })
                 .collect(),
@@ -1684,12 +1772,27 @@ mod attribution_tests {
         ));
         assert!(!trace(&[1, 2, 4, 8, 23]).proves_path(Workload::Drop, Stimulus::Tagged, false));
         assert!(!trace(&[1, 2, 6, 26, 8, 23]).proves_path(Workload::Drop, Stimulus::Tagged, false));
-        assert!(trace(&[1, 2, 3, 28, 7, 23]).proves_path(
+        assert!(!trace(&[1, 2, 3, 28, 7, 23]).proves_path(
             Workload::Firewall,
             Stimulus::Miss,
             false
         ));
-        assert!(trace(&[1, 2, 5, 28, 27, 23]).proves_path(Workload::Tx, Stimulus::Tagged, false));
+        let hit = trace(&[1, 2, 36, 37, 4, 28, 8, 25, 23]);
+        assert!(hit.proves_path(Workload::Firewall, Stimulus::Hit, false));
+        assert_eq!(
+            hit.helper_calls(),
+            [json!({"id":1,"probe_seq":1,"begin_tick":"2","end_tick":"3"})]
+        );
+        assert!(trace(&[1, 2, 36, 37, 3, 28, 7, 23]).proves_path(
+            Workload::Firewall,
+            Stimulus::Miss,
+            false
+        ));
+        assert!(trace(&[1, 2, 36, 37, 5, 28, 27, 23]).proves_path(
+            Workload::Tx,
+            Stimulus::Tagged,
+            false
+        ));
         assert!(!trace(&[1, 2, 5, 28, 12, 23]).proves_path(Workload::Tx, Stimulus::Tagged, false));
     }
 }

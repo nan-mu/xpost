@@ -278,6 +278,7 @@ xdp = ["wifi", "dep:xpost-type"]
 ## Compile [`wifi::xdp::EspRadioTrace`] call-sites on the XDP / TX path.
 ## Requires `xdp`. Storage and semantics are owned by the `XdpProg` implementor.
 xdp-observe = ["xdp"]
+xdp-tx-copy = ["xdp"]
 #DOC_ENDIF
 
 #DOC_IF has("bt_driver_supported")

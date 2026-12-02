@@ -1,0 +1,13 @@
+{
+  "accepted_run_ids": 645,
+  "attempt_artifact_links": 646,
+  "network_sample_shards": 72,
+  "figures": [
+    "case-packet-window.png",
+    "case-switch-timeline.png",
+    "exb2-full.png",
+    "firewall.png",
+    "just_drop.png",
+    "just_tx.png"
+  ]
+}

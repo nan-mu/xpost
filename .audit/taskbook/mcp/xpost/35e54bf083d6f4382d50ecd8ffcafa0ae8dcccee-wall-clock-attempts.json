@@ -1,0 +1,292 @@
+{
+  "superseded_campaign": "8863905b-d61c-4103-a1ee-8eb16f643fa1",
+  "source": "a45bb371ad37e768a7cbb419a4d41e353cb2f17c",
+  "profile_sha256": "4377350299986d323eb7f46370042d3fbcbcb98738c924f62fd75d18dbde2cef",
+  "runner_sha256": "c5a81de0d2b9ea30fb304f0f718982e4896daacdc5d05b8452a1cf5d8d9c4e00",
+  "interrupted_runner_exit": 255,
+  "attempts": [
+    {
+      "order": 0,
+      "issues": [],
+      "repeat": 1,
+      "run_id": "d58118e4-d8b5-4a79-a667-0081f342ec46",
+      "status": "complete",
+      "boot_id": 2495128061,
+      "workload": "noop"
+    },
+    {
+      "order": 1,
+      "issues": [],
+      "repeat": 2,
+      "run_id": "ef8ea024-e30a-4639-a629-c7aa43d9756c",
+      "status": "complete",
+      "boot_id": 2495128061,
+      "workload": "noop"
+    },
+    {
+      "order": 2,
+      "issues": [],
+      "repeat": 3,
+      "run_id": "9217da6d-51d5-4a2a-bb03-2598a3901e5e",
+      "status": "complete",
+      "boot_id": 2495128061,
+      "workload": "noop"
+    },
+    {
+      "order": 3,
+      "issues": [],
+      "repeat": 4,
+      "run_id": "12dc64d4-3549-4441-b878-ad394d38fd25",
+      "status": "complete",
+      "boot_id": 2495128061,
+      "workload": "noop"
+    },
+    {
+      "order": 4,
+      "issues": [],
+      "repeat": 5,
+      "run_id": "2774d027-bdf6-432d-8dc1-e0b1bc1ab181",
+      "status": "complete",
+      "boot_id": 2495128061,
+      "workload": "noop"
+    },
+    {
+      "order": 5,
+      "issues": [],
+      "repeat": 1,
+      "run_id": "af1ebcb1-a2a8-4c13-9b0f-9495fa428d81",
+      "status": "complete",
+      "boot_id": 1441874217,
+      "workload": "prime"
+    },
+    {
+      "order": 6,
+      "issues": [],
+      "repeat": 2,
+      "run_id": "b13ea2d9-6742-4ecd-bb80-97ca4bda66aa",
+      "status": "complete",
+      "boot_id": 1441874217,
+      "workload": "prime"
+    },
+    {
+      "order": 7,
+      "issues": [],
+      "repeat": 3,
+      "run_id": "bcaaeeb2-b1cd-4518-9662-60c7b0d8685e",
+      "status": "complete",
+      "boot_id": 1441874217,
+      "workload": "prime"
+    },
+    {
+      "order": 8,
+      "issues": [],
+      "repeat": 4,
+      "run_id": "c2f0a17e-dd0b-4b54-9a1c-475b05d46d12",
+      "status": "complete",
+      "boot_id": 1441874217,
+      "workload": "prime"
+    },
+    {
+      "order": 9,
+      "issues": [],
+      "repeat": 5,
+      "run_id": "f30ebc2b-9690-4eaa-ad78-c5b46f4d3bb3",
+      "status": "complete",
+      "boot_id": 1441874217,
+      "workload": "prime"
+    },
+    {
+      "order": 10,
+      "issues": [],
+      "repeat": 1,
+      "run_id": "ddf6df49-03bc-4ef2-a972-4eee787c3b61",
+      "status": "complete",
+      "boot_id": 3125301639,
+      "workload": "log2"
+    },
+    {
+      "order": 11,
+      "issues": [],
+      "repeat": 2,
+      "run_id": "4a7eaeea-166f-4ee6-a090-eb3af61ad43f",
+      "status": "complete",
+      "boot_id": 3125301639,
+      "workload": "log2"
+    },
+    {
+      "order": 12,
+      "issues": [],
+      "repeat": 3,
+      "run_id": "8d1bc8cb-a3cc-4963-a795-9f258c1b3694",
+      "status": "complete",
+      "boot_id": 3125301639,
+      "workload": "log2"
+    },
+    {
+      "order": 13,
+      "issues": [],
+      "repeat": 4,
+      "run_id": "c4782b37-a475-4247-a659-a61f0e56ed2a",
+      "status": "complete",
+      "boot_id": 3125301639,
+      "workload": "log2"
+    },
+    {
+      "order": 14,
+      "issues": [],
+      "repeat": 5,
+      "run_id": "642d6810-da89-4c91-8261-1c5d5557e8b1",
+      "status": "complete",
+      "boot_id": 3125301639,
+      "workload": "log2"
+    },
+    {
+      "order": 15,
+      "issues": [],
+      "repeat": 1,
+      "run_id": "c220981f-7c02-41f3-a6ed-738a7ba68657",
+      "status": "complete",
+      "boot_id": 2030450586,
+      "workload": "copy"
+    },
+    {
+      "order": 16,
+      "issues": [],
+      "repeat": 2,
+      "run_id": "736f2258-5cf3-46e8-ad92-2fd95e939076",
+      "status": "complete",
+      "boot_id": 2030450586,
+      "workload": "copy"
+    },
+    {
+      "order": 17,
+      "issues": [],
+      "repeat": 3,
+      "run_id": "9875febc-f241-446c-8a2a-96159daa5b12",
+      "status": "complete",
+      "boot_id": 2030450586,
+      "workload": "copy"
+    },
+    {
+      "order": 18,
+      "issues": [],
+      "repeat": 4,
+      "run_id": "acc57d79-8b30-4621-a6dc-19ee60e601d3",
+      "status": "complete",
+      "boot_id": 2030450586,
+      "workload": "copy"
+    },
+    {
+      "order": 19,
+      "issues": [],
+      "repeat": 5,
+      "run_id": "1a252c49-8806-4e04-8432-fbb839cacb5d",
+      "status": "complete",
+      "boot_id": 2030450586,
+      "workload": "copy"
+    },
+    {
+      "order": 20,
+      "issues": [],
+      "repeat": 1,
+      "run_id": "299f3ba1-b84c-4d9d-af09-ac3de62fd5b6",
+      "status": "complete",
+      "boot_id": 416786160,
+      "workload": "fletcher32"
+    },
+    {
+      "order": 21,
+      "issues": [],
+      "repeat": 2,
+      "run_id": "b4b980f5-93f6-47d9-8b7f-74df74cf7bfd",
+      "status": "complete",
+      "boot_id": 416786160,
+      "workload": "fletcher32"
+    },
+    {
+      "order": 22,
+      "issues": [
+        "EXB2 batch 7: upload EXB2 offset 256: request timeout after 5s"
+      ],
+      "repeat": 3,
+      "run_id": "f0bc658b-1da3-4e24-840d-0d74015e778d",
+      "status": "failed",
+      "boot_id": 416786160,
+      "workload": "fletcher32"
+    },
+    {
+      "order": 23,
+      "issues": [],
+      "repeat": 1,
+      "run_id": "5b3efc8f-dbf4-4ac1-b4ee-488e4d0a2438",
+      "status": "complete",
+      "boot_id": 543867385,
+      "workload": "bsort"
+    },
+    {
+      "order": 24,
+      "issues": [],
+      "repeat": 2,
+      "run_id": "93d1c868-7ded-4da3-ac20-c855f7e5ad02",
+      "status": "complete",
+      "boot_id": 543867385,
+      "workload": "bsort"
+    },
+    {
+      "order": 25,
+      "issues": [],
+      "repeat": 3,
+      "run_id": "47b48a83-6653-406d-86b1-28f2e0989c28",
+      "status": "complete",
+      "boot_id": 543867385,
+      "workload": "bsort"
+    },
+    {
+      "order": 26,
+      "issues": [],
+      "repeat": 4,
+      "run_id": "c383f8f4-0fc1-4cd0-8128-5024984967e5",
+      "status": "complete",
+      "boot_id": 543867385,
+      "workload": "bsort"
+    },
+    {
+      "order": 27,
+      "issues": [],
+      "repeat": 5,
+      "run_id": "916204ab-02fb-42ae-af4e-7f696946b1a6",
+      "status": "running",
+      "boot_id": null,
+      "workload": "bsort"
+    }
+  ],
+  "failed_readback": {
+    "mode": "hal",
+    "order": 22,
+    "issues": [
+      "EXB2 batch 7: upload EXB2 offset 256: request timeout after 5s"
+    ],
+    "repeat": 3,
+    "run_id": "f0bc658b-1da3-4e24-840d-0d74015e778d",
+    "status": "failed",
+    "boot_id": 416786160,
+    "transport": {
+      "clock": "TR3000 monotonic",
+      "batch_request_ns": [
+        1129913857,
+        1114545421,
+        1134447654,
+        1144623517,
+        1124247938,
+        1134430880,
+        1124328727,
+        5048592580
+      ],
+      "session_request_ns": {
+        "arm": 10027751,
+        "prepare": 14237006
+      }
+    },
+    "stored_batches": 7
+  }
+}

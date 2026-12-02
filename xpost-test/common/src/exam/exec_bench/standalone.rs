@@ -1,33 +1,39 @@
 //! Standalone EXB2 deployment and plan-scoped recovery.
 
+use std::collections::BTreeSet;
+
+use crate::config::ExecBenchPlanResume;
+
 use super::*;
 
 type Slot = (String, String, i32);
 
 pub(super) fn check_binding(
-    target: &Target,
+    mode: Mode,
+    firmware: &str,
     program: &str,
     profile: &str,
     image: &PreparedDeployment,
 ) -> Result<()> {
     ensure!(
-        image.release == "v0.1.2"
-            && image.release_commit == EXB2_RELEASE_COMMIT
+        image.release == crate::exam::medium::RELEASE
+            && image.release_commit == RELEASE_COMMIT
             && image.program == program
-            && image.mode == target.mode.as_str()
-            && image.firmware.firmware_profile == target.firmware
+            && image.mode == mode.as_str()
+            && image.firmware.firmware_profile == firmware
             && image.profile == profile
             && image.slot == 0
             && image.target_address != 0
             && image.slot_capacity != 0
             && image.cold_capacity != 0,
         "Agent preflight returned the wrong EXB2 identity for {}/{program}",
-        target.mode.as_str()
+        mode.as_str()
     );
     for digest in [
         &image.firmware.firmware_sha256,
         &image.container_sha256,
         &image.asset_sha256,
+        &image.release_sha256,
         &image.payload_sha256,
     ] {
         parse_sha256(digest).with_context(|| format!("preflight EXB2 {profile}"))?;
@@ -41,10 +47,11 @@ pub(super) async fn run(
     bindings: Vec<PreparedDeployment>,
     sampling: Sampling,
     retry_ids: &[Uuid],
+    resume: Option<&ExecBenchPlanResume>,
 ) -> Result<()> {
     let mut db = database.connect().await?;
     let mut plan = if sampling == Sampling::FULL {
-        Some(Plan::open(database, &bindings, retry_ids).await?)
+        Some(Plan::open(database, &bindings, retry_ids, resume).await?)
     } else {
         None
     };
@@ -53,54 +60,64 @@ pub(super) async fn run(
     let mut failed = Vec::new();
     for image in &bindings {
         let mode = Mode::parse(&image.mode)?;
-        let program = exb2::xdp_programs()
+        let program = exb2::PROGRAMS
             .iter()
             .copied()
             .find(|program| *program == image.program)
             .context("EXB2 plan names an unknown workload")?;
-        let (n, input, expected) = exb2::request(exb2::task(program));
-        let sample = Sample {
-            mode,
-            program,
-            n,
-            input,
-            expected,
-            profile: parse_sha256(&image.firmware.firmware_sha256)?,
-            medium_id: None,
-            sampling,
-        };
-        for repeat in 1..=sampling.runs {
-            let key = slot(image, repeat);
-            let retry_of = plan
-                .as_ref()
-                .and_then(|plan| plan.retries.get(&key).copied());
-            if !retry_ids.is_empty() && retry_of.is_none() {
-                continue;
-            }
-            let boot = device
-                .prepare(agent, image)
-                .await
-                .with_context(|| format!("prepare {}/{program} repeat {repeat}", image.mode))?;
-            let attempt = Attempt {
-                id: Uuid::new_v4(),
-                order,
-                repeat,
-                config: Uuid::new_v4(),
-                retry_of,
-                medium_identity: None,
-                standalone: Some(StandaloneAttempt {
-                    plan: plan.as_ref().map(|plan| plan.id),
-                    image,
-                    boot,
-                }),
+        for (n, input, expected) in exb2::requests(program, sampling) {
+            let sample = Sample {
+                mode,
+                program,
+                n,
+                input,
+                expected,
+                profile: parse_sha256(&image.firmware.firmware_sha256)?,
+                medium_id: None,
+                sampling,
             };
-            order += 1;
-            let outcome = run_attempt(agent, &mut db, database, &sample, &attempt).await?;
-            if !outcome.clean {
-                device.recover = true;
-            }
-            if !outcome.qualified {
-                failed.push((key, attempt.id));
+            for repeat in 1..=sampling.runs {
+                let key = slot(image, repeat);
+                if plan
+                    .as_ref()
+                    .and_then(|plan| plan.resume_slots.as_ref())
+                    .is_some_and(|slots| !slots.contains(&key))
+                {
+                    continue;
+                }
+                let retry_of = plan
+                    .as_ref()
+                    .and_then(|plan| plan.retries.get(&key).copied());
+                if !retry_ids.is_empty() && retry_of.is_none() {
+                    continue;
+                }
+                let boot = device
+                    .prepare(agent, image, None)
+                    .await
+                    .with_context(|| format!("prepare {}/{program} repeat {repeat}", image.mode))?;
+                let attempt = Attempt {
+                    id: Uuid::new_v4(),
+                    order,
+                    repeat,
+                    config: Uuid::new_v4(),
+                    retry_of,
+                    medium_identity: None,
+                    deployment: Some(ImageAttempt {
+                        plan: plan.as_ref().map(|plan| plan.id),
+                        resumed_from_revision: resume
+                            .map(|resume| resume.original_revision.as_str()),
+                        image,
+                        boot,
+                    }),
+                };
+                order += 1;
+                let outcome = run_attempt(agent, &mut db, database, &sample, &attempt).await?;
+                if !outcome.clean {
+                    device.recover = true;
+                }
+                if !outcome.qualified {
+                    failed.push((key, n, attempt.id));
+                }
             }
         }
     }
@@ -113,15 +130,20 @@ pub(super) async fn run(
 }
 
 #[derive(Default)]
-struct Device {
+pub(in crate::exam) struct Device {
     firmware: Option<String>,
     cold: Option<String>,
     boot: Option<u64>,
-    recover: bool,
+    pub(in crate::exam) recover: bool,
 }
 
 impl Device {
-    async fn prepare(&mut self, agent: &AgentClient, image: &PreparedDeployment) -> Result<u64> {
+    pub(in crate::exam) async fn prepare(
+        &mut self,
+        agent: &AgentClient,
+        image: &PreparedDeployment,
+        actions: Option<&mut Actions>,
+    ) -> Result<u64> {
         let firmware = &image.firmware.firmware_sha256;
         let container = &image.container_sha256;
         if !self.recover
@@ -142,7 +164,17 @@ impl Device {
         }
         let write_firmware = self.firmware.as_ref() != Some(firmware);
         if write_firmware || self.cold.as_ref() != Some(container) {
-            agent.install_exec_image(image, write_firmware).await?;
+            let install_started = std::time::Instant::now();
+            agent.install_bound_image(image, write_firmware).await?;
+            if let Some(actions) = actions {
+                actions.cold_install_confirmed += 1;
+                if write_firmware {
+                    actions.firmware_flash_confirmed += 1;
+                    actions.firmware_flash_s += install_started.elapsed().as_secs_f64();
+                } else {
+                    actions.cold_install_s += install_started.elapsed().as_secs_f64();
+                }
+            }
         }
         agent
             .get_init()
@@ -169,20 +201,29 @@ fn slot(image: &PreparedDeployment, repeat: i32) -> Slot {
     (image.mode.clone(), image.program.clone(), repeat)
 }
 
-struct Plan {
+struct Plan<'a> {
     id: Uuid,
+    revision: Option<&'a str>,
+    resume_runner_revision: Option<&'static str>,
+    resume_slots: Option<BTreeSet<Slot>>,
     retries: BTreeMap<Slot, Uuid>,
     order: i32,
 }
 
-impl Plan {
+impl<'a> Plan<'a> {
     async fn open(
         database: &Collection<'_>,
         bindings: &[PreparedDeployment],
         requested: &[Uuid],
+        resume: Option<&'a ExecBenchPlanResume>,
     ) -> Result<Self> {
+        let runner_revision = crate::exam::medium::revision();
+        let revision = resume
+            .map(|resume| resume.original_revision.as_str())
+            .or(runner_revision);
         let manifest = json!({
-            "version": 1,
+            "version": 2,
+            "revision": revision,
             "images": bindings,
             "runs": Sampling::FULL.runs,
             "batches": Sampling::FULL.samples,
@@ -190,7 +231,9 @@ impl Plan {
             "seed": SEED,
         });
         let db = database.client();
-        let id = if let Some(first) = requested.first() {
+        let id = if let Some(resume) = resume {
+            resume.id
+        } else if let Some(first) = requested.first() {
             let row = db
                 .query_opt(
                     "SELECT c.parameters->>'exb2_plan_id'
@@ -208,10 +251,13 @@ impl Plan {
         database.lock_campaign(id).await?;
         let mut plan = Self {
             id,
+            revision,
+            resume_runner_revision: resume.and(runner_revision),
+            resume_slots: None,
             retries: BTreeMap::new(),
             order: 0,
         };
-        if requested.is_empty() {
+        if requested.is_empty() && resume.is_none() {
             let modes: Vec<_> = bindings
                 .iter()
                 .map(|image| image.mode.as_str())
@@ -236,42 +282,72 @@ impl Plan {
             let saved: Option<Value> = row.get(0);
             ensure!(
                 saved.as_ref() == Some(&manifest),
-                "EXB2 plan {id} has different bindings or sampling"
+                "EXB2 plan {id} has a different revision, binding, or sampling"
             );
             let state = plan.read(db, bindings).await?;
             plan.order = state.order;
-            for run in requested {
-                let (key, current) = state
-                    .latest_failed
-                    .iter()
-                    .find(|(_, failure)| *failure == run)
-                    .with_context(|| {
-                        format!("{run} is not the latest failure of a slot in plan {id}")
-                    })?;
+            if resume.is_some() {
                 ensure!(
-                    state.qualified[key].is_empty(),
-                    "EXB2 plan slot {key:?} already qualified"
+                    state.conflicts.is_empty(),
+                    "EXB2 plan {id} has conflicting attempts: {:?}",
+                    state.conflicts
                 );
                 ensure!(
-                    plan.retries.insert(key.clone(), *current).is_none(),
-                    "duplicate EXB2 retry slot {key:?}"
+                    state.qualified.values().all(|runs| runs.len() <= 1),
+                    "EXB2 plan {id} has duplicate qualified keys"
                 );
+                let slots: BTreeSet<_> = state
+                    .qualified
+                    .into_iter()
+                    .filter_map(|(key, runs)| runs.is_empty().then_some(key))
+                    .collect();
+                plan.retries = state
+                    .retryable
+                    .into_iter()
+                    .filter(|(key, _)| slots.contains(key))
+                    .collect();
+                plan.resume_slots = Some(slots);
+            } else {
+                for run in requested {
+                    let (key, current) = state
+                        .retryable
+                        .iter()
+                        .find(|(_, failure)| *failure == run)
+                        .with_context(|| {
+                            format!("{run} is not the latest failure of a slot in plan {id}")
+                        })?;
+                    ensure!(
+                        state.qualified[key].is_empty(),
+                        "EXB2 plan slot {key:?} already qualified"
+                    );
+                    ensure!(
+                        plan.retries.insert(key.clone(), *current).is_none(),
+                        "duplicate EXB2 retry slot {key:?}"
+                    );
+                }
             }
         }
         println!(
             "XPOST_EXB2_PLAN {}",
-            json!({"plan_id": id, "manifest": manifest, "retry_run_ids": requested})
+            json!({
+                "plan_id": id, "manifest": manifest, "retry_run_ids": requested,
+                "runner_revision": runner_revision,
+                "resume_missing_keys": plan.resume_slots.as_ref().map(BTreeSet::len),
+                "resume_retry_links": resume.map(|_| plan.retries.len()),
+            })
         );
         Ok(plan)
     }
 
     async fn read(&self, db: &Client, bindings: &[PreparedDeployment]) -> Result<Readback> {
         let mut state = Readback::default();
+        let mut seen = BTreeSet::new();
         for image in bindings {
             for repeat in 1..=Sampling::FULL.runs {
                 state.qualified.insert(slot(image, repeat), Vec::new());
             }
             let mode = Mode::parse(&image.mode)?.as_str();
+            let (n, input, golden) = exb2::request(exb2::task(&image.program));
             let rows = db
                 .query(
                     &format!(
@@ -282,36 +358,71 @@ impl Plan {
                        (SELECT count(*) FROM release.{mode}_exec_batch b
                         WHERE b.run_id=r.run_id AND b.qualified
                           AND b.sample_index < cfg.samples_per_run
-                          AND b.clock_id='dut' AND b.actual_bytes=b.expected_bytes),
+                          AND b.status=0 AND b.batch_count=3 AND b.completed_iterations=3
+                          AND b.execution_return=2 AND b.clock_id='dut'
+                          AND b.actual_bytes=b.expected_bytes
+                          AND b.actual_bytes=g.original_bytes AND b.input_bytes=i.original_bytes),
                        EXISTS (SELECT FROM release.bench_clock clk
                                WHERE clk.run_id=r.run_id AND clk.clock_id='dut'
-                                 AND clk.tick_hz=1000000 AND clk.tick_bits=64)
+                                 AND clk.boot_id=r.boot_id AND clk.tick_hz=1000000 AND clk.tick_bits=64),
+                       r.xpost_commit, r.boot_id::text, c.parameters->>'deployment_boot',
+                       c.parameters->>'exb2_resume_from_revision',
+                       EXISTS (SELECT FROM release.{mode}_exec_batch b WHERE b.run_id=r.run_id),
+                       cfg.work_param, cfg.samples_per_run,
+                       i.original_bytes=$4 AND g.original_bytes=$5
                 FROM release.bench_run r
                 JOIN release.bench_condition c USING (condition_id)
                 JOIN release.{mode}_exec_bench_config cfg USING (config_id)
                 LEFT JOIN release.{mode}_exec_bench_metrics_data d USING (run_id, config_id)
+                LEFT JOIN release.bench_run_artifact lg ON lg.run_id=r.run_id AND lg.role='exb2_expected'
+                LEFT JOIN release.bench_artifact g ON g.artifact_id=lg.artifact_id
+                LEFT JOIN release.bench_run_artifact li ON li.run_id=r.run_id AND li.role='exb2_input'
+                LEFT JOIN release.bench_artifact i ON i.artifact_id=li.artifact_id
                 WHERE r.experiment='exec_bench' AND r.mode=$2 AND r.variant='metrics'
                     AND r.phase='formal' AND c.parameters->>'exb2_plan_id'=$1
                     AND cfg.workload=$3
                 ORDER BY r.plan_order"
                     ),
-                    &[&self.id.to_string(), &mode, &image.program],
+                    &[&self.id.to_string(), &mode, &image.program, &input, &golden],
                 )
                 .await?;
             let expected = json!(image);
             for row in rows {
                 let id: Uuid = row.get(0);
+                if self.resume_runner_revision.is_some() && !seen.insert(id) {
+                    state
+                        .conflicts
+                        .push(format!("{id}: repeated plan evidence"));
+                    continue;
+                }
                 let key = slot(image, row.get(1));
                 let order: i32 = row.get(2);
                 let status: &str = row.get(3);
                 let identity: Option<Value> = row.get(4);
+                let revision: Option<&str> = row.get(13);
+                let resumed_from: Option<&str> = row.get(16);
+                let same_revision = match resumed_from {
+                    None => revision == self.revision,
+                    Some(original) => {
+                        Some(original) == self.revision
+                            && self.resume_runner_revision.is_some()
+                            && revision == self.resume_runner_revision
+                    }
+                };
                 let matches = identity.as_ref() == Some(&expected)
-                    && row.get::<_, Option<&str>>(5) == Some(EXB2_RELEASE_COMMIT)
-                    && row.get::<_, &str>(10) == image.firmware.firmware_sha256;
+                    && row.get::<_, Option<&str>>(5) == Some(image.release_commit.as_str())
+                    && row.get::<_, &str>(10) == image.firmware.firmware_sha256
+                    && same_revision
+                    && (self.resume_runner_revision.is_none()
+                        || (row.get::<_, i32>(18) == n as i32
+                            && row.get::<_, i32>(19) == Sampling::FULL.samples
+                            && row.get::<_, Option<bool>>(20) == Some(true)));
                 let counts_match = (7..=9).all(|column| {
                     row.get::<_, Option<i32>>(column) == Some(Sampling::FULL.samples)
                 }) && row.get::<_, i64>(11) == i64::from(Sampling::FULL.samples)
-                    && row.get::<_, bool>(12);
+                    && row.get::<_, bool>(12)
+                    && row.get::<_, Option<&str>>(14).is_some()
+                    && row.get::<_, Option<&str>>(14) == row.get::<_, Option<&str>>(15);
                 state.order = state.order.max(order + 1);
                 let Some(runs) = state.qualified.get_mut(&key) else {
                     state.conflicts.push(format!("{key:?} {id}: outside plan"));
@@ -320,13 +431,38 @@ impl Plan {
                 let qualified: Option<bool> = row.get(6);
                 if matches && status == "complete" && counts_match && qualified == Some(true) {
                     runs.push(id);
-                } else if matches && status == "failed" && qualified == Some(false) {
-                    state.latest_failed.insert(key, id);
+                } else if matches
+                    && ((status == "failed" && qualified == Some(false))
+                        || (self.resume_runner_revision.is_some()
+                            && status == "running"
+                            && qualified.is_none()
+                            && row.get::<_, Option<&str>>(14).is_none()
+                            && row.get::<_, Option<&str>>(15).is_some()
+                            && !row.get::<_, bool>(17)))
+                {
+                    state.retryable.insert(key, id);
                 } else {
                     state.conflicts.push(format!(
                         "{key:?} {id}: {status}, identity matches {matches}"
                     ));
                 }
+            }
+        }
+        if self.resume_runner_revision.is_some() {
+            let count: i64 = db
+                .query_one(
+                    "SELECT count(*) FROM release.bench_run r
+                     JOIN release.bench_condition c USING(condition_id)
+                     WHERE c.parameters->>'exb2_plan_id'=$1",
+                    &[&self.id.to_string()],
+                )
+                .await?
+                .get(0);
+            if count != seen.len() as i64 {
+                state.conflicts.push(format!(
+                    "plan has {count} attempts and {} with matching workload and mode",
+                    seen.len()
+                ));
             }
         }
         Ok(state)
@@ -336,7 +472,7 @@ impl Plan {
 #[derive(Default)]
 struct Readback {
     qualified: BTreeMap<Slot, Vec<Uuid>>,
-    latest_failed: BTreeMap<Slot, Uuid>,
+    retryable: BTreeMap<Slot, Uuid>,
     order: i32,
     conflicts: Vec<String>,
 }
@@ -347,7 +483,7 @@ impl Readback {
             .qualified
             .iter()
             .filter(|(_, runs)| runs.len() != 1)
-            .map(|(slot, runs)| (slot, runs, self.latest_failed.get(slot)))
+            .map(|(slot, runs)| (slot, runs, self.retryable.get(slot)))
             .collect();
         let complete = self
             .qualified
@@ -409,13 +545,13 @@ mod tests {
         ])
         .await;
         let mut device = Device::default();
-        assert_eq!(device.prepare(&agent, &aot).await?, 11);
+        assert_eq!(device.prepare(&agent, &aot, None).await?, 11);
         // The same resident image can serve a second repeat without I/O.
-        assert_eq!(device.prepare(&agent, &aot).await?, 11);
+        assert_eq!(device.prepare(&agent, &aot, None).await?, 11);
         device.recover = true;
-        assert_eq!(device.prepare(&agent, &aot).await?, 12);
+        assert_eq!(device.prepare(&agent, &aot, None).await?, 12);
         // After recovery, changing only the XDP digest sends a cold install.
-        assert_eq!(device.prepare(&agent, &jit).await?, 13);
+        assert_eq!(device.prepare(&agent, &jit, None).await?, 13);
         server.await?;
         Ok(())
     }
@@ -429,13 +565,13 @@ mod tests {
         let bindings = [fixture_image(Mode::Aot, 1), fixture_image(Mode::Jit, 2)];
 
         // The earlier plan has a qualified result for the same workload and repeat.
-        let old = Plan::open(&database, &bindings, &[]).await?;
+        let old = Plan::open(&database, &bindings, &[], None).await?;
         store_attempt(&mut client, old.id, &bindings[0], 0, None, true).await?;
 
-        let plan = Plan::open(&database, &bindings, &[]).await?;
+        let plan = Plan::open(&database, &bindings, &[], None).await?;
         let aot = store_attempt(&mut client, plan.id, &bindings[0], 0, None, false).await?;
         let jit = store_attempt(&mut client, plan.id, &bindings[1], 1, None, false).await?;
-        let retry = Plan::open(&database, &bindings, &[aot, jit]).await?;
+        let retry = Plan::open(&database, &bindings, &[aot, jit], None).await?;
         assert_eq!(retry.id, plan.id);
         assert_eq!(retry.order, 2);
         assert_eq!(retry.retries[&slot(&bindings[0], 1)], aot);
@@ -447,15 +583,19 @@ mod tests {
             store_attempt(&mut client, plan.id, &bindings[1], 3, Some(jit), true).await?;
         let result = plan.read(&client, &bindings).await?;
         assert!(result.qualified[&slot(&bindings[0], 1)].is_empty());
-        assert_eq!(result.latest_failed[&slot(&bindings[0], 1)], aot_retry);
+        assert_eq!(result.retryable[&slot(&bindings[0], 1)], aot_retry);
         assert_eq!(result.qualified[&slot(&bindings[1], 1)], [jit_retry]);
         assert!(result.require_complete(plan.id).is_err());
-        let next = Plan::open(&database, &bindings, &[aot_retry]).await?;
+        let next = Plan::open(&database, &bindings, &[aot_retry], None).await?;
         assert_eq!(
             next.retries,
             BTreeMap::from([(slot(&bindings[0], 1), aot_retry)])
         );
-        assert!(Plan::open(&database, &bindings, &[jit]).await.is_err());
+        assert!(
+            Plan::open(&database, &bindings, &[jit], None)
+                .await
+                .is_err()
+        );
 
         // Duplicate qualified results are conflicts, even with matching identities.
         let duplicate =
@@ -486,8 +626,9 @@ mod tests {
             config: Uuid::new_v4(),
             retry_of,
             medium_identity: None,
-            standalone: Some(StandaloneAttempt {
+            deployment: Some(ImageAttempt {
                 plan: Some(plan),
+                resumed_from_revision: None,
                 image,
                 boot: 11,
             }),
@@ -516,8 +657,10 @@ mod tests {
                 firmware_sha256: protocol::hex(&[0x2a; 32]),
             },
             container_sha256: protocol::hex(&[sha; 32]),
-            release: "v0.1.2".into(),
-            release_commit: EXB2_RELEASE_COMMIT.into(),
+            release: crate::exam::medium::RELEASE.into(),
+            release_commit: RELEASE_COMMIT.into(),
+            member: "images/ebpf.bin".into(),
+            release_sha256: "cd".repeat(32),
             asset_sha256: protocol::hex(&[4; 32]),
             payload_sha256: protocol::hex(&[sha + 8; 32]),
             target_address: 0x4038_0200,

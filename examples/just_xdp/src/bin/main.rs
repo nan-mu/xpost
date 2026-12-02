@@ -60,6 +60,67 @@ static NETWORK_PERF: session::NetworkPerf<
 
 extern crate alloc;
 
+#[cfg(feature = "tx-copy-diagnostic")]
+static CLOCK_PROBE: critical_section::Mutex<core::cell::Cell<[u64; 9]>> =
+    critical_section::Mutex::new(core::cell::Cell::new([0; 9]));
+
+#[cfg(feature = "tx-copy-diagnostic")]
+fn measure_clock(timer: esp_hal::timer::timg::Timer<'_>) {
+    use esp_hal::time::{Duration, Instant};
+    use esp_hal::timer::Timer;
+    use esp_hal::timer::systimer::{SystemTimer, Unit};
+
+    let now_us = || Instant::now().duration_since_epoch().as_micros();
+    let read_raw = || SystemTimer::unit_value(Unit::Unit0);
+    let elapsed_raw = |start, end: u64| end.wrapping_sub(start) & SystemTimer::BIT_MASK;
+    let mut sample = [0; 9];
+    sample[0] = SystemTimer::ticks_per_second();
+    sample[1] = u64::MAX;
+    for _ in 0..32 {
+        let raw = read_raw();
+        let u0 = now_us();
+        let u1 = now_us();
+        let elapsed = elapsed_raw(raw, read_raw());
+        sample[1] = sample[1].min(elapsed);
+        sample[2] = sample[2].max(elapsed);
+        sample[3] = sample[3].max(u1.wrapping_sub(u0));
+    }
+    for (index, interval) in [100, 2_000].into_iter().enumerate() {
+        let offset = 4 + index * 2;
+        if timer.load_value(Duration::from_micros(interval)).is_err() {
+            break;
+        }
+        timer.clear_interrupt();
+        let raw = read_raw();
+        let us = now_us();
+        timer.start();
+        while !timer.is_interrupt_set() && now_us().wrapping_sub(us) < 50_000 {
+            core::hint::spin_loop();
+        }
+        let done = timer.is_interrupt_set();
+        timer.stop();
+        timer.clear_interrupt();
+        if done {
+            sample[offset] = now_us().wrapping_sub(us);
+            sample[offset + 1] = elapsed_raw(raw, read_raw());
+            sample[8] += 1;
+        }
+    }
+    critical_section::with(|cs| CLOCK_PROBE.borrow(cs).set(sample));
+}
+
+#[cfg(feature = "tx-copy-diagnostic")]
+fn reply_array<const N: usize>(reply: ReplyWriter<'_>, counters: [u64; N]) {
+    use xpost::map::dump::{array_blob_len, write_array_blob};
+    let count = counters.len() as u32;
+    let len = array_blob_len(count, |i| counters[i as usize]);
+    reply.get_map(len, |write| {
+        write_array_blob(count, |i| counters[i as usize], &mut |chunk| {
+            let _ = write(chunk);
+        });
+    });
+}
+
 esp_bootloader_esp_idf::esp_app_desc!();
 
 /// UDP port the netstack accepts. Drop XDP never reaches this socket.
@@ -117,6 +178,8 @@ async fn main(spawner: Spawner) -> ! {
     // Wi-Fi dynamic RX/TX buffers come from this heap; must match examples/just_tx_hal.
     esp_alloc::heap_allocator!(size: 64 * 1024);
 
+    #[cfg(feature = "tx-copy-diagnostic")]
+    measure_clock(TimerGroup::new(peripherals.TIMG1).timer0);
     let timg0 = TimerGroup::new(peripherals.TIMG0);
     let sw_interrupt =
         esp_hal::interrupt::software::SoftwareInterruptControl::new(peripherals.SW_INTERRUPT);
@@ -328,7 +391,20 @@ serial_task! {
             Ok(()) => reply.ok(OkReply::ClearMap),
             Err(e) => reply_map_err(reply, e),
         })
-        .on_get_map(|name: &str, reply: ReplyWriter<'_>| match app_ctrl::lock_map(name) {
+        .on_get_map(|name: &str, reply: ReplyWriter<'_>| {
+            #[cfg(feature = "tx-copy-diagnostic")]
+            match name {
+                "tx_ownership" => {
+                    reply_array(reply, esp_radio::wifi::xdp::tx::ownership_counters());
+                    return;
+                }
+                "clock_probe" => {
+                    reply_array(reply, critical_section::with(|cs| CLOCK_PROBE.borrow(cs).get()));
+                    return;
+                }
+                _ => {}
+            }
+            match app_ctrl::lock_map(name) {
             Ok((maps, idx)) => match maps.map_blob_len(idx) {
                 Ok(len) => reply.get_map(len, |write| {
                     let _ = maps.write_map_blob(idx, |chunk| {
@@ -338,6 +414,7 @@ serial_task! {
                 Err(e) => reply_map_err(reply, e.into()),
             },
             Err(e) => reply_map_err(reply, e),
+            }
         })
         .on_update_map(
             |name: &str, key: &[u8], value: &[u8], reply: ReplyWriter<'_>| {

@@ -6,7 +6,7 @@
 //! Arm Metrics before the first batch. Freeze after the last batch.
 //! Save the raw buffers, counter boundaries, and invocation ticks under one run ID.
 
-use std::collections::BTreeMap;
+use std::{collections::BTreeMap, time::Instant};
 
 use anyhow::{Context, Result, bail, ensure};
 use serde_json::{Value, json};
@@ -18,11 +18,11 @@ use crate::config::{ExecBenchConfig, ExecBenchSampling, FileConfig};
 use crate::db::{Collection, Database, metrics, protocol};
 
 use super::exb2::{self, BUF, ROUNDS, SEED, Sampling};
-use super::medium::{Actions, Resume};
+use super::medium::{Actions, RELEASE_COMMIT, Resume};
 
 mod standalone;
 
-const EXB2_RELEASE_COMMIT: &str = "ce6693a5aa8c8dea259e28e5aa4521a162f7f671";
+pub(super) use standalone::Device as ExecDevice;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum Mode {
@@ -61,10 +61,7 @@ impl Mode {
     }
 
     pub(super) fn programs(self) -> &'static [&'static str] {
-        match self {
-            Self::Hal => &exb2::HAL_PROGRAMS,
-            Self::Aot | Self::Jit | Self::Rbpf => exb2::xdp_programs(),
-        }
+        &exb2::PROGRAMS
     }
 
     fn deployment(self, program: &str) -> Option<String> {
@@ -88,7 +85,7 @@ type RetrySlots = BTreeMap<(&'static str, i32), Uuid>;
 pub(super) enum TrialPlan<'a> {
     Standalone,
     Retry(&'a RetrySlots),
-    Campaign(&'a Resume, &'a mut Option<String>, &'a mut Actions),
+    Campaign(&'a Resume, &'a mut ExecDevice, &'a mut Actions),
 }
 
 impl TrialPlan<'_> {
@@ -174,6 +171,22 @@ fn standalone_targets(config: &ExecBenchConfig) -> Result<Vec<Target>> {
 }
 
 fn standalone_sampling(config: &ExecBenchConfig) -> Result<Sampling> {
+    if let Some(resume) = &config.resume_plan {
+        ensure!(
+            matches!(config.sampling, ExecBenchSampling::Full)
+                && config.retry_run_ids.is_empty()
+                && !config.modes.iter().any(|mode| mode == "hal"),
+            "resume_plan requires XPOST Full without explicit retry IDs"
+        );
+        ensure!(
+            resume.original_revision.len() == 40
+                && resume
+                    .original_revision
+                    .bytes()
+                    .all(|byte| byte.is_ascii_hexdigit()),
+            "resume_plan needs the original 40-digit revision"
+        );
+    }
     match config.sampling {
         ExecBenchSampling::Medium => {
             ensure!(
@@ -199,6 +212,13 @@ fn standalone_sampling(config: &ExecBenchConfig) -> Result<Sampling> {
             );
             Ok(Sampling::FULL)
         }
+        ExecBenchSampling::Scale => {
+            ensure!(
+                config.retry_run_ids.is_empty(),
+                "EXB2 retries require Full sampling"
+            );
+            Ok(Sampling::SCALE)
+        }
     }
 }
 
@@ -214,7 +234,6 @@ pub async fn run_exec_bench(cfg: &FileConfig) -> Result<()> {
         .context("exec_bench needs [agent].endpoint")?;
     let agent = AgentClient::new(endpoint);
     agent.health().await?;
-    let portable = targets.iter().all(|target| target.mode != Mode::Hal);
     let mut bindings = Vec::new();
     let mut carriers = BTreeMap::new();
     for target in &mut targets {
@@ -225,53 +244,59 @@ pub async fn run_exec_bench(cfg: &FileConfig) -> Result<()> {
         } else {
             for program in &target.programs {
                 if let Some(profile) = target.mode.deployment(program) {
-                    if portable {
-                        let image = agent.preflight_exec_image(&profile).await?;
-                        standalone::check_binding(target, program, &profile, &image)?;
-                        let hash = carriers
-                            .entry(target.firmware.clone())
-                            .or_insert_with(|| image.firmware.firmware_sha256.clone());
-                        ensure!(
-                            *hash == image.firmware.firmware_sha256,
-                            "EXB2 carrier {} changed during preflight",
-                            target.firmware
-                        );
-                        bindings.push(image);
-                    } else {
-                        agent.preflight_xdp(&profile).await?;
-                    }
+                    let image = agent.preflight_image(&profile).await?;
+                    standalone::check_binding(
+                        target.mode,
+                        &target.firmware,
+                        program,
+                        &profile,
+                        &image,
+                    )?;
+                    let hash = carriers
+                        .entry(target.firmware.clone())
+                        .or_insert_with(|| image.firmware.firmware_sha256.clone());
+                    ensure!(
+                        *hash == image.firmware.firmware_sha256,
+                        "EXB2 carrier {} changed during preflight",
+                        target.firmware
+                    );
+                    bindings.push(image);
                 }
             }
         }
     }
     let settings = Database::load()?;
-    let database = if portable {
+    let retries = &cfg.exec_bench.retry_run_ids;
+    let resume = cfg.exec_bench.resume_plan.as_ref();
+    let database = if retries.is_empty() && resume.is_none() {
         settings.prepare_append_only().await?
     } else {
-        prepare_standalone_database(&settings, sampling).await?
+        settings.resume().await?
     };
-    let retries = &cfg.exec_bench.retry_run_ids;
-    if portable {
-        return database
+    targets.retain(|target| target.mode == Mode::Hal);
+    let mut errors = Vec::new();
+    if !targets.is_empty()
+        && let Err(error) = database
+            .protect(run_selected(&agent, &database, targets, sampling, retries))
+            .await
+    {
+        errors.push(format!("HAL: {error:#}"));
+    }
+    if !bindings.is_empty()
+        && let Err(error) = database
             .protect(standalone::run(
-                &agent, &database, bindings, sampling, retries,
+                &agent, &database, bindings, sampling, retries, resume,
             ))
-            .await;
+            .await
+    {
+        errors.push(format!("XPOST: {error:#}"));
     }
-    database
-        .protect(run_selected(&agent, &database, targets, sampling, retries))
-        .await
-}
-
-async fn prepare_standalone_database(
-    settings: &Database,
-    sampling: Sampling,
-) -> Result<Collection<'_>> {
-    if sampling == Sampling::FULL {
-        settings.prepare_append_only().await
-    } else {
-        settings.prepare().await
-    }
+    ensure!(
+        errors.is_empty(),
+        "EXB2 collection failed: {}",
+        errors.join("; ")
+    );
+    Ok(())
 }
 
 async fn retry_slots(
@@ -405,6 +430,7 @@ pub(super) async fn run_mode(
     mut plan: TrialPlan<'_>,
 ) -> Result<()> {
     let profile = parse_sha256(firmware_hash)?;
+    let mut failed = Vec::new();
     for &program in programs {
         let repeats = (1..=sampling.runs)
             .filter(|&repeat| plan.should_run(mode, program, repeat))
@@ -412,54 +438,66 @@ pub(super) async fn run_mode(
         if repeats.is_empty() {
             continue;
         }
-        if let Some(name) = mode.deployment(program) {
-            let loaded = match &plan {
-                TrialPlan::Campaign(_, loaded, _) => loaded.as_deref(),
-                TrialPlan::Standalone | TrialPlan::Retry(_) => None,
+        let image: Option<PreparedDeployment> = match mode.deployment(program) {
+            Some(name) => {
+                let identity = plan
+                    .medium_identity(mode, program, repeats[0])
+                    .context("missing campaign EXB2 identity")?;
+                let image = serde_json::from_value(identity["deployment"].clone())?;
+                standalone::check_binding(mode, &mode.firmware(program), program, &name, &image)?;
+                Some(image)
+            }
+            None => None,
+        };
+        for (n, input, expected) in exb2::requests(program, sampling) {
+            let sample = Sample {
+                mode,
+                program,
+                n,
+                input,
+                expected,
+                profile,
+                medium_id,
+                sampling,
             };
-            if loaded != Some(&name) {
-                let install_started = std::time::Instant::now();
-                agent
-                    .bind_xdp(&name, &mode.firmware(program), firmware_hash)
-                    .await?;
-                if let TrialPlan::Campaign(_, loaded, actions) = &mut plan {
-                    actions.cold_install_confirmed += 1;
-                    actions.cold_install_s += install_started.elapsed().as_secs_f64();
-                    **loaded = Some(name);
+            for repeat in repeats.iter().copied() {
+                let deployment = match (&image, &mut plan) {
+                    (Some(image), TrialPlan::Campaign(_, device, actions)) => {
+                        let boot = device.prepare(agent, image, Some(actions)).await?;
+                        Some(ImageAttempt {
+                            plan: None,
+                            resumed_from_revision: None,
+                            image,
+                            boot,
+                        })
+                    }
+                    _ => None,
+                };
+                let attempt = Attempt {
+                    id: Uuid::new_v4(),
+                    order: *order,
+                    repeat,
+                    config: Uuid::new_v4(),
+                    retry_of: plan.retry_of(mode, program, repeat),
+                    medium_identity: plan.medium_identity(mode, program, repeat),
+                    deployment,
+                };
+                *order += 1;
+                let outcome = run_attempt(agent, db, database, &sample, &attempt).await?;
+                let run_id = attempt.id;
+                if !outcome.qualified {
+                    failed.push(run_id);
                 }
-                agent.get_init().await?;
+                if !outcome.clean {
+                    match (&image, &mut plan) {
+                        (Some(_), TrialPlan::Campaign(_, device, _)) => device.recover = true,
+                        _ => bail!("EXB2 run_id={run_id} perf session needs recovery"),
+                    }
+                }
             }
         }
-        let (n, input, expected) = exb2::request(exb2::task(program));
-        let sample = Sample {
-            mode,
-            program,
-            n,
-            input,
-            expected,
-            profile,
-            medium_id,
-            sampling,
-        };
-        for repeat in repeats {
-            let attempt = Attempt {
-                id: Uuid::new_v4(),
-                order: *order,
-                repeat,
-                config: Uuid::new_v4(),
-                retry_of: plan.retry_of(mode, program, repeat),
-                medium_identity: plan.medium_identity(mode, program, repeat),
-                standalone: None,
-            };
-            *order += 1;
-            let outcome = run_attempt(agent, db, database, &sample, &attempt).await?;
-            ensure!(
-                outcome.clean,
-                "EXB2 run_id={} perf session needs recovery",
-                attempt.id
-            );
-        }
     }
+    ensure!(failed.is_empty(), "failed EXB2 attempts: {failed:?}");
     Ok(())
 }
 
@@ -518,11 +556,12 @@ struct Attempt<'a> {
     config: Uuid,
     retry_of: Option<Uuid>,
     medium_identity: Option<&'a Value>,
-    standalone: Option<StandaloneAttempt<'a>>,
+    deployment: Option<ImageAttempt<'a>>,
 }
 
-struct StandaloneAttempt<'a> {
+struct ImageAttempt<'a> {
     plan: Option<Uuid>,
+    resumed_from_revision: Option<&'a str>,
     image: &'a PreparedDeployment,
     boot: u64,
 }
@@ -558,7 +597,7 @@ async fn run_attempt(
         agent,
         attempt.id,
         sample,
-        attempt.standalone.as_ref().map(|item| item.boot),
+        attempt.deployment.as_ref().map(|item| item.boot),
     )
     .await;
     let evidence = validate(attempt.id, sample, &acquired);
@@ -609,6 +648,8 @@ async fn run_attempt(
 #[derive(Default)]
 struct Acquired {
     batches: Vec<Result<ExecBatch>>,
+    batch_request_ns: Vec<u64>,
+    session_request_ns: BTreeMap<&'static str, u64>,
     counters: Option<Vec<u8>>,
     boundaries: Option<(u32, u64, u64, u64)>,
     session_released: bool,
@@ -623,18 +664,30 @@ async fn collect(
 ) -> Acquired {
     let mut acquired = Acquired::default();
     let result: Result<()> = async {
+        let mut session_time = Instant::now();
         let (epoch, boot) = agent
             .perf_prepare(run, &protocol::hex(&sample.profile), "metrics")
             .await
             .context("Metrics prepare")?;
+        acquired
+            .session_request_ns
+            .insert("prepare", session_time.elapsed().as_nanos() as u64);
         ensure!(
             expected_boot.is_none_or(|expected| boot == expected),
             "Metrics prepare boot {boot} differs from the confirmed EXB2 deployment"
         );
+        session_time = Instant::now();
         let arm = agent.perf_arm(epoch).await.context("Metrics arm")?;
+        acquired
+            .session_request_ns
+            .insert("arm", session_time.elapsed().as_nanos() as u64);
         let input = protocol::hex(&sample.input);
         for _ in 0..sample.sampling.samples {
+            let request_time = Instant::now();
             let result = agent.exb2(&input).await;
+            acquired
+                .batch_request_ns
+                .push(request_time.elapsed().as_nanos() as u64);
             let interrupted = result.is_err();
             acquired.batches.push(result);
             if interrupted {
@@ -643,20 +696,33 @@ async fn collect(
                 return Ok(());
             }
         }
+        session_time = Instant::now();
         let frozen = agent.perf_freeze(epoch).await.context("Metrics freeze")?;
+        acquired
+            .session_request_ns
+            .insert("freeze", session_time.elapsed().as_nanos() as u64);
         acquired.boundaries = Some((epoch, boot, arm, frozen.tick));
         if frozen.flags != 0 {
             acquired
                 .issues
                 .push(format!("Metrics firmware flags: {}", frozen.flags));
         }
+        session_time = Instant::now();
         acquired.counters = Some(
             agent
                 .perf_read(epoch, frozen)
                 .await
                 .context("Metrics read")?,
         );
-        agent.perf_release(epoch).await.context("Metrics release")?;
+        acquired
+            .session_request_ns
+            .insert("read", session_time.elapsed().as_nanos() as u64);
+        session_time = Instant::now();
+        let release = agent.perf_release(epoch).await;
+        acquired
+            .session_request_ns
+            .insert("release", session_time.elapsed().as_nanos() as u64);
+        release.context("Metrics release")?;
         acquired.session_released = true;
         Ok(())
     }
@@ -750,6 +816,8 @@ fn validate<'a>(run: Uuid, sample: &Sample, acquired: &'a Acquired) -> Completed
     }
     Completed {
         batches,
+        batch_request_ns: &acquired.batch_request_ns,
+        session_request_ns: &acquired.session_request_ns,
         boot,
         counters,
         pair,
@@ -793,13 +861,17 @@ fn result_event(
     let mut event = json!({ "run_id": attempt.id.to_string(), "experiment": "exec_bench", "mode": sample.mode.as_str(),
         "variant": "metrics", "phase": sample.phase(), "medium_id": sample.medium_id, "stage": sample.medium_id.map(|_| crate::config::MediumStage::for_mode(sample.mode.as_str())), "retry_of": attempt.retry_of, "input": { "program": sample.program, "n": sample.n, "batch_count": ROUNDS, "seed": SEED },
         "repeat": attempt.repeat, "status": status, "database_status": database_status, "issues": issues,
+        "sampling": sample.sampling.name(),
         "firmware_sha256": protocol::hex(&sample.profile), "hal_build": sample.hal_build(),
         "batch_us": batch_us, "us_per_round": us_per_round, "execution_return": single.map(|reply| reply.execution_return),
         "batches_expected": sample.sampling.samples, "batches_completed": completed,
         "valid_batches": valid, "qualified": status == "complete",
     });
-    if let Some(item) = &attempt.standalone {
+    if let Some(item) = &attempt.deployment {
         event["exb2_plan_id"] = json!(item.plan);
+        if let Some(revision) = item.resumed_from_revision {
+            event["exb2_resume_from_revision"] = json!(revision);
+        }
         event["deployment"] = json!(item.image);
         event["deployment_boot"] = json!(item.boot);
     }
@@ -808,12 +880,14 @@ fn result_event(
 
 fn preserve(run: Uuid, sample: &Sample, evidence: &Completed<'_>, event: &Value) -> Result<String> {
     use std::fs;
-    let root = std::path::Path::new("exb2-evidence");
-    fs::create_dir_all(root)?;
-    let path = root.join(run.to_string());
+    let path = std::env::temp_dir().join(format!("xpost-exb2-{run}"));
     fs::create_dir(&path)?;
     fs::write(path.join("input.bin"), &sample.input)?;
     fs::write(path.join("expected.bin"), &sample.expected)?;
+    fs::write(
+        path.join("transport.json"),
+        serde_json::to_vec(&transport_timing(evidence))?,
+    )?;
     let mut manifest = Vec::new();
     for (index, batch) in evidence.batches.iter().enumerate() {
         if let Some(reply) = batch.reply {
@@ -866,11 +940,15 @@ async fn start(db: &mut Client, attempt: &Attempt<'_>, sample: &Sample) -> Resul
     let config = attempt.config;
     let tx = db.transaction().await?;
     let mut parameters = json!({ "workload": sample.program, "n": sample.n, "batch_count": ROUNDS, "seed": SEED, "medium_id": sample.medium_id, "stage": sample.medium_id.map(|_| crate::config::MediumStage::for_mode(mode)), "medium_identity": attempt.medium_identity, "retry_of": attempt.retry_of });
+    parameters["sampling"] = json!(sample.sampling.name());
     if let Some(build) = sample.hal_build() {
         parameters["hal_build"] = build;
     }
-    if let Some(item) = &attempt.standalone {
+    if let Some(item) = &attempt.deployment {
         parameters["exb2_plan_id"] = json!(item.plan);
+        if let Some(revision) = item.resumed_from_revision {
+            parameters["exb2_resume_from_revision"] = json!(revision);
+        }
         parameters["deployment"] = json!(item.image);
         parameters["deployment_boot"] = json!(item.boot);
         parameters["timing_boundary"] = json!("engine call entry through engine return");
@@ -894,7 +972,7 @@ async fn start(db: &mut Client, attempt: &Attempt<'_>, sample: &Sample) -> Resul
     .await?;
     let digest = protocol::hex(&sample.profile);
     tx.execute(&format!("INSERT INTO release.{mode}_exec_bench_config(config_id,condition_id,instrumentation,profile_hash,workload,work_param,batch_count,samples_per_run,input_bytes,input_protocol,wifi_enabled,fixture_artifact_id) VALUES($1,$2,'counter_only',$3,$4,$5,$6,$7,8258,'EXB2',false,$8)"), &[&config,&condition,&digest,&sample.program,&(sample.n as i32),&i64::from(ROUNDS),&sample.sampling.samples,&request]).await?;
-    let libbpf_commit = (sample.mode != Mode::Hal).then_some(EXB2_RELEASE_COMMIT);
+    let libbpf_commit = (sample.mode != Mode::Hal).then_some(RELEASE_COMMIT);
     tx.execute("INSERT INTO release.bench_run(run_id,condition_id,config_id,mode,experiment,variant,phase,repeat_no,seed,plan_order,status,run_uuid,libbpf_commit,xpost_commit) VALUES($1,$2,$3,$4,'exec_bench','metrics',$5,$6,$7::text::release.bench_u64,$8,'running',$1,$9,$10)", &[&attempt.id,&condition,&config,&mode,&sample.phase(),&attempt.repeat,&SEED.to_string(),&attempt.order,&libbpf_commit,&super::medium::revision()]).await?;
     protocol::link_artifact(&tx, attempt.id, "exb2_input", request).await?;
     protocol::link_artifact(&tx, attempt.id, "exb2_expected", expected).await?;
@@ -912,6 +990,8 @@ struct Batch<'a> {
 
 struct Completed<'a> {
     batches: Vec<Batch<'a>>,
+    batch_request_ns: &'a [u64],
+    session_request_ns: &'a BTreeMap<&'static str, u64>,
     boot: Option<u64>,
     counters: Option<&'a [u8]>,
     pair: Option<metrics::Pair<'a>>,
@@ -938,6 +1018,14 @@ fn field(reply: &ExecBatch, offset: usize) -> u32 {
     u32::from_le_bytes(reply.output[offset..offset + 4].try_into().unwrap())
 }
 
+fn transport_timing(evidence: &Completed<'_>) -> Value {
+    json!({
+        "clock": "TR3000 monotonic",
+        "batch_request_ns": evidence.batch_request_ns,
+        "session_request_ns": evidence.session_request_ns,
+    })
+}
+
 fn reply_facts(index: usize, reply: &ExecBatch) -> Value {
     json!({ "sample_index": index, "boot_id": reply.boot_id, "begin_tick": reply.begin_tick,
         "end_tick": reply.end_tick, "execution_return": reply.execution_return })
@@ -958,6 +1046,10 @@ async fn finish(
     let n = tx.execute("UPDATE release.bench_run SET status=$2,boot_id=$3::text::release.bench_u64,issues=$4 WHERE run_id=$1 AND status='running'",
         &[&attempt.id,&status,&boot,&evidence.issues]).await?;
     ensure!(n == 1, "EXB2 attempt has no running row");
+    if !evidence.batch_request_ns.is_empty() || !evidence.session_request_ns.is_empty() {
+        let bytes = serde_json::to_vec(&transport_timing(evidence))?;
+        protocol::artifact(&tx, attempt.id, "exb2_transport_timing", &bytes).await?;
+    }
     let snapshots = match &evidence.pair {
         Some(pair) => Some(pair.write(&tx, mode).await?),
         None => None,
@@ -1058,7 +1150,7 @@ mod tests {
                 .iter()
                 .map(|target| target.programs.len())
                 .sum::<usize>(),
-            21
+            24
         );
         assert_eq!(
             fixture_sample(Mode::Hal, standalone_sampling(&medium)?).phase(),
@@ -1092,17 +1184,21 @@ mod tests {
     }
 
     #[test]
-    fn standalone_selects_the_hal_matmul_profile_and_rejects_non_hal_matmul() -> Result<()> {
+    fn standalone_selects_matmul_for_every_mode() -> Result<()> {
         let mut config = ExecBenchConfig {
             workloads: vec!["matmul".into()],
             ..ExecBenchConfig::default()
         };
         let targets = standalone_targets(&config)?;
-        assert_eq!(targets.len(), 1);
-        assert_eq!(targets[0].firmware, "exec-bench-hal-matmul");
-        assert_eq!(targets[0].programs, ["matmul"]);
+        assert_eq!(targets.len(), 4);
+        assert!(
+            targets
+                .iter()
+                .any(|target| target.firmware == "exec-bench-hal-matmul")
+        );
+        assert!(targets.iter().all(|target| target.programs == ["matmul"]));
         config.modes.remove(0);
-        assert!(standalone_targets(&config).is_err());
+        assert_eq!(standalone_targets(&config)?.len(), 3);
         Ok(())
     }
 
@@ -1273,11 +1369,144 @@ mod tests {
         }
         let sample = fixture_sample(Mode::Hal, Sampling::FULL);
         roundtrip(&database, &mut client, sample, true).await?;
-        let mut matmul = fixture_sample(Mode::Hal, Sampling::MEDIUM);
-        matmul.program = "matmul";
-        (matmul.n, matmul.input, matmul.expected) = exb2::request(exb2::task(matmul.program));
-        roundtrip(&database, &mut client, matmul, false).await?;
+        for mode in [Mode::Hal, Mode::Aot, Mode::Jit, Mode::Rbpf] {
+            let mut matmul = fixture_sample(mode, Sampling::MEDIUM);
+            matmul.program = "matmul";
+            (matmul.n, matmul.input, matmul.expected) = exb2::request(exb2::task(matmul.program));
+            roundtrip(&database, &mut client, matmul, false).await?;
+        }
         finish_rolls_back_on_constraint_failure(&database, &mut client).await?;
+        Ok(())
+    }
+
+    #[tokio::test]
+    #[ignore = "requires an empty release schema in the disposable exb2_upgrade_fixture database"]
+    async fn upgrades_the_three_seven_workload_checks_without_losing_history() -> Result<()> {
+        let settings = Database::load_fixture()?;
+        let mut client = settings.connect().await?;
+        let name: String = client
+            .query_one("SELECT current_database()::text", &[])
+            .await?
+            .get(0);
+        ensure!(
+            name.starts_with("exb2_upgrade_fixture"),
+            "use the disposable EXB2 upgrade fixture"
+        );
+        let initialized = settings.prepare_append_only().await?;
+        drop(initialized);
+
+        let mut originals = Vec::new();
+        for mode in [Mode::Aot, Mode::Jit, Mode::Rbpf] {
+            let table = format!("release.{}_exec_bench_config", mode.as_str());
+            let constraint = format!("{}_exec_bench_config_workload_check", mode.as_str());
+            client
+                .batch_execute(&format!(
+                    "ALTER TABLE {table} DROP CONSTRAINT {constraint},
+                 ADD CONSTRAINT {constraint} CHECK (workload IN
+                    ('noop','prime','log2','copy','fletcher32','bsort','strcmp'))"
+                ))
+                .await?;
+            let oid: u32 = client
+                .query_one("SELECT to_regclass($1)::oid", &[&table])
+                .await?
+                .get(0);
+            let mut ids = Vec::new();
+            for program in &exb2::PROGRAMS[..7] {
+                let mut sample = fixture_sample(mode, Sampling::MEDIUM);
+                sample.program = program;
+                (sample.n, sample.input, sample.expected) = exb2::request(exb2::task(program));
+                let attempt = Attempt {
+                    id: Uuid::new_v4(),
+                    order: 0,
+                    repeat: 1,
+                    config: Uuid::new_v4(),
+                    retry_of: None,
+                    medium_identity: None,
+                    deployment: None,
+                };
+                start(&mut client, &attempt, &sample).await?;
+                ids.push(attempt.config);
+            }
+            originals.push((mode, table, oid, ids));
+        }
+
+        // Read-only preflight must recognize the old allowlist without changing it.
+        drop(settings.preflight().await?);
+        assert!(settings.resume().await.is_err());
+        client
+            .batch_execute(
+                "CREATE FUNCTION release.fixture_reject_jit_alter() RETURNS event_trigger
+             LANGUAGE plpgsql AS $$
+             BEGIN
+                IF EXISTS (SELECT FROM pg_event_trigger_ddl_commands()
+                           WHERE command_tag='ALTER TABLE'
+                             AND object_identity='release.jit_exec_bench_config') THEN
+                    RAISE EXCEPTION 'fixture rejects JIT constraint change';
+                END IF;
+             END $$;
+             CREATE EVENT TRIGGER fixture_reject_jit_alter ON ddl_command_end
+               EXECUTE FUNCTION release.fixture_reject_jit_alter()",
+            )
+            .await?;
+        assert!(settings.prepare_append_only().await.is_err());
+        let definition: String = client
+            .query_one(
+                "SELECT pg_get_constraintdef(oid) FROM pg_constraint
+             WHERE conrelid='release.aot_exec_bench_config'::regclass
+               AND conname='aot_exec_bench_config_workload_check'",
+                &[],
+            )
+            .await?
+            .get(0);
+        assert!(!definition.contains("matmul"), "failed upgrade changed AOT");
+        client
+            .batch_execute("ALTER EVENT TRIGGER fixture_reject_jit_alter DISABLE")
+            .await?;
+        for _ in 0..2 {
+            drop(settings.prepare_append_only().await?);
+        }
+        let database = settings.resume().await?;
+        for (mode, table, oid, ids) in originals {
+            let row = client
+                .query_one(
+                    &format!(
+                        "SELECT to_regclass($1)::oid, count(*) FROM {table} WHERE config_id=ANY($2)"
+                    ),
+                    &[&table, &ids],
+                )
+                .await?;
+            assert_eq!(row.get::<_, u32>(0), oid);
+            assert_eq!(row.get::<_, i64>(1), 7);
+            let mut sample = fixture_sample(mode, Sampling::MEDIUM);
+            sample.program = "matmul";
+            (sample.n, sample.input, sample.expected) = exb2::request(exb2::task(sample.program));
+            roundtrip(&database, &mut client, sample, false).await?;
+            let mut unknown = fixture_sample(mode, Sampling::MEDIUM);
+            unknown.program = "unknown";
+            let attempt = Attempt {
+                id: Uuid::new_v4(),
+                order: 0,
+                repeat: 1,
+                config: Uuid::new_v4(),
+                retry_of: None,
+                medium_identity: None,
+                deployment: None,
+            };
+            let error = start(&mut client, &attempt, &unknown).await.unwrap_err();
+            let database_error = error
+                .downcast_ref::<tokio_postgres::Error>()
+                .and_then(tokio_postgres::Error::as_db_error)
+                .unwrap();
+            assert_eq!(
+                database_error.code(),
+                &tokio_postgres::error::SqlState::CHECK_VIOLATION
+            );
+            assert!(
+                database_error
+                    .constraint()
+                    .is_some_and(|name| name.ends_with("_workload_check"))
+            );
+        }
         Ok(())
     }
 
@@ -1295,7 +1524,7 @@ mod tests {
             name.starts_with("exb2_full_fixture"),
             "use a disposable database named exb2_full_fixture"
         );
-        let fresh = prepare_standalone_database(&settings, Sampling::FULL).await?;
+        let fresh = settings.prepare_append_only().await?;
         let marker = Uuid::new_v4();
         fresh
             .client()
@@ -1307,13 +1536,13 @@ mod tests {
             )
             .await?;
         drop(fresh);
-        let compatible = prepare_standalone_database(&settings, Sampling::FULL).await?;
+        let compatible = settings.prepare_append_only().await?;
         drop(compatible);
 
         client
             .batch_execute("ALTER TABLE release.bench_condition ADD COLUMN full_fixture_marker int")
             .await?;
-        let attempt = prepare_standalone_database(&settings, Sampling::FULL).await;
+        let attempt = settings.prepare_append_only().await;
         client
             .query_one(
                 "SELECT full_fixture_marker FROM release.bench_condition WHERE condition_id = $1",
@@ -1342,7 +1571,7 @@ mod tests {
             config: Uuid::new_v4(),
             retry_of: None,
             medium_identity: None,
-            standalone: None,
+            deployment: None,
         };
         start(client, &attempt, &sample).await?;
         let mut acquired = fixture_acquisition(attempt.id, &sample, sampling.samples as u64);
@@ -1410,16 +1639,16 @@ mod tests {
         if sample.program == "matmul" {
             let stored = client
                 .query_one(
-                    "SELECT c.workload,c.work_param,c.profile_hash,i.original_bytes,b.actual_bytes,
+                    &format!("SELECT c.workload,c.work_param,c.profile_hash,i.original_bytes,b.actual_bytes,
                  clk.tick_hz::text,b.begin_tick::text,b.end_tick::text,
                  bc.parameters->'hal_build'->>'cargo_feature',r.libbpf_commit
-                 FROM release.hal_exec_bench_config c
+                 FROM release.{mode}_exec_bench_config c
                  JOIN release.bench_condition bc USING (condition_id)
                  JOIN release.bench_run r USING (config_id)
                  JOIN release.bench_artifact i ON i.artifact_id=c.fixture_artifact_id
-                 JOIN release.hal_exec_batch b USING (run_id)
+                 JOIN release.{mode}_exec_batch b USING (run_id)
                  JOIN release.bench_clock clk USING (run_id)
-                 WHERE r.run_id=$1 AND clk.clock_id='dut'",
+                 WHERE r.run_id=$1 AND clk.clock_id='dut'"),
                     &[&attempt.id],
                 )
                 .await?;
@@ -1431,8 +1660,14 @@ mod tests {
             assert_eq!(stored.get::<_, String>(5), "1000000");
             assert_eq!(stored.get::<_, String>(6), "110");
             assert_eq!(stored.get::<_, String>(7), "125");
-            assert_eq!(stored.get::<_, String>(8), "matmul");
-            assert_eq!(stored.get::<_, Option<String>>(9), None);
+            assert_eq!(
+                stored.get::<_, Option<&str>>(8),
+                (mode == "hal").then_some("matmul")
+            );
+            assert_eq!(
+                stored.get::<_, Option<&str>>(9),
+                (mode != "hal").then_some(RELEASE_COMMIT)
+            );
         }
         let metrics = client
             .query_one(
@@ -1470,7 +1705,7 @@ mod tests {
             config: Uuid::new_v4(),
             retry_of: None,
             medium_identity: None,
-            standalone: None,
+            deployment: None,
         };
         start(client, &attempt, &sample).await?;
         client.execute(
@@ -1536,7 +1771,7 @@ mod tests {
             ),
             boundaries: Some((3, 11, 100, freeze)),
             session_released: true,
-            issues: Vec::new(),
+            ..Acquired::default()
         }
     }
 

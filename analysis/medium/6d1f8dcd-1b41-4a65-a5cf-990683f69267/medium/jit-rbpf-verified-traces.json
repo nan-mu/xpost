@@ -1,0 +1,262 @@
+[
+  {
+    "blocked_hit_delta": 0,
+    "boot_id": 234018779,
+    "experiment": "firewall",
+    "firmware_export_sha256": "60bb0daefcf96e9375d5a9c52fbc8317a316013678cfcad9ce63ca150cdb0aac",
+    "helper_calls": [
+      {
+        "begin_tick": 8162783,
+        "end_tick": 8162913,
+        "id": 1,
+        "us": 130.0
+      }
+    ],
+    "matched_legal": 1,
+    "mode": "rbpf",
+    "off_target_blacklist_hits": 0,
+    "probe": "miss",
+    "run_id": "1491fe47-7185-461d-bd3c-4cd919324f90",
+    "sent_illegal": 0,
+    "sent_legal": 1,
+    "submitted": 1,
+    "trace_events": 8,
+    "variant": "trace"
+  },
+  {
+    "boot_id": 2197453800,
+    "experiment": "just_drop",
+    "firmware_export_sha256": "618f55ce59f2eb347214bf437518b153adfb2cd8611934f81069a06b957746b6",
+    "helper_calls": [],
+    "mode": "jit",
+    "probe": "tagged",
+    "run_id": "468f5aa9-64a2-4be7-b9bb-a29bb6efd952",
+    "submitted": 1,
+    "trace_events": 7,
+    "variant": "trace"
+  },
+  {
+    "boot_id": 2533428479,
+    "experiment": "just_drop",
+    "firmware_export_sha256": "3cbe1bc16f935782addfa89b5253a51324c6ad3e347f1396a8a2949a38b2dfc5",
+    "helper_calls": [],
+    "mode": "rbpf",
+    "probe": "tagged",
+    "run_id": "74e16dcf-b874-4dda-bc37-97af1dc24342",
+    "submitted": 1,
+    "trace_events": 7,
+    "variant": "trace"
+  },
+  {
+    "blocked_hit_delta": 1,
+    "boot_id": 234018779,
+    "experiment": "firewall",
+    "firmware_export_sha256": "0baf5e4c66d852084e1f52bfd5b318fb5375571a309924a837fcfeef0ac4d156",
+    "helper_calls": [
+      {
+        "begin_tick": 5552974,
+        "end_tick": 5553127,
+        "id": 1,
+        "us": 153.0
+      }
+    ],
+    "matched_legal": 0,
+    "mode": "rbpf",
+    "off_target_blacklist_hits": 0,
+    "probe": "hit",
+    "run_id": "a8ac8909-3f48-4aef-80ac-3b66c8d114e9",
+    "sent_illegal": 1,
+    "sent_legal": 0,
+    "submitted": 1,
+    "trace_events": 9,
+    "variant": "trace"
+  },
+  {
+    "blocked_hit_delta": 1,
+    "boot_id": 742471923,
+    "experiment": "firewall",
+    "firmware_export_sha256": "2b793e8a713f94d2cd24f539608b1fe49221e2125ae624901808e1cc2e00b2ad",
+    "helper_calls": [
+      {
+        "begin_tick": 5526238,
+        "end_tick": 5526356,
+        "id": 1,
+        "us": 118.0
+      }
+    ],
+    "matched_legal": 0,
+    "mode": "jit",
+    "off_target_blacklist_hits": 0,
+    "probe": "hit",
+    "run_id": "b7d3171e-f73b-4885-9965-5c0af8fcffee",
+    "sent_illegal": 1,
+    "sent_legal": 0,
+    "submitted": 1,
+    "trace_events": 9,
+    "variant": "trace"
+  },
+  {
+    "blocked_hit_delta": 0,
+    "boot_id": 742471923,
+    "experiment": "firewall",
+    "firmware_export_sha256": "01a6130f5fe84e242346c1547e92035d689ddb750544874af2fc4bbf19226787",
+    "helper_calls": [
+      {
+        "begin_tick": 8143794,
+        "end_tick": 8143919,
+        "id": 1,
+        "us": 125.0
+      }
+    ],
+    "matched_legal": 1,
+    "mode": "jit",
+    "off_target_blacklist_hits": 0,
+    "probe": "miss",
+    "run_id": "e6abf189-777c-4b91-ba31-e211500666f6",
+    "sent_illegal": 0,
+    "sent_legal": 1,
+    "submitted": 1,
+    "trace_events": 8,
+    "variant": "trace"
+  },
+  {
+    "boot_id": 3767346347,
+    "duplicates": 0,
+    "epoch": 1,
+    "events": [
+      {
+        "arg0": 82,
+        "arg1": 0,
+        "id": 1,
+        "tick": 3553405
+      },
+      {
+        "arg0": 0,
+        "arg1": 0,
+        "id": 2,
+        "tick": 3553481
+      },
+      {
+        "arg0": 1,
+        "arg1": 0,
+        "id": 36,
+        "tick": 3553510
+      },
+      {
+        "arg0": 1,
+        "arg1": 0,
+        "id": 37,
+        "tick": 3553523
+      },
+      {
+        "arg0": 0,
+        "arg1": 0,
+        "id": 5,
+        "tick": 3553554
+      },
+      {
+        "arg0": 0,
+        "arg1": 0,
+        "id": 28,
+        "tick": 3553559
+      },
+      {
+        "arg0": 0,
+        "arg1": 0,
+        "id": 27,
+        "tick": 3553641
+      },
+      {
+        "arg0": 0,
+        "arg1": 0,
+        "id": 23,
+        "tick": 3553650
+      }
+    ],
+    "late": 0,
+    "loss": 0.0,
+    "mode": "jit",
+    "p50_ns": 2376000,
+    "p95_ns": 2376000,
+    "pcap_sha256": "9ac318cfcead0c2bef11f632e65b881ac9271c930cb9b6983deeb0e0850e99a6",
+    "records": 2,
+    "returned": 1,
+    "revision": "ee3a72f5691595ed754d4942b2c6869d0e294dc9",
+    "run_id": "028c766b-255a-4bbe-bb46-85aa5554ed76",
+    "submitted": 1,
+    "trace": {
+      "artifact_id": "da8a7d8e-55c7-47a8-b87e-7fde2e09cc0c",
+      "sha256": "d500b1a66b35ea401a8509179e425730507504a756b8bcf2a339e8d4db429f1d"
+    }
+  },
+  {
+    "boot_id": 1741707297,
+    "duplicates": 0,
+    "epoch": 1,
+    "events": [
+      {
+        "arg0": 82,
+        "arg1": 0,
+        "id": 1,
+        "tick": 3559164
+      },
+      {
+        "arg0": 0,
+        "arg1": 0,
+        "id": 2,
+        "tick": 3559240
+      },
+      {
+        "arg0": 1,
+        "arg1": 0,
+        "id": 36,
+        "tick": 3559740
+      },
+      {
+        "arg0": 1,
+        "arg1": 0,
+        "id": 37,
+        "tick": 3559768
+      },
+      {
+        "arg0": 0,
+        "arg1": 0,
+        "id": 5,
+        "tick": 3559881
+      },
+      {
+        "arg0": 0,
+        "arg1": 0,
+        "id": 28,
+        "tick": 3559883
+      },
+      {
+        "arg0": 0,
+        "arg1": 0,
+        "id": 27,
+        "tick": 3559988
+      },
+      {
+        "arg0": 0,
+        "arg1": 0,
+        "id": 23,
+        "tick": 3560002
+      }
+    ],
+    "late": 0,
+    "loss": 0.0,
+    "mode": "rbpf",
+    "p50_ns": 3389000,
+    "p95_ns": 3389000,
+    "pcap_sha256": "07b884cca01d3aaad870adcc2417ea0f2caaeac974a6206e18619591f836dd2f",
+    "records": 2,
+    "returned": 1,
+    "revision": "ee3a72f5691595ed754d4942b2c6869d0e294dc9",
+    "run_id": "44020da3-f0d8-428a-8266-d1fdbff0d5d8",
+    "submitted": 1,
+    "trace": {
+      "artifact_id": "c0eefea7-3ca4-47e7-bae6-afb0b336c86d",
+      "sha256": "2c33841b0aca76ff4bc3222355aad7b9c070e8a6063725f4a8ff37e9c1514827"
+    }
+  }
+]

@@ -26,6 +26,7 @@ async fn main() -> Result<()> {
         "all-plan" => return medium::preview(cfg.medium_stage, Volume::All),
         "all-preflight" => return medium::check(&cfg, Volume::All).await,
         "db-preflight" => return db::protocol::check_database().await,
+        "network-diagnostics" => return exam::medium_network::run_diagnostics(&cfg).await,
         "medium" => return medium::run(&cfg, Volume::Medium).await,
         "medium-plan" => return medium::preview(cfg.medium_stage, Volume::Medium),
         "medium-preflight" => return medium::check(&cfg, Volume::Medium).await,

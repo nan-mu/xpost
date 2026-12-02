@@ -3,7 +3,11 @@
 use anyhow::{Context, Result, bail, ensure};
 use std::collections::{BTreeMap, BTreeSet};
 
-pub(super) const HAL_EXEC_CONFIG: &str = "hal_exec_bench_config";
+pub(super) const XPOST_EXEC_CONFIGS: [&str; 3] = [
+    "aot_exec_bench_config",
+    "jit_exec_bench_config",
+    "rbpf_exec_bench_config",
+];
 
 pub(super) const SQL: &str = include_str!("../../../sql/protocol_v1.sql");
 
@@ -238,14 +242,15 @@ fn table_definition(name: &str, sql: &str) -> Result<TableDefinition> {
     for column in &mut table.columns {
         column.not_null |= table.primary_key.contains(&column.name);
     }
+    let exec_config = name == "hal_exec_bench_config" || XPOST_EXEC_CONFIGS.contains(&name);
     for item in items {
         let Some((prefix, expression)) = item.split_once("CHECK") else {
             continue;
         };
         let columns = check_columns(expression, &table.columns);
-        if name == HAL_EXEC_CONFIG && columns == ["workload"] {
+        if exec_config && columns == ["workload"] {
             table.workload_allowlist = workload_values(&item[prefix.len()..])
-                .context("parse HAL workload CHECK in Protocol V1 DDL")?
+                .context("parse EXB2 workload CHECK in Protocol V1 DDL")?
                 .into_iter()
                 .map(str::to_owned)
                 .collect();
@@ -253,8 +258,8 @@ fn table_definition(name: &str, sql: &str) -> Result<TableDefinition> {
         table.checks.push(columns);
     }
     ensure!(
-        name != HAL_EXEC_CONFIG || !table.workload_allowlist.is_empty(),
-        "missing HAL workload allowlist in Protocol V1 DDL"
+        !exec_config || !table.workload_allowlist.is_empty(),
+        "missing EXB2 workload allowlist in Protocol V1 DDL"
     );
     Ok(table)
 }

@@ -2,6 +2,8 @@
 
 use embassy_sync::once_lock::OnceLock;
 use xpost_type::{RxEvent, RxTag, XdpAction};
+#[cfg(feature = "perf-trace")]
+use {core::cell::Cell, critical_section::Mutex};
 
 pub use xpost_perf::network::{Point, XDP_POINTS};
 
@@ -14,6 +16,26 @@ struct Observer {
 }
 
 static OBSERVER: OnceLock<Observer> = OnceLock::new();
+
+#[cfg(feature = "perf-trace")]
+static HELPER_TAG: Mutex<Cell<Option<RxTag>>> = Mutex::new(Cell::new(None));
+
+/// Attribute helper calls to the synchronous tagged ingress flight.
+#[cfg(feature = "perf-trace")]
+pub(super) fn with_helper_tag<T>(tag: Option<RxTag>, run: impl FnOnce() -> T) -> T {
+    let prior = critical_section::with(|cs| HELPER_TAG.borrow(cs).replace(tag));
+    let result = run();
+    critical_section::with(|cs| HELPER_TAG.borrow(cs).set(prior));
+    result
+}
+
+#[cfg(feature = "perf-trace")]
+pub(crate) fn helper(point: Point, id: u32) {
+    let tag = critical_section::with(|cs| HELPER_TAG.borrow(cs).get());
+    if let Some(tag) = tag {
+        record(Some(tag), point, id);
+    }
+}
 
 /// Install the observer before Wi-Fi starts.
 pub fn install(start: Start, record: Record) {

@@ -190,8 +190,8 @@ fn flash_fw_inner(
             .with_context(|| format!("unknown fw `{name}`"))?;
         if planned_image.is_some() {
             anyhow::ensure!(
-                matches!(name, "exec-bench-aot" | "exec-bench-rbpf") && expected_sha256.is_some(),
-                "a planned co-flash requires a checked EXB2 carrier"
+                expected_sha256.is_some(),
+                "a planned co-flash requires a checked Firmware ELF"
             );
         }
         let names = planned_image.as_ref().map_or_else(
@@ -206,9 +206,14 @@ fn flash_fw_inner(
                 .cloned()
                 .with_context(|| format!("fw `{name}` lists missing xdp `{xn}`"))?;
             if planned_image.is_some() {
+                let shares_program = fw.xdp.iter().any(|default| {
+                    g.profiles
+                        .xdp(default)
+                        .is_some_and(|default| default.program == x.program)
+                });
                 anyhow::ensure!(
-                    x.fw == name && x.slot == 0,
-                    "invalid EXB2 co-flash target {xn}"
+                    (x.fw == name || shares_program) && x.slot == 0,
+                    "invalid planned co-flash target {xn} for {name}"
                 );
             }
             linked.push(x);

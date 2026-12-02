@@ -3,7 +3,7 @@
 
 use crate::error::{MapUseError, XdpLeaseError, XdpReleaseError, XdpSwapError};
 use crate::map::{BPF_ANY, MAP_RT, MapIdx, MapRtGuard, MapType, dump};
-use crate::xdp::{QuiescePolicy, SwitchReport, XdpStatus, XDP_RT};
+use crate::xdp::{QuiescePolicy, SwitchReport, XDP_RT, XdpStatus};
 
 /// Map-domain failure for App clear/get/update.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -67,7 +67,9 @@ fn map_swap(err: XdpSwapError) -> AppXdpError {
     }
 }
 
-fn with_xdp<T>(body: impl FnOnce(&mut crate::xdp::XdpRt) -> Result<T, XdpSwapError>) -> Result<T, AppXdpError> {
+fn with_xdp<T>(
+    body: impl FnOnce(&mut crate::xdp::XdpRt) -> Result<T, XdpSwapError>,
+) -> Result<T, AppXdpError> {
     let xdp_lock = XDP_RT.try_get().ok_or(AppXdpError::NoRt)?;
     let mut xdp = xdp_lock.try_lock().map_err(|_| AppXdpError::Busy)?;
     body(&mut xdp).map_err(map_swap)
@@ -167,6 +169,20 @@ pub fn update_map(name: &str, key: &[u8], value: &[u8]) -> Result<(), AppMapErro
     if name == "lookup_timing" {
         let _ = key;
         return set_lookup_timing(value);
+    }
+    #[cfg(feature = "tx-copy-diagnostic")]
+    if name == "tx_ownership" {
+        let on = match (key, value) {
+            (b"0", b"0") => false,
+            (b"0", b"1") => true,
+            _ => return Err(AppMapError::InvalidValue),
+        };
+        let lock = XDP_RT.try_get().ok_or(AppMapError::NoRt)?;
+        let xdp = lock.try_lock().map_err(|_| AppMapError::Busy)?;
+        if xdp.leased() || !esp_radio::wifi::xdp::tx::set_copy_enabled(on) {
+            return Err(AppMapError::Busy);
+        }
+        return Ok(());
     }
     let (mut maps, idx) = lock_map(name)?;
     let ty = maps.get(idx)?.map_type();

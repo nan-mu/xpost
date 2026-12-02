@@ -11,11 +11,11 @@ Network attribution must qualify each planned Trace and DROP Metrics cell.
 
 ## Deployment preflight
 
-The Agent pins [libbpf-mcu v0.1.1](https://github.com/nan-mu/libbpf-mcu/releases/tag/v0.1.1) at `07a4ea9a81a7fedf7bef2d6ced8d7fcfcccfd113`.
-The independent inventory checked 36 deployments across 12 archives.
-The earlier 29-cell preflight checked 32 program/mode combinations and prepared 41 XDP ELF targets.
-The 41 targets include separate Metrics and Trace Firmware ELFs for the network programs.
-The phased endpoint checks only the deployments and HAL Firmware ELFs needed by the selected phase.
+The Agent uses [libbpf-mcu v0.1.3](https://github.com/nan-mu/libbpf-mcu/releases/tag/v0.1.3) at `917cceb77ec0016820a0b0092916873111004022`.
+The inventory checks 39 deployments across 13 archives.
+Full preflight checks 35 program and mode pairs and 44 target bindings.
+The bindings include separate Metrics and Trace Firmware ELFs for network programs.
+Medium preflight omits Case.
 The [v0.1.0 ledger](libbpf-mcu-v0.1.0.sha256) records the earlier release with zero deployments.
 
 Run `cargo build-hal-all` from `examples/exec_bench_hal` before preflight.
@@ -28,10 +28,10 @@ The phased preflight checks the linked Wi-Fi input marker before any device writ
 Run these checks from the repository root on the Mac.
 
 ```bash
-cargo run --manifest-path xpost-agent/Cargo.toml -- preflight
-cargo run --manifest-path xpost-agent/Cargo.toml -- preflight --inventory
-cargo run --manifest-path xpost-agent/Cargo.toml -- preflight --xdp just_tx
-cargo run --manifest-path xpost-agent/Cargo.toml -- preflight --xdp case_mark_idle
+cargo run --manifest-path xpost-agent/Cargo.toml --target aarch64-apple-darwin -- preflight --stage full
+cargo run --manifest-path xpost-agent/Cargo.toml --target aarch64-apple-darwin -- preflight --inventory
+cargo run --manifest-path xpost-agent/Cargo.toml --target aarch64-apple-darwin -- preflight --xdp just_tx
+cargo run --manifest-path xpost-agent/Cargo.toml --target aarch64-apple-darwin -- preflight --xdp case_mark_idle
 ```
 
 Preflight can fetch archives. It uses the Agent release cache.
@@ -41,13 +41,12 @@ The output separates the release SHA-256, prepared XDP ELF SHA-256, and image pa
 
 The network and case carriers declare 3584-byte slots.
 Exec has a 12288-byte SRAM slot and a 16384-byte cold storage capacity.
-The released JIT payloads for `log2`, `bsort`, and `strcmp` are 9300, 10264, and 9348 B.
-The published native images link at `0x40380200` and use helper `0x40380000`.
-The pinned case AOT payloads also match direct links at B (`0x40381000`).
-The Agent checks the payload SHA-256, empty map list, helper, and both 3584-byte slots before it prepares B.
-Preparation changes the target address and alias. It keeps the payload bytes.
-The case JIT and rBPF profiles remain available for independent diagnostics.
-Other native slot changes require equivalent evidence or relocation data.
+The v0.1.3 JIT payload for `matmul` is 11808 bytes.
+The Agent binds each image to the linked Firmware ELF.
+It uses the published fixup sites for native images.
+The rBPF payload retains its bytecode and map indexes.
+Case uses `case_swap` in slot A and the `case_mark_idle` alias in slot B.
+The alias uses the payload from `case_mark.7z`.
 
 ## Agent session
 
@@ -69,9 +68,9 @@ Use `all-preflight` to check full deployment and collector readiness from TR3000
 
 | Full phase | Modes | Cells | Planned attempts |
 | --- | --- | ---: | ---: |
-| One | HAL, AOT | 14 | 317 |
-| Two | JIT, rBPF, one separate AOT Case | 15 | 313 |
-| Total | Four modes | 29 | 630 |
+| One | HAL, AOT | 14 | 322 |
+| Two | JIT, rBPF, one separate AOT Case | 15 | 323 |
+| Total | Four modes | 29 | 645 |
 
 Each mode runs 13 target rates from 400 to 4000 pps for each network Metrics experiment.
 Each rate uses three repeats. Send for 30 seconds and observe for one second.
@@ -81,7 +80,7 @@ Disable `rx-gro-list` on that member during the campaign.
 On the bench TR3000, the DUT-facing member is `phy0-ap0`.
 For systems with ethtool, use `ethtool -K phy0-ap0 rx-gro-list off` and restore the prior setting after capture.
 The runner checks the feature before writes and around each Just TX capture.
-EXB2 uses five runs per workload and 100 validated batches per run.
+EXB2 uses five runs per workload and 100 qualified batches per run.
 Prepare both Case images before measuring the one A-to-B switch.
 Traffic and observation alone take 14,508 seconds. The full campaign has no one-hour limit.
 
@@ -93,9 +92,9 @@ Set `run = ["medium"]` for formal execution.
 
 | Phase | Modes | Metrics | Trace | Attempts |
 | --- | --- | ---: | ---: | ---: |
-| One | HAL, AOT | 8 | 6 | 74 |
-| Two | JIT, rBPF | 8 | 6 | 72 |
-| Total | Four modes | 16 | 12 | 146 |
+| One | HAL, AOT | 8 | 6 | 76 |
+| Two | JIT, rBPF | 8 | 6 | 76 |
+| Total | Four modes | 16 | 12 | 152 |
 
 Run `exec_bench`, `firewall`, `just_tx`, and `just_drop` in that order.
 Group Firmware ELFs by digest within each experiment.
@@ -104,7 +103,7 @@ Each phase uses 36 five-second network Metrics windows.
 Each phase uses one tagged Just TX and Just DROP Trace probe per mode.
 Firewall Trace uses one hit and one miss per mode.
 EXB2 measures two batches per workload.
-HAL has eight workloads. AOT, JIT, and rBPF each have seven.
+Each mode runs eight workloads.
 Resume checks the Firmware ELF digest for each HAL workload.
 Keep earlier C HAL attempts under their original campaign ID.
 Start a new campaign ID for the native Rust HAL baseline when the previous campaign used C HAL.
@@ -114,8 +113,8 @@ Set `medium_stage = "jit-rbpf"` for phase two.
 Set `medium_resume_id` to the same campaign UUID.
 Set `medium_resume_experiment` to retry one experiment in that phase.
 Preflight and reconciliation still cover all cells in the phase.
-The runner requires a compatible terminal record for every phase one attempt.
-The runner also requires valid Metrics in each phase one experiment and mode.
+The runner requires a compatible, qualified run for every phase one key.
+It checks the original campaign manifest before it resumes.
 The runner resumes with compatible qualified attempts from the selected phase.
 An explicit replacement analysis identifies its predecessor in `supersedes_analysis_id`.
 Both analyses must use the same raw evidence digest.
@@ -226,7 +225,7 @@ The standalone `exec_bench` selection uses EXB2.
 
 Configure and check the [experiment database](database.md) before collection.
 The runner checks Protocol V1 readiness before the first firmware write.
-When a Case write fails, the runner exports available evidence under `case-evidence/<run_id>`.
+When a Case write fails, read the temporary evidence directory printed for that run.
 Read the run with [medium_run.sql](../sql/medium_run.sql) and its `run_id` parameter.
 
 The read query selects the mode table for the run and returns the condition, config, result, and artifact identities.
@@ -241,6 +240,53 @@ Read each `XPOST_RESULT` line as an attempt ends.
 Query its run ID and update the English PR while independent attempts continue.
 On a database write failure, query the original run ID before attempting recovery.
 Preserve failed attempts. Give each retry its own run ID.
-Update PR #23 in English with the analysis, fixture scope, and retry evidence.
+Include the analysis, fixture scope, and retry evidence in the current PR.
 Use actual runs for the PR figures. Report missing and unqualified samples explicitly.
 Report total wall time, extra time for diagnosis and retries, and the four device action counts.
+
+## Paired controls and EXB2 input size
+
+Build the `firewall-metrics-lookup` and `just-tx-metrics-lookup` Firmware ELFs from their profiles.
+Set `run = ["network-diagnostics"]` in `profile.toml`.
+Run the formal upload script again.
+Record the diagnostics UUID printed by the runner.
+The runner pairs AOT lookup timing off and on at 400, 1400, and 4000 PPS for Firewall.
+Each Firewall run records the hit and miss histograms separately.
+At 1400 PPS, Just TX also compares lookup timing off and on.
+Just TX compares copy and zero-copy at 1400, 1600, 2000, and 2400 PPS.
+Each pair uses the same firmware, container, and queue configuration.
+The runner uses three pairs per condition and reverses the order in the second pair.
+Read diagnostic batches with [network-diagnostics.sql](../../analysis/medium/network-diagnostics.sql).
+The Just TX rows record the early and late RX releases, allocation failures, and queue depths.
+They also retain a clock probe from timer group 1 at nominal intervals of 100 and 2,000 microseconds.
+Compare the raw SYSTIMER ticks and the rounded ticks at each interval.
+
+After formal EXB2 collection, set `run = ["exec_bench"]` in `profile.toml`.
+Set `sampling = "scale"` in `config/exec_bench.toml`.
+Select all four modes.
+Leave the workload list empty.
+Run the upload script again.
+Record the new run IDs.
+Each size uses three independent runs, five batches per run, and three rounds per batch.
+The runner uses seed 1 and variant 0.
+The scale grid uses the ABI unit for each workload.
+The matrix grid uses orders 2, 4, and 8. The no-op grid uses n=0.
+Read the grid and the deterministic input generator in [exb2.rs](../common/src/exam/exb2.rs).
+
+Read the accepted campaign mapping with [full-keys.sql](../../analysis/medium/full-keys.sql).
+Read each standalone EXB2 suite with [standalone-exb2.sql](../../analysis/medium/standalone-exb2.sql).
+For XPOST Full, supply the sweep's UUID with `psql -v plan_id=<uuid>`.
+Read untrimmed EXB2 evidence with [exec-batches.sql](../../analysis/medium/exec-batches.sql).
+Retain failed run IDs for transport analysis.
+
+To resume an interrupted standalone XPOST Full plan, keep the original modes and select Full sampling.
+Set `resume_plan.id` and `resume_plan.original_revision` in `config/exec_bench.toml`.
+Keep `retry_run_ids` empty for this entry.
+Check that the previous runner stopped.
+Run the formal script with the `exec_bench` profile.
+The runner checks the saved manifest under the plan lock.
+It skips qualified keys and collects missing keys.
+An interrupted attempt with zero stored batches retains its original row and gains a linked retry.
+The resume rows preserve the original plan revision and the new runner revision.
+Check the recovery revision against the source before accepting a mixed-revision plan.
+Pass the original `revision` and the explicit `resume_revision` to `standalone-exb2.sql`.

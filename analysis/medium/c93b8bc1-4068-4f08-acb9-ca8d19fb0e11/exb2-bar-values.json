@@ -1,0 +1,450 @@
+[
+  {
+    "mode": "aot",
+    "workload": "bsort",
+    "mean_us_per_round": 4.644,
+    "sample_sd_us_per_round": 0.009831920802501722,
+    "run_means": {
+      "20fc8ad7-79ab-4322-b957-032758d5449f": 4.66,
+      "483b8802-c257-434a-b5a1-0b8e2d6edd7a": 4.64,
+      "ba40f682-4b06-4c80-8033-653c75d8faba": 4.633333333333334,
+      "0d9b4be9-a3ce-427f-9e9c-770360095997": 4.6433333333333335,
+      "04ffbe07-ae73-43de-b360-333fe1e6470d": 4.6433333333333335
+    },
+    "batches_per_run": 100
+  },
+  {
+    "mode": "aot",
+    "workload": "copy",
+    "mean_us_per_round": 1.8913333333333333,
+    "sample_sd_us_per_round": 0.014832396974191319,
+    "run_means": {
+      "15e02b47-c1c4-4ef4-9f48-53e9e28cb3aa": 1.8733333333333333,
+      "4714b6d5-ecc8-4e24-aa25-aa3fdecf24f7": 1.91,
+      "406d6362-d2ae-4892-8833-083cde269ed2": 1.88,
+      "ee116f65-1fbe-429c-9085-fd134f47eac4": 1.9,
+      "36984a65-2942-4151-a6d6-fcdea59b538f": 1.8933333333333333
+    },
+    "batches_per_run": 100
+  },
+  {
+    "mode": "aot",
+    "workload": "fletcher32",
+    "mean_us_per_round": 1.8826666666666667,
+    "sample_sd_us_per_round": 0.016055459438389673,
+    "run_means": {
+      "cd4a5e0c-35a4-4ab0-8c02-d17ee2673968": 1.89,
+      "d6fa6627-46f1-4a8d-b21b-cfacfe8e5656": 1.8833333333333333,
+      "793db181-dc98-45dd-8945-0297bd0546a3": 1.8766666666666667,
+      "d8926505-d53e-4f90-8b65-6393d3a43d49": 1.9033333333333333,
+      "9cc84bbb-9a63-483c-8d89-58008d5b02b8": 1.86
+    },
+    "batches_per_run": 100
+  },
+  {
+    "mode": "aot",
+    "workload": "log2",
+    "mean_us_per_round": 2.893333333333333,
+    "sample_sd_us_per_round": 0.009128709291752777,
+    "run_means": {
+      "365a78d9-e76b-4ab7-bb10-10596d5c986f": 2.8866666666666667,
+      "0fc145d1-6f47-402b-b435-1edd200ab076": 2.8966666666666665,
+      "75db341a-1d5f-48ee-aab7-82ab3a779909": 2.8833333333333333,
+      "28d21199-1a7f-4ade-9a89-9e638dccb75f": 2.9066666666666667,
+      "66d609c2-1367-4c69-8b57-659d7f2d8f80": 2.893333333333333
+    },
+    "batches_per_run": 100
+  },
+  {
+    "mode": "aot",
+    "workload": "matmul",
+    "mean_us_per_round": 4.982,
+    "sample_sd_us_per_round": 0.004472135954999352,
+    "run_means": {
+      "456a95b7-a2af-4631-914a-e0bcdf9da03c": 4.986666666666666,
+      "f9ef3dce-1f4f-4b2a-a7cf-0ccfbf05f3ae": 4.98,
+      "44e7c879-39dd-47f2-ae7c-594656a28f20": 4.976666666666667,
+      "49d6093f-3c58-452d-8d5b-c32dba7bede0": 4.986666666666666,
+      "f2ac039a-29aa-4e98-aa08-072273f5727c": 4.98
+    },
+    "batches_per_run": 100
+  },
+  {
+    "mode": "aot",
+    "workload": "noop",
+    "mean_us_per_round": 1.4046666666666665,
+    "sample_sd_us_per_round": 0.012156388352540346,
+    "run_means": {
+      "bcf8d04a-c8b7-4976-b8b0-c4f4e77bd60d": 1.42,
+      "50736990-3053-4271-8944-e88d61d6c61e": 1.39,
+      "18d0ec93-63f5-4933-a008-cdbc5a7e7485": 1.4133333333333333,
+      "27371d6d-41cd-42cc-b3e5-c80e2d25fd5d": 1.3966666666666665,
+      "21d55604-3689-4299-95c6-cc93266ced67": 1.4033333333333333
+    },
+    "batches_per_run": 100
+  },
+  {
+    "mode": "aot",
+    "workload": "prime",
+    "mean_us_per_round": 11.134,
+    "sample_sd_us_per_round": 0.017543596489254316,
+    "run_means": {
+      "e2c2fa46-57b5-42c7-9fcc-e5e34d8134bf": 11.143333333333333,
+      "fe950fdd-902a-42d7-9991-66c416d97b27": 11.133333333333333,
+      "7cbe03ac-c64e-4fb1-ac4a-e7704297b65e": 11.11,
+      "96b6d30f-8479-44ff-a71e-3256ca4f2553": 11.156666666666666,
+      "e804cbc8-26d1-45e3-b738-a44f0ced6716": 11.126666666666667
+    },
+    "batches_per_run": 100
+  },
+  {
+    "mode": "aot",
+    "workload": "strcmp",
+    "mean_us_per_round": 1.9153333333333333,
+    "sample_sd_us_per_round": 0.007673909622147592,
+    "run_means": {
+      "5864d106-271d-4b2f-80e5-961388fc38ff": 1.91,
+      "5544c6ff-44e6-4c9d-8b07-9661a9cc6ce7": 1.9266666666666667,
+      "7892d656-ce86-4c82-87e8-1c4c3fb54f62": 1.9166666666666667,
+      "1e0b86fe-b7f0-43b8-b072-6debbebc12d1": 1.9166666666666667,
+      "9282839e-543d-4ea9-afae-2540ee1289a7": 1.9066666666666667
+    },
+    "batches_per_run": 100
+  },
+  {
+    "mode": "hal",
+    "workload": "bsort",
+    "mean_us_per_round": 4.266,
+    "sample_sd_us_per_round": 0.13691846722289375,
+    "run_means": {
+      "5902cd94-15e6-40e7-96d4-93e7575884cd": 4.51,
+      "4abfeb82-9d57-43d0-8ae8-12f1c7bfa99c": 4.216666666666667,
+      "d6b8b324-b6a9-49fe-b278-2baa46b0b365": 4.216666666666667,
+      "b6d0a633-1cfc-43e0-bd1e-6d94b5d1177f": 4.19,
+      "0f7a7355-d834-4172-aa14-e5b410742c39": 4.196666666666666
+    },
+    "batches_per_run": 100
+  },
+  {
+    "mode": "hal",
+    "workload": "copy",
+    "mean_us_per_round": 1.1966666666666668,
+    "sample_sd_us_per_round": 0.0691214711777591,
+    "run_means": {
+      "e3772d0f-1abd-47d1-a06c-b11a3222fcec": 1.32,
+      "554f73e7-6a81-48fa-bf50-2e613d25e3f1": 1.1733333333333333,
+      "a324c1bb-52eb-42ed-ae7c-25d496fb460d": 1.1666666666666667,
+      "64487c55-d996-48d9-8636-c19d476a39ad": 1.16,
+      "f4cbb4f3-f40b-4a91-ad00-74c90e4e244f": 1.1633333333333333
+    },
+    "batches_per_run": 100
+  },
+  {
+    "mode": "hal",
+    "workload": "fletcher32",
+    "mean_us_per_round": 1.58,
+    "sample_sd_us_per_round": 0.07677528537520688,
+    "run_means": {
+      "5a19f207-b87a-4cca-ade1-e4185726acb7": 1.7166666666666668,
+      "ce9d471d-15ef-4e2d-b0af-4a8cb50d0b07": 1.5533333333333332,
+      "f57e9151-0654-4f99-ab7b-199c5c35224f": 1.5533333333333332,
+      "f07cfa65-cd20-442a-86d4-450dfb6ae1c3": 1.54,
+      "27bb3a82-7aeb-4bb4-9f22-d96ea670667d": 1.5366666666666666
+    },
+    "batches_per_run": 100
+  },
+  {
+    "mode": "hal",
+    "workload": "log2",
+    "mean_us_per_round": 2.6666666666666665,
+    "sample_sd_us_per_round": 0.07214953607304463,
+    "run_means": {
+      "bb2b5d59-25f8-43d7-a4b5-cffad85ece55": 2.7933333333333334,
+      "e8f8a8c3-6052-43d5-9148-c9c001e32968": 2.6333333333333333,
+      "8586c3fd-df93-4e3e-92ea-21ea0c5cfab0": 2.65,
+      "1b1c1c8a-5412-4c67-8a73-545aa150ecd3": 2.643333333333333,
+      "edfe297b-51d3-432a-8575-aaa649034926": 2.6133333333333333
+    },
+    "batches_per_run": 100
+  },
+  {
+    "mode": "hal",
+    "workload": "matmul",
+    "mean_us_per_round": 7.208666666666667,
+    "sample_sd_us_per_round": 0.5099487991727971,
+    "run_means": {
+      "1d3b16d8-4198-43cf-be4a-7ed52563a421": 6.296666666666667,
+      "4e2b5016-126e-48b1-9b47-657f72279569": 7.42,
+      "2ba119ab-ff30-4225-9874-87f8e066e86a": 7.443333333333333,
+      "22f30d7e-15b1-4c72-ac03-8d90a6cbc1dc": 7.433333333333334,
+      "bb14263c-727e-4f80-86e0-82ca63e40394": 7.45
+    },
+    "batches_per_run": 100
+  },
+  {
+    "mode": "hal",
+    "workload": "noop",
+    "mean_us_per_round": 0.7733333333333333,
+    "sample_sd_us_per_round": 0.06904105059069324,
+    "run_means": {
+      "e9b2da54-a417-4205-a54f-27bf69a1e435": 0.8966666666666666,
+      "b59c5437-3362-4e53-a28e-596900b9fd8e": 0.7466666666666667,
+      "2e8b88dd-a4ec-4890-a7b8-705d5ca098d9": 0.7433333333333333,
+      "82c44029-88a5-4fe8-8303-d4885706b480": 0.7366666666666667,
+      "7ece16d2-28eb-4a5e-89d8-4e73ce3b1bbd": 0.7433333333333333
+    },
+    "batches_per_run": 100
+  },
+  {
+    "mode": "hal",
+    "workload": "prime",
+    "mean_us_per_round": 3.142666666666667,
+    "sample_sd_us_per_round": 0.05653907203577603,
+    "run_means": {
+      "c8c2aa1d-095d-4c16-a01a-67abd0f3bd8c": 3.24,
+      "bcfd527c-0c48-4e5e-80c1-18c7f3592c9d": 3.1366666666666667,
+      "bb9fbf42-5a74-4d39-b21c-aa6fccd7411b": 3.106666666666667,
+      "7ac56083-12ae-4b52-9338-076c8ecf3535": 3.13,
+      "39dc70c1-4cc4-4647-8102-15930bc8c3a6": 3.1
+    },
+    "batches_per_run": 100
+  },
+  {
+    "mode": "hal",
+    "workload": "strcmp",
+    "mean_us_per_round": 4.446666666666666,
+    "sample_sd_us_per_round": 0.7195368880977077,
+    "run_means": {
+      "4dfe7a5e-7d6c-45b9-849d-31b08d108fd4": 4.183333333333334,
+      "e9318243-c03a-4d42-b087-6936968aa037": 3.8033333333333332,
+      "01a45352-a308-45fd-bc2c-775ad1400454": 5.196666666666666,
+      "0dd58651-8255-49ed-80c9-5f3a82e02d7a": 3.8133333333333335,
+      "ab0e016c-79e7-435e-b175-04aa93402af1": 5.236666666666666
+    },
+    "batches_per_run": 100
+  },
+  {
+    "mode": "jit",
+    "workload": "bsort",
+    "mean_us_per_round": 34.80266666666667,
+    "sample_sd_us_per_round": 0.012995725793080377,
+    "run_means": {
+      "4a7fc34e-a6e0-43aa-a1a5-bdb0738ef7e5": 34.78333333333333,
+      "bbd536a8-7f14-4df2-bcac-5b06f62594e6": 34.81,
+      "d3a0ef7f-d37f-49b1-ac35-1979405a21ad": 34.79666666666667,
+      "4ee224fc-f0d6-40db-abb9-a03130f82c39": 34.81666666666667,
+      "abd4d595-e962-497d-924d-292775fd4cd0": 34.806666666666665
+    },
+    "batches_per_run": 100
+  },
+  {
+    "mode": "jit",
+    "workload": "copy",
+    "mean_us_per_round": 7.716,
+    "sample_sd_us_per_round": 0.012560962454278115,
+    "run_means": {
+      "97dc2408-7dd4-4ab8-8284-040a8c241a77": 7.723333333333334,
+      "625136dc-5801-454c-baf0-94c64f79baaa": 7.73,
+      "27684950-ebf8-4a1f-af40-f466a89c8cf1": 7.713333333333334,
+      "c38deb5e-4991-42cc-af79-a978341c1caf": 7.696666666666666,
+      "fc1ad609-16e0-4f51-a8f6-94d1f5e65902": 7.716666666666667
+    },
+    "batches_per_run": 100
+  },
+  {
+    "mode": "jit",
+    "workload": "fletcher32",
+    "mean_us_per_round": 7.454,
+    "sample_sd_us_per_round": 0.013824294235551768,
+    "run_means": {
+      "87c57c66-a074-4b7f-aa0b-83f4bcbb9bdb": 7.443333333333333,
+      "64a4201a-2dd1-4786-b4ae-03ce9046afee": 7.45,
+      "3abde874-c92c-411d-ab9a-88043cc29166": 7.476666666666667,
+      "6305ad52-e0e5-426f-87cd-8e3cb8d36e57": 7.456666666666667,
+      "70442905-4052-48a0-bd89-24a071779c4e": 7.443333333333333
+    },
+    "batches_per_run": 100
+  },
+  {
+    "mode": "jit",
+    "workload": "log2",
+    "mean_us_per_round": 15.358666666666666,
+    "sample_sd_us_per_round": 0.007302967433401897,
+    "run_means": {
+      "9b2bc55d-084b-4b53-8c22-143c5859bce7": 15.37,
+      "c73fbbb7-4eb3-411b-8eea-be5b7f6c7525": 15.356666666666667,
+      "896ae009-b084-42a7-bb17-417a23e1f6b3": 15.356666666666667,
+      "271269c0-26c8-4ee2-a4f5-655f46d3afb4": 15.35,
+      "48a7513e-435b-4410-ad47-66cb488fd409": 15.36
+    },
+    "batches_per_run": 100
+  },
+  {
+    "mode": "jit",
+    "workload": "matmul",
+    "mean_us_per_round": 30.68466666666667,
+    "sample_sd_us_per_round": 0.004472135955000279,
+    "run_means": {
+      "7be79a16-3a16-4431-811a-548b63c19906": 30.686666666666667,
+      "7e19d04c-4bd0-4e17-956d-27c0bcf37ed6": 30.686666666666667,
+      "65b8c0de-c2d7-41d3-96f4-3cfefacb4698": 30.68,
+      "88b707c3-038d-4740-911c-83f3a1b7c0be": 30.68,
+      "d88a706f-d2bc-468e-9c90-2c8987d6cb29": 30.69
+    },
+    "batches_per_run": 100
+  },
+  {
+    "mode": "jit",
+    "workload": "noop",
+    "mean_us_per_round": 3.3633333333333333,
+    "sample_sd_us_per_round": 0.013123346456686289,
+    "run_means": {
+      "c119b54d-eb72-41d6-b876-929c23609cd0": 3.3833333333333333,
+      "c3d5abda-fc75-4c13-ac0f-6eb2d3d2b1b1": 3.35,
+      "a2b8f60c-9de1-4080-8bb5-a3ef46d912f7": 3.3633333333333333,
+      "b9db446a-2332-47a7-b009-97f6f63ca5d1": 3.3533333333333335,
+      "b6442d02-7938-4e15-9ad2-4417f83a363f": 3.3666666666666667
+    },
+    "batches_per_run": 100
+  },
+  {
+    "mode": "jit",
+    "workload": "prime",
+    "mean_us_per_round": 21.368666666666666,
+    "sample_sd_us_per_round": 0.005577733510228042,
+    "run_means": {
+      "a9516f01-4a39-4b79-a5be-132949cf72df": 21.373333333333335,
+      "f83341b9-781c-44e4-af83-61230e251bf6": 21.366666666666667,
+      "ca0fa27a-645a-4331-b468-1fb3f424cb9e": 21.37,
+      "89bd949e-5ca3-4891-903c-8edf8326bba2": 21.36,
+      "00462d1f-190b-4b13-915f-df5cd23b12c5": 21.373333333333335
+    },
+    "batches_per_run": 100
+  },
+  {
+    "mode": "jit",
+    "workload": "strcmp",
+    "mean_us_per_round": 11.970666666666666,
+    "sample_sd_us_per_round": 0.00983192080250136,
+    "run_means": {
+      "248a151e-0535-418e-9e51-960f3305cf0d": 11.966666666666667,
+      "9fc65c05-0ab4-44c7-be63-8ac7c8ac97dd": 11.96,
+      "e1de178c-ff7f-49f9-bb88-ad364df34b7a": 11.97,
+      "a471bce0-d3d4-4e28-88f0-74f09db40d45": 11.986666666666666,
+      "5297ebc2-212b-4b65-9502-20070b7f506c": 11.97
+    },
+    "batches_per_run": 100
+  },
+  {
+    "mode": "rbpf",
+    "workload": "bsort",
+    "mean_us_per_round": 789.274,
+    "sample_sd_us_per_round": 0.8463201390595905,
+    "run_means": {
+      "28e5845a-1551-455a-bba8-1f0826565b40": 788.9733333333334,
+      "623192b2-c5cd-4e78-9c23-d0febdb9e2fd": 790.4466666666667,
+      "f32e7f87-bcb1-466c-ad47-c13ed5c8ab04": 788.4333333333333,
+      "1c161c03-e2a0-4c38-968b-cb6d607cfbbb": 788.67,
+      "c6075d7c-07e6-40ea-87f6-7112a752cc7d": 789.8466666666667
+    },
+    "batches_per_run": 100
+  },
+  {
+    "mode": "rbpf",
+    "workload": "copy",
+    "mean_us_per_round": 235.33599999999998,
+    "sample_sd_us_per_round": 0.8595101964361888,
+    "run_means": {
+      "34c8a4ec-0a9c-4f0a-93d9-1c2d40c0c828": 235.01,
+      "2ad3070a-8701-4719-b89e-5fc0e1625ab3": 236.54666666666665,
+      "4345b9fa-e0c7-4844-b996-1295331bef69": 234.50333333333333,
+      "cff6752f-2003-42ff-b414-ba82b4ffa396": 234.72333333333333,
+      "0c98be3c-9d29-4283-91d4-37df05e81c70": 235.89666666666668
+    },
+    "batches_per_run": 100
+  },
+  {
+    "mode": "rbpf",
+    "workload": "fletcher32",
+    "mean_us_per_round": 232.09866666666667,
+    "sample_sd_us_per_round": 0.8540413729244367,
+    "run_means": {
+      "d3aa46aa-e94b-4f96-b5da-827e06e94a08": 231.77666666666667,
+      "5f957b01-5ff7-4244-89ef-f19f82a6c035": 233.29666666666665,
+      "d7a47933-65bf-4477-993a-86b34502b153": 231.27333333333334,
+      "4836f18a-e48f-43ca-b295-0836ced7c768": 231.48333333333332,
+      "3e87dfc6-24ca-4e5e-b3ee-7b3ff102bbfd": 232.66333333333333
+    },
+    "batches_per_run": 100
+  },
+  {
+    "mode": "rbpf",
+    "workload": "log2",
+    "mean_us_per_round": 432.5353333333333,
+    "sample_sd_us_per_round": 0.8431047120942552,
+    "run_means": {
+      "5350eac0-12c7-43f6-bfbd-2047659af5dc": 432.27,
+      "3af9ddcf-9c5e-46f9-8afd-05f16240a7a3": 433.70666666666665,
+      "dce7c8b8-6566-421e-9081-87e0a9ca8915": 431.69,
+      "e6d2f6b7-8b16-4847-b144-51564369883d": 431.92,
+      "967eedb4-ae42-4da0-a8e1-979930a41086": 433.09
+    },
+    "batches_per_run": 100
+  },
+  {
+    "mode": "rbpf",
+    "workload": "matmul",
+    "mean_us_per_round": 823.6753333333334,
+    "sample_sd_us_per_round": 0.8651159202994315,
+    "run_means": {
+      "3e70b83a-2e94-4d29-9d46-c19e09d5586a": 823.2633333333333,
+      "425e6812-14f5-4378-ba4d-bb06c92d985d": 824.8866666666667,
+      "77736a5a-8c68-47d1-9867-1aed6fa21d1f": 822.87,
+      "a7afd74c-6cab-4ca4-a5c2-c3b3c9f30fe1": 823.0833333333334,
+      "df8cd595-2d4b-4e70-90b4-d134d597da6a": 824.2733333333333
+    },
+    "batches_per_run": 100
+  },
+  {
+    "mode": "rbpf",
+    "workload": "noop",
+    "mean_us_per_round": 132.08666666666667,
+    "sample_sd_us_per_round": 0.8870519213163983,
+    "run_means": {
+      "ce0d73e8-b6f5-4bfb-8794-8aa004dd6e59": 131.58666666666667,
+      "b27bf609-52bd-446e-86bb-de67d0ebdc60": 133.35,
+      "83a0b4a3-f84d-4178-a592-8f3926f4c82d": 131.26,
+      "3c3477ee-451a-4416-9fa3-20856959dee8": 131.56333333333333,
+      "cae514db-4920-4fd2-be68-73114b45a572": 132.67333333333335
+    },
+    "batches_per_run": 100
+  },
+  {
+    "mode": "rbpf",
+    "workload": "prime",
+    "mean_us_per_round": 471.3473333333333,
+    "sample_sd_us_per_round": 1.3109144391098335,
+    "run_means": {
+      "6294cc8e-663e-4b26-9de3-00d13de99e9d": 470.41,
+      "332c7f85-0c54-4daa-a000-f45f70cff69d": 473.37333333333333,
+      "56349bcf-11bb-4a6c-ae97-b22c1c5fcdd2": 469.99,
+      "d227b128-877b-4dcc-bc06-87ed1ec1848f": 471.56,
+      "5e776369-ec7f-4c49-9030-5e5d1a7975b4": 471.4033333333333
+    },
+    "batches_per_run": 100
+  },
+  {
+    "mode": "rbpf",
+    "workload": "strcmp",
+    "mean_us_per_round": 279.16133333333335,
+    "sample_sd_us_per_round": 0.8725620003440664,
+    "run_means": {
+      "59a1bfe8-d4ee-4b59-b3be-f86227a0aa80": 278.71666666666664,
+      "846931f3-50a6-4d6f-88f5-eebf2120457f": 280.3833333333333,
+      "9ec90f97-48cf-423a-866e-124580a3c6a2": 278.36,
+      "abee9a91-69db-4764-a738-f754615d055a": 278.57666666666665,
+      "4d7512cd-5c76-4a33-a5ea-d1ec6abbe096": 279.77
+    },
+    "batches_per_run": 100
+  }
+]

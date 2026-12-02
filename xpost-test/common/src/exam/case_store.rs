@@ -10,7 +10,7 @@ use crate::db::protocol;
 use super::case_capture::{Evidence, POST, PPS, PRE, Packet};
 use super::case_trace::Trace;
 
-const RELEASE_COMMIT: &str = "07a4ea9a81a7fedf7bef2d6ced8d7fcfcccfd113";
+use super::medium::RELEASE_COMMIT;
 
 pub(super) struct Attempt {
     pub run: Uuid,
@@ -78,7 +78,10 @@ impl Attempt {
             .await?;
         }
         let capture = match &result.capture {
-            Some(data) => Some(self.capture(&tx, iface, data).await?),
+            Some(data) => {
+                self.sends(&tx, data).await?;
+                Some(self.capture(&tx, iface, data).await?)
+            }
             None => None,
         };
         if let Some(receipt) = &result.freeze_receipt {
@@ -125,7 +128,7 @@ impl Attempt {
         )
         .await?;
         tx.execute("INSERT INTO release.bench_analysis(analysis_id,run_id,algorithm_version,source_digest,qualified,issues)
-            VALUES($1,$2,'case-trace-v1',$3,$4,$5)",
+            VALUES($1,$2,'case-trace-v2',$3,$4,$5)",
             &[&Uuid::new_v4(), &self.run, &protocol::digest(&evidence), &result.qualified(), &issues]).await?;
         tx.commit().await?;
         Ok(())
@@ -142,6 +145,43 @@ impl Attempt {
         let id = protocol::create_artifact(tx, role, bytes, media, Some(meta)).await?;
         protocol::link_artifact(tx, self.run, role, id).await?;
         Ok(id)
+    }
+
+    async fn sends(&self, tx: &Transaction<'_>, data: &Evidence) -> Result<()> {
+        let rows = data
+            .sends
+            .iter()
+            .map(|send| {
+                json!({
+                    "seq": send.seq, "mono_ns": send.mono_ns.to_string(),
+                    "wall_ns": send.wall_ns.to_string(), "submitted": send.submitted,
+                    "payload": protocol::hex(&send.payload),
+                })
+            })
+            .collect::<Vec<_>>();
+        tx.execute("INSERT INTO release.bench_send_attempt
+            (run_id,seq,mono_ns,wall_ns,submitted,traffic_class,payload)
+            SELECT $1,r.seq,r.mono_ns::release.bench_u64,r.wall_ns::release.bench_u64,
+                r.submitted,'probe',decode(r.payload,'hex')
+            FROM jsonb_to_recordset($2) AS r(seq bigint,mono_ns text,wall_ns text,submitted bool,payload text)",
+            &[&self.run, &Value::Array(rows)]).await?;
+        if data.sends.iter().any(|send| send.error.is_some()) {
+            self.artifact(
+                tx,
+                "case_send_errors",
+                "application/json",
+                &serde_json::to_vec(
+                    &data
+                        .sends
+                        .iter()
+                        .filter(|send| send.error.is_some())
+                        .collect::<Vec<_>>(),
+                )?,
+                &json!({}),
+            )
+            .await?;
+        }
+        Ok(())
     }
 
     async fn capture(&self, tx: &Transaction<'_>, iface: &str, data: &Evidence) -> Result<Uuid> {
@@ -286,7 +326,23 @@ pub(super) struct Observation {
 
 impl Observation {
     pub fn qualified(&self) -> bool {
+        let Some(switch) = &self.switch else {
+            return false;
+        };
+        let (last_a, first_b, _) = self.transitions();
         self.issues.is_empty()
+            && self.boot.is_some()
+            && switch.command_ok
+            && switch.boot_unchanged
+            && self.trace_bytes.is_some()
+            && self.trace.as_ref().is_some_and(|trace| {
+                Some(trace.boot_id) == self.boot && trace.proves_publish(switch.generation_b)
+            })
+            && self.capture.as_ref().is_some_and(|capture| {
+                capture.loss_free() && capture.attributable(switch.begin_ns, switch.end_ns)
+            })
+            && last_a.is_some()
+            && first_b.is_some()
     }
 
     pub fn status(&self) -> &'static str {
@@ -302,13 +358,12 @@ impl Observation {
     pub fn preserve(&self, run: Uuid) -> Result<std::path::PathBuf> {
         use std::fs;
 
-        let root = std::path::Path::new("case-evidence");
-        fs::create_dir_all(root)?;
-        let path = root.join(run.to_string());
+        let path = std::env::temp_dir().join(format!("xpost-case-{run}"));
         fs::create_dir(&path)?;
         if let Some(capture) = &self.capture {
             fs::write(path.join("tcpdump.pcap"), &capture.pcap)?;
             fs::write(path.join("tcpdump.stderr"), &capture.stderr)?;
+            fs::write(path.join("sends.json"), serde_json::to_vec(&capture.sends)?)?;
         }
         if let Some(trace) = &self.trace_bytes {
             fs::write(path.join("dut-trace.bin"), trace)?;
@@ -401,6 +456,21 @@ mod tests {
         let result = Observation {
             boot: Some(123),
             capture: Some(Evidence {
+                sends: [(1, 5), (2, 105)]
+                    .into_iter()
+                    .map(|(seq, mono_ns)| {
+                        let mut payload = vec![0; 40];
+                        payload[..4].copy_from_slice(b"JTX1");
+                        super::super::case_capture::ProbeSend {
+                            seq,
+                            mono_ns,
+                            wall_ns: 1230 + mono_ns,
+                            submitted: true,
+                            error: None,
+                            payload,
+                        }
+                    })
+                    .collect(),
                 pcap: vec![1, 2, 3],
                 stderr: "0 packets dropped by kernel\n".into(),
                 hz: 1_000_000,
@@ -440,7 +510,16 @@ mod tests {
             preparation: vec!["fixture".into()],
             flash: None,
         };
+        assert!(!Observation::default().qualified());
+        let submitted = &result.capture.as_ref().unwrap().sends;
+        assert!(result.qualified());
         attempt.finish(&mut client, &result, "fixture").await?;
+        let sends = client.query("SELECT seq,payload FROM release.bench_send_attempt WHERE run_id=$1 AND submitted ORDER BY seq", &[&run]).await?;
+        assert_eq!(sends.len(), submitted.len());
+        for (row, send) in sends.iter().zip(submitted) {
+            assert_eq!(row.get::<_, i64>(0), send.seq);
+            assert_eq!(row.get::<_, Vec<u8>>(1), send.payload);
+        }
         let duplicate = attempt
             .finish(&mut client, &result, "fixture")
             .await

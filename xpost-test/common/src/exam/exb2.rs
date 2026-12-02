@@ -1,11 +1,11 @@
-//! Medium EXB2 inputs and independent expected responses from v0.1.1.
+//! EXB2 inputs and independent expected responses.
 //!
 //! One sample invokes the engine once with the whole 8258-byte buffer.
 //! Both the input and output digests include the scratch and padding.
 
 use serde_json::{Value, json};
 
-pub(super) const HAL_PROGRAMS: [&str; 8] = [
+pub(super) const PROGRAMS: [&str; 8] = [
     "noop",
     "prime",
     "log2",
@@ -15,12 +15,8 @@ pub(super) const HAL_PROGRAMS: [&str; 8] = [
     "strcmp",
     "matmul",
 ];
-pub(super) fn xdp_programs() -> &'static [&'static str] {
-    &HAL_PROGRAMS[..HAL_PROGRAMS.len() - 1]
-}
-
 pub(super) fn task(program: &str) -> usize {
-    HAL_PROGRAMS
+    PROGRAMS
         .iter()
         .position(|&name| name == program)
         .expect("planned EXB2 workload")
@@ -47,18 +43,30 @@ impl Sampling {
         runs: 5,
         samples: 100,
     };
+    pub(super) const SCALE: Self = Self {
+        runs: 3,
+        samples: 5,
+    };
+
+    pub(super) fn name(self) -> &'static str {
+        match self {
+            Self::MEDIUM => "medium",
+            Self::FULL => "full",
+            _ => "scale",
+        }
+    }
 }
 
-struct Vector {
+struct Vector<'a> {
     n: u32,
-    input: &'static [u8],
-    scratch: &'static [u8],
+    input: &'a [u8],
+    scratch: &'a [u8],
     result: [u32; 2],
     digest: u32,
 }
 
 // Byte-exact references from tests/exb2-host-vectors.md at Gitea b7af1ff.
-const VECTORS: [Vector; 8] = [
+const VECTORS: [Vector<'static>; 8] = [
     Vector {
         n: 0,
         input: &[],
@@ -117,7 +125,7 @@ const VECTORS: [Vector; 8] = [
     },
 ];
 
-fn buffers(task: usize, vector: &Vector) -> (Vec<u8>, Vec<u8>) {
+fn buffers(task: usize, vector: &Vector<'_>) -> (Vec<u8>, Vec<u8>) {
     let mut request = vec![0xcc; BUF];
     request[..HEADER].fill(0);
     request[..8].copy_from_slice(b"EXB2\x02\0\x40\0");
@@ -181,19 +189,139 @@ pub(super) fn request(task: usize) -> (u32, Vec<u8>, Vec<u8>) {
     (vector.n, input, expected)
 }
 
+pub(super) fn requests(program: &str, sampling: Sampling) -> Vec<(u32, Vec<u8>, Vec<u8>)> {
+    if sampling != Sampling::SCALE || program == "noop" {
+        return vec![request(task(program))];
+    }
+    let sizes = match program {
+        "prime" => [19, 64, 127],
+        "log2" => [4, 16, 64],
+        "copy" => [4, 64, 256],
+        "fletcher32" => [3, 31, 127],
+        "bsort" => [4, 12, 24],
+        "strcmp" => [4, 32, 128],
+        "matmul" => [2, 4, 8],
+        _ => unreachable!("unknown EXB2 workload"),
+    };
+    sizes
+        .into_iter()
+        .map(|size| scale_request(program, size))
+        .collect()
+}
+
+fn scale_request(program: &str, n: usize) -> (u32, Vec<u8>, Vec<u8>) {
+    let word_bytes = |words: &[u32]| {
+        words
+            .iter()
+            .flat_map(|word| word.to_le_bytes())
+            .collect::<Vec<_>>()
+    };
+    let bytes = |n| {
+        (0..n)
+            .map(|index| ((index * 41 + 17) % 251) as u8)
+            .collect::<Vec<_>>()
+    };
+    let (input, scratch, result) = match program {
+        "prime" => {
+            let primes = (2..=n)
+                .filter(|&p| (2..p).all(|factor| p % factor != 0))
+                .collect::<Vec<_>>();
+            (
+                vec![],
+                vec![],
+                [primes.len() as u32, *primes.last().unwrap() as u32],
+            )
+        }
+        "log2" => {
+            let words = (0..n as u32)
+                .map(|i| (i * 61 + 3).rotate_left(i % 7))
+                .collect::<Vec<_>>();
+            let (sum, hash) = words
+                .iter()
+                .enumerate()
+                .fold((0, 0u32), |(sum, hash), (i, word)| {
+                    let log = word.ilog2();
+                    (sum + log, hash.rotate_left(5) ^ (log + i as u32))
+                });
+            (word_bytes(&words), vec![], [sum, hash])
+        }
+        "copy" => (bytes(n), bytes(n), [n as u32, 0]),
+        "fletcher32" => {
+            let input = bytes(n);
+            let (low, high) = input.chunks(2).fold((0u64, 0u64), |(a, b), word| {
+                let next = a + u64::from(u16::from_le_bytes([word[0], *word.get(1).unwrap_or(&0)]));
+                (next, b + next)
+            });
+            let fold = |value| 1 + ((value - 1) % 65535) as u32;
+            (input, vec![], [(fold(high) << 16) | fold(low), 0])
+        }
+        "bsort" => {
+            let words = (1..=n as u32).rev().map(|i| i * 17).collect::<Vec<_>>();
+            let mut sorted = words.clone();
+            sorted.sort_unstable();
+            (
+                word_bytes(&words),
+                word_bytes(&sorted),
+                [sorted[0], sorted[n - 1]],
+            )
+        }
+        "strcmp" => {
+            let mut left = vec![b'a'; n];
+            let mut right = left.clone();
+            right[n - 1] = b'b';
+            left.push(0);
+            right.push(0);
+            left.extend(right);
+            (left, vec![], [u32::MAX, n as u32])
+        }
+        "matmul" => {
+            let left = (0..n * n)
+                .map(|i| ((i * 3 + 1) % 29) as u32)
+                .collect::<Vec<_>>();
+            let right = (0..n * n)
+                .map(|i| ((i * 7 + 5) % 31) as u32)
+                .collect::<Vec<_>>();
+            let output = (0..n * n)
+                .map(|i| {
+                    (0..n)
+                        .map(|k| left[i / n * n + k] * right[k * n + i % n])
+                        .sum::<u32>()
+                })
+                .collect::<Vec<_>>();
+            let result = [output[0], output[n * n - 1]];
+            let mut input = word_bytes(&left);
+            input.extend(word_bytes(&right));
+            (input, word_bytes(&output), result)
+        }
+        _ => unreachable!("unscalable EXB2 workload"),
+    };
+    let digest = (0..ROUNDS).fold(SEED ^ 0x811c9dc5, |digest, round| {
+        (digest.rotate_left(5) ^ result[0]).wrapping_add(result[1] ^ round ^ 0x9e3779b9)
+    });
+    let vector = Vector {
+        n: n as u32,
+        input: &input,
+        scratch: &scratch,
+        result,
+        digest,
+    };
+    let (request, expected) = buffers(task(program), &vector);
+    (vector.n, request, expected)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
     fn full_sampling_changes_identity_without_changing_workload_vectors() {
-        let medium = conditions(Sampling::MEDIUM, xdp_programs());
-        let full = conditions(Sampling::FULL, xdp_programs());
+        let medium = conditions(Sampling::MEDIUM, &PROGRAMS);
+        let full = conditions(Sampling::FULL, &PROGRAMS);
         assert_eq!(medium["batches_per_program"], 2);
         assert_eq!(full["batches_per_program"], 500);
         assert_eq!(medium["runs_per_program"], 2);
         assert_eq!(full["runs_per_program"], 5);
-        for task in 0..xdp_programs().len() {
+        for task in 0..PROGRAMS.len() {
             let mut full_input = full["workloads"][task].as_object().unwrap().clone();
             assert_eq!(
                 full_input.remove("sampling"),
@@ -228,5 +356,42 @@ mod tests {
             &[0x44, 0x20, 0x82, 0x3c, 0x44, 0x20, 0x82, 0x3c]
         );
         assert!(output[72..].iter().all(|&b| b == 0xcc));
+    }
+
+    #[test]
+    fn matmul_complete_response_matches_the_pinned_producer_fixture() {
+        let (_, _, expected) = request(task("matmul"));
+        assert_eq!(expected.len(), BUF);
+        // libbpf-mcu v0.1.3 tests/fixtures/exb2/matmul.expected.bin.
+        assert_eq!(
+            crate::db::protocol::digest(&expected),
+            "d120e10dd238fb672275debbc681d5fa145d2d188411ca1b219af2b19c002e60"
+        );
+        assert_eq!(
+            &expected[96..112],
+            &[19, 0, 0, 0, 22, 0, 0, 0, 43, 0, 0, 0, 50, 0, 0, 0]
+        );
+    }
+
+    #[test]
+    fn matrix_scale_requests_use_asymmetric_inputs_and_complete_scratch() {
+        let inputs = requests("matmul", Sampling::SCALE);
+        assert_eq!(inputs.iter().map(|v| v.0).collect::<Vec<_>>(), [2, 4, 8]);
+        let (n, request, expected) = &inputs[1];
+        let start = HEADER + 8 * (*n as usize).pow(2);
+        let end = start + 4 * (*n as usize).pow(2);
+        let output = expected[start..end]
+            .chunks_exact(4)
+            .map(|word| u32::from_le_bytes(word.try_into().unwrap()))
+            .collect::<Vec<_>>();
+        assert_eq!(
+            output,
+            [
+                493, 120, 274, 428, 1261, 480, 970, 1460, 376, 579, 999, 1419, 941, 330, 680, 1030
+            ]
+        );
+        assert_eq!(&expected[HEADER..start], &request[HEADER..start]);
+        assert_eq!(&expected[end..], &request[end..]);
+        assert!(!requests("noop", Sampling::SCALE).is_empty());
     }
 }

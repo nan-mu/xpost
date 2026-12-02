@@ -1,4 +1,4 @@
-//! Same-iface Tx for feature `xdp` (no copy on our side).
+//! Same-iface Tx for feature `xdp`. The normal path retains the RX buffer.
 //!
 //! - RX / XDP path ([`transmit`]): claim an RX-buffer token and push it onto a
 //!   lock-free ring, then signal [`TX_KICK`]. Never calls the Wi-Fi TX API —
@@ -19,6 +19,9 @@
 #![allow(missing_docs)]
 
 use core::ffi::c_void;
+
+#[cfg(feature = "xdp-tx-copy")]
+use alloc::alloc::{Layout, alloc, dealloc};
 
 use embassy_sync::blocking_mutex::raw::CriticalSectionRawMutex;
 use embassy_sync::signal::Signal;
@@ -80,6 +83,46 @@ static TSFLOW_ON: AtomicBool = AtomicBool::new(false);
 static TX_NEED_DONE: AtomicUsize = AtomicUsize::new(0);
 static INFLIGHT_CAP: AtomicUsize = AtomicUsize::new(DEFAULT_INFLIGHT_CAP);
 
+#[cfg(feature = "xdp-tx-copy")]
+static COPY_ENABLED: AtomicBool = AtomicBool::new(false);
+#[cfg(feature = "xdp-tx-copy")]
+static RX_RELEASED_EARLY: AtomicU32 = AtomicU32::new(0);
+#[cfg(feature = "xdp-tx-copy")]
+static RX_RELEASED_AT_RETIRE: AtomicU32 = AtomicU32::new(0);
+#[cfg(feature = "xdp-tx-copy")]
+static COPY_FREED: AtomicU32 = AtomicU32::new(0);
+#[cfg(feature = "xdp-tx-copy")]
+static COPY_ALLOC_FAIL: AtomicU32 = AtomicU32::new(0);
+
+/// Select the diagnostic path after the caller releases the XDP policy.
+#[cfg(feature = "xdp-tx-copy")]
+pub fn set_copy_enabled(on: bool) -> bool {
+    if pending_len() != 0
+        || in_flight() != 0
+        || TX_TOKENS
+            .iter()
+            .any(|token| token.state.load(Ordering::Acquire) != TX_TOKEN_SLOT_EMPTY)
+    {
+        return false;
+    }
+    COPY_ENABLED.store(on, Ordering::Release);
+    true
+}
+
+#[cfg(feature = "xdp-tx-copy")]
+pub fn ownership_counters() -> [u64; 8] {
+    [
+        u64::from(COPY_ENABLED.load(Ordering::Acquire)),
+        RX_RELEASED_EARLY.load(Ordering::Relaxed).into(),
+        RX_RELEASED_AT_RETIRE.load(Ordering::Relaxed).into(),
+        COPY_FREED.load(Ordering::Relaxed).into(),
+        COPY_ALLOC_FAIL.load(Ordering::Relaxed).into(),
+        pending_len() as u64,
+        in_flight() as u64,
+        INFLIGHT_CAP.load(Ordering::Acquire) as u64,
+    ]
+}
+
 #[repr(C)]
 struct RxBufferOwnership {
     state: AtomicUsize,
@@ -125,6 +168,23 @@ impl RxBufferOwnership {
         true
     }
 
+    #[cfg(feature = "xdp-tx-copy")]
+    fn copy_frame(&self, frame: &[u8]) -> bool {
+        let layout = Layout::from_size_align(frame.len(), 4).expect("valid Ethernet frame");
+        let copy = unsafe { alloc(layout) };
+        if copy.is_null() {
+            COPY_ALLOC_FAIL.fetch_add(1, Ordering::Relaxed);
+            return false;
+        }
+        // The token remains private to the RX callback until ring_push publishes it.
+        unsafe { core::ptr::copy_nonoverlapping(frame.as_ptr(), copy, frame.len()) };
+        self.data.store(copy, Ordering::Relaxed);
+        let eb = self.eb.swap(core::ptr::null_mut(), Ordering::Relaxed);
+        unsafe { include::esp_wifi_internal_free_rx_buffer(eb) };
+        RX_RELEASED_EARLY.fetch_add(1, Ordering::Relaxed);
+        true
+    }
+
     fn retain_tx(&self) {
         if self.state.load(Ordering::Acquire) != TX_TOKEN_SLOT_OWNED {
             return;
@@ -156,6 +216,17 @@ impl RxBufferOwnership {
         let eb = self.eb.swap(core::ptr::null_mut(), Ordering::AcqRel);
         if !eb.is_null() {
             unsafe { include::esp_wifi_internal_free_rx_buffer(eb) };
+            #[cfg(feature = "xdp-tx-copy")]
+            RX_RELEASED_AT_RETIRE.fetch_add(1, Ordering::Relaxed);
+        }
+        #[cfg(feature = "xdp-tx-copy")]
+        if eb.is_null() {
+            let data = self.data.load(Ordering::Relaxed);
+            let len = self.len.load(Ordering::Relaxed);
+            // Only copy_frame() clears eb. It initializes data and len before handoff.
+            let layout = Layout::from_size_align(len, 4).expect("valid TX copy layout");
+            unsafe { dealloc(data, layout) };
+            COPY_FREED.fetch_add(1, Ordering::Relaxed);
         }
         self.state.store(TX_TOKEN_SLOT_EMPTY, Ordering::Release);
     }
@@ -208,6 +279,11 @@ pub(crate) fn transmit(ifx: u32, window: &mut [u8], eb: *mut c_void) -> TxOutcom
         super::free_rx_buffer(eb);
         return TxOutcome::FailToken;
     };
+    #[cfg(feature = "xdp-tx-copy")]
+    if COPY_ENABLED.load(Ordering::Acquire) && !token.copy_frame(window) {
+        token.release();
+        return TxOutcome::FailToken;
+    }
     if TSFLOW_ON.load(Ordering::Relaxed) {
         token.t_enq_us.store(now_us(), Ordering::Relaxed);
     }

@@ -11,7 +11,6 @@ pub use xdp::{
 
 use std::path::PathBuf;
 use std::sync::Arc;
-use std::time::SystemTime;
 
 use futures::FutureExt;
 use futures::executor::block_on;
@@ -180,7 +179,7 @@ fn run_op(
         let mut rec = record.lock();
         FlashEvent::Begin(op.clone()).write_to(&mut rec);
     }
-    record.mark_init_after(SystemTime::now());
+    record.mark_init_after();
     let table = || target.map_or_else(|| cfg.xdp_table(), Ok);
     let partition = if target.is_some() {
         DEFAULT_XDP_PARTITION
@@ -234,7 +233,7 @@ fn run_op(
                 | FlashOp::Attest { .. }
         )
     {
-        record.mark_init_after(SystemTime::now());
+        record.mark_init_after();
         port.interrupt().clear();
         if let Ok(session) = port.open_uart(Arc::clone(record)) {
             std::thread::sleep(POST_FLASH_INIT_CAPTURE);

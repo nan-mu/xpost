@@ -289,3 +289,37 @@ Cite the applicable run IDs.
 Use a shared timing boundary for speedup calculations.
 
 Reason. The review found that HAL includes validation and response publication. XPOST measures the engine call. The maintainer chose to report the existing measurements.
+
+
+## 2026-11-30 Full release rerun
+
+Use libbpf-mcu v0.1.3 for every new XPOST collection in this campaign.
+Run all eight EXB2 workloads in HAL, AOT, JIT, and rBPF.
+Require 645 qualified keys across the 29 formal cells.
+Use separate campaign IDs for Medium and Full.
+Keep the original identities and results of earlier campaigns.
+
+Extend the known seven-workload constraints without replacing tables or rows.
+This rule overrides general table reconciliation for the new collection.
+Keep preflight and resume read-only.
+
+Reason. The maintainer commissioned fresh results from one producer release in `mcp/xpost:pr48`.
+The earlier v0.1.1, v0.1.2, seven-workload, and 630-attempt selections describe historical runs.
+
+## 2026-12-01 PR 48 experiment validation
+
+Skip the remaining disposable-database table recovery tests.
+Use new experiment IDs for the real rerun.
+Validate the persisted results of each experiment.
+
+Reason. The maintainer chose to proceed with experiment validation.
+
+## 2026-12-02 Resume the interrupted XPOST Full plan
+
+Keep the original standalone XPOST Full plan and its 77 qualified runs.
+Collect the 43 missing keys with the recovery entry.
+Retain the interrupted attempt and link the retry.
+Record the original runner and the recovery runner.
+Keep the input, Firmware ELF, deployment, and measurement boundaries fixed.
+
+Reason. The experiment database restarted during collection. The maintainer chose plan recovery.
