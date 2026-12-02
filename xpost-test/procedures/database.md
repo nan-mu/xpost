@@ -38,16 +38,16 @@ It manages Protocol V1 objects in the `release` schema.
 The schema contains 12 shared `bench_` tables and 30 tables per mode.
 For example, `release.bench_run` tracks attempts and `release.hal_exec_batch` holds HAL batches.
 
-A new `all`, `medium`, or `exec_bench` run compares each managed table with [protocol_v1.sql](../sql/protocol_v1.sql).
-The comparison checks column names, types, order, and nullability.
-The runner creates missing tables and keeps compatible tables and their records.
-**It drops each table with incompatible columns and removes that table's data before it recreates the table.**
-The runner leaves unmanaged tables in place.
+A new `all`, `medium`, or standalone EXB2 collection uses append-only preparation.
+The runner initializes an empty `release` schema from [protocol_v1.sql](../sql/protocol_v1.sql).
+For an existing schema, it checks the managed tables before collection.
+Missing tables or incompatible columns stop collection.
 
-One transaction applies the changes.
-The runner restores affected Protocol V1 foreign keys on retained tables.
-The transaction rolls back if retained rows reference removed records or if a dependency prevents the change.
-Resolve the reported conflict before you start another collection.
+The AOT, JIT, and rBPF EXB2 configuration tables have a workload CHECK constraint.
+New collection can add `matmul` to the recognized seven-workload constraint.
+This operation retains the table and its rows.
+Other incompatible workload constraints stop collection and identify the affected table.
+Preparation runs in one transaction.
 
 New collection takes the exclusive schema lock during preparation.
 Collection and resume hold shared locks. An active run prevents schema changes by another runner.
