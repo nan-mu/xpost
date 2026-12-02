@@ -1,4 +1,10 @@
 # Rebuild after changing the experiment or phase.
-run = ["exec_bench"]
+run = ["dev"]
 # medium_resume_id = "<original campaign UUID>"
 # medium_resume_experiment = "just_drop"
+
+# Remove this section to select the HAL network smoke tests.
+[dev]
+workload = "hal-strcmp"
+runs = 1
+batches = 1

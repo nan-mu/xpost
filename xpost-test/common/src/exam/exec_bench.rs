@@ -20,7 +20,10 @@ use crate::db::{Collection, Database, metrics, protocol};
 use super::exb2::{self, BUF, ROUNDS, SEED, Sampling};
 use super::medium::{Actions, RELEASE_COMMIT, Resume};
 
+mod dev;
 mod standalone;
+
+pub(crate) use dev::run_dev_exb2;
 
 pub(super) use standalone::Device as ExecDevice;
 
