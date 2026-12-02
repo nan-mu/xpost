@@ -63,6 +63,8 @@ The original bytes came from a read-only SELECT on `release.bench_run_artifact` 
 The old offline Firewall replay counted a foreign observed token as legal delivery.
 The new fixture failed on the old replay because it accepted the token.
 The fixture passed after the replay began matching submitted legal tokens.
+The replay selects the token encoding from the archived network plan.
+The 72 Medium loads and 48 paired diagnostics also match their archived summaries.
 All archived per-run values remain equal.
 The 224 group SD differences are final-bit floating-point differences, with maximum relative difference about 2.2 × 10⁻¹⁶.
 
@@ -74,6 +76,9 @@ Full HAL has 36 uniquely slowest first batches out of 40 runs.
 Removing first batches increases the run-level SD for fixed HAL strcmp and matmul.
 The 2 × 2 scale HAL minus AOT gap falls from 6.844 to 2.139 µs per round.
 The remaining gap, the larger-order reversal, and the DEV boot and timing limits appear in the report.
+The DEV replay checks each run's expected batch count.
+A fixture with the last batch removed passed before that check and fails with it.
+The intact records reproduce the committed timing table.
 
 ## Commands and outcomes
 

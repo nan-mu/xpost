@@ -236,6 +236,7 @@ def replay_timing(archive, admitted, dev_dir):
     for run in json_lines(dev_dir / "runs.jsonl.gz"):
         batches = sorted(run["batches"], key=lambda b: b["sample_index"])
         require(run["mode"] == "hal" and run["workload"] == "strcmp" and run["complete"]
+                and len(batches) == run["expected_batches"]
                 and run["tick_hz"] == 1_000_000 and run["tick_bits"] == 64 and run["rounds"] == 3
                 and all(b["golden_match"] and b["output_bytes"] == 8258
                         and b["output_sha256"] == run["golden_sha256"]

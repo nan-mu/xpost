@@ -13,7 +13,7 @@ class FirewallReplayTest(unittest.TestCase):
             "experiment": "firewall",
             "send_elapsed_ns": 1_000_000_000,
             "sends": [(10, 0, 0, True, "legal"), (11, 0, 0, True, "illegal")],
-            "condition": {"blacklist": [hit]},
+            "condition": {"medium_identity": {"input": {"firewall_hit": hit}, "volume": "all"}},
             "observation": {
                 "before_blacklist": {hit: 0},
                 "after_blacklist": {hit: 1},
@@ -24,3 +24,7 @@ class FirewallReplayTest(unittest.TestCase):
         row["observation"]["firewall_tokens"] = [3]
         with self.assertRaisesRegex(ValueError, "does not match submitted legal probes"):
             derive(row)
+        # Paired diagnostics use the Medium token sequence.
+        row["condition"] = {"blacklist": [hit]}
+        row["observation"]["firewall_tokens"] = [10]
+        self.assertEqual(derive(row)["matched_legal"], 1)

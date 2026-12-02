@@ -110,11 +110,16 @@ def derive(row):
         hit = delta.pop(hit_ip)
         legal = sum(s[4] == "legal" for s in sends.values())
         illegal = sum(s[4] == "illegal" for s in sends.values())
-        # Match the runner's legal token generator. A foreign observation
-        # cannot qualify as delivery merely because it is unique.
-        salt = int.from_bytes(UUID(row["run_id"]).bytes[:8], "little") % 32_767
-        legal_tokens = {(salt + s[0] // 10) % 32_767 + 1 for s in sends.values()
-                        if s[4] == "legal"}
+        # Match the generator selected by the runner's network plan. Full
+        # reserves separate token ranges for legal and illegal probes.
+        seed = int.from_bytes(UUID(row["run_id"]).bytes[:8], "little")
+        legal_sequences = [send[0] for send in sends.values() if send[4] == "legal"]
+        if condition.get("medium_identity", {}).get("volume") == "all":
+            salt = seed % 32_767
+            legal_tokens = {(salt + seq // 10) % 32_767 + 1 for seq in legal_sequences}
+        else:
+            salt = seed & 0xffff
+            legal_tokens = {(salt + seq - 1) % 65_535 + 1 for seq in legal_sequences}
         observed = set(observation["firewall_tokens"])
         require(len(legal_tokens) == legal and observed <= legal_tokens,
                 f"Firewall token does not match submitted legal probes in {row['run_id']}")
