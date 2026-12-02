@@ -1590,6 +1590,102 @@ mod tests {
         Ok(())
     }
 
+    #[tokio::test]
+    #[ignore = "requires an empty release schema in a disposable exb2_length_fixture database"]
+    async fn exb2_length_contract_rejects_short_responses_before_collection() -> Result<()> {
+        let settings = Database::load_fixture()?;
+        let mut raw = settings.connect().await?;
+        let name: String = raw
+            .query_one("SELECT current_database()::text", &[])
+            .await?
+            .get(0);
+        ensure!(
+            name.starts_with("exb2_length_fixture"),
+            "use a disposable EXB2 length fixture"
+        );
+        let prepared = settings.prepare_append_only().await?;
+        let modes = [Mode::Hal, Mode::Aot, Mode::Jit, Mode::Rbpf];
+        for mode in modes {
+            roundtrip(
+                &prepared,
+                &mut raw,
+                fixture_sample(mode, Sampling::MEDIUM),
+                false,
+            )
+            .await?;
+        }
+        drop(prepared);
+        drop(settings.preflight().await?);
+        drop(settings.resume().await?);
+
+        for mode in modes {
+            let table = format!("{}_exec_batch", mode.as_str());
+            let query = format!(
+                "SELECT run_id, input_bytes, expected_bytes, actual_bytes, qualified FROM release.{table}"
+            );
+            let original = raw.query_one(&query, &[]).await?;
+            let run: Uuid = original.get(0);
+            let fields: Vec<Vec<u8>> = (1..=3).map(|index| original.get(index)).collect();
+            for column in ["actual_bytes", "input_bytes", "expected_bytes"] {
+                let name = format!("{table}_{column}_check");
+                // Change one comparator. The qualified row satisfies both definitions.
+                raw.batch_execute(&format!(
+                    "ALTER TABLE release.{table}
+                     DROP CONSTRAINT {name},
+                     ADD CONSTRAINT {name} CHECK (octet_length({column}) <= 8258)"
+                ))
+                .await?;
+                assert_rejects_length_check(&settings, &table, column).await;
+                let row = raw.query_one(&query, &[]).await?;
+                assert_eq!(row.get::<_, Uuid>(0), run);
+                for (index, bytes) in fields.iter().enumerate() {
+                    assert_eq!(&row.get::<_, Vec<u8>>(index + 1), bytes);
+                }
+                assert!(row.get::<_, bool>(4));
+                let definition: String = raw
+                    .query_one(
+                        "SELECT pg_get_constraintdef(oid) FROM pg_constraint
+                     WHERE conrelid=$1::text::regclass AND conname=$2",
+                        &[&format!("release.{table}"), &name],
+                    )
+                    .await?
+                    .get(0);
+                assert!(definition.contains(&format!("octet_length({column}) <= 8258")));
+                raw.batch_execute(&format!(
+                    "ALTER TABLE release.{table}
+                     DROP CONSTRAINT {name},
+                     ADD CONSTRAINT {name} CHECK (octet_length({column}) = 8258)"
+                ))
+                .await?;
+            }
+        }
+        drop(settings.prepare_append_only().await?);
+        drop(settings.preflight().await?);
+        drop(settings.resume().await?);
+        Ok(())
+    }
+
+    async fn assert_rejects_length_check(settings: &Database, table: &str, column: &str) {
+        for (entry, result) in [
+            ("new collection", settings.prepare_append_only().await),
+            ("preflight", settings.preflight().await),
+            ("resume", settings.resume().await),
+        ] {
+            let error = result
+                .err()
+                .unwrap_or_else(|| panic!("{entry} accepted {table}.{column}"));
+            let message = format!("{error:#}");
+            assert!(
+                message.contains(&format!("release.{table}: missing or incompatible validated CHECK (octet_length({column}) = 8258)")),
+                "{entry}: {message}"
+            );
+            assert!(
+                message.contains("Collect fresh measurements for affected experiments"),
+                "{entry}: {message}"
+            );
+        }
+    }
+
     async fn roundtrip(
         database: &Collection<'_>,
         client: &mut Client,

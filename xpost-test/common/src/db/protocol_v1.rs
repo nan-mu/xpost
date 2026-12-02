@@ -2,7 +2,7 @@
 
 use super::{
     catalog,
-    ddl::{Ddl, XPOST_EXEC_CONFIGS, workload_values},
+    ddl::{ByteLength, Ddl, XPOST_EXEC_CONFIGS, workload_values},
 };
 use anyhow::{Context, Result, bail, ensure};
 use std::collections::BTreeSet;
@@ -149,8 +149,8 @@ fn integrity_problems(
         }
     }
 
-    // Check for validated constraints on the required column sets. PostgreSQL
-    // rewrites CHECK expressions, so this check does not compare formula text.
+    // Length checks protect the stored measurement bytes. Match their
+    // predicates as well as the required column sets.
     let mut checks: Vec<_> = table
         .objects
         .iter()
@@ -160,16 +160,22 @@ fn integrity_problems(
                 && !object.definition.ends_with(" NOT ENFORCED")
         })
         .collect();
-    for columns in &expected.checks {
-        if let Some(index) = checks
-            .iter()
-            .position(|object| object.check_columns == *columns)
-        {
+    for check in &expected.checks {
+        if let Some(index) = checks.iter().position(|object| {
+            object.check_columns == check.columns
+                && check.byte_length.as_ref().is_none_or(|expected| {
+                    ByteLength::parse(&object.definition).as_ref() == Some(expected)
+                })
+        }) {
             checks.swap_remove(index);
+        } else if let Some(length) = &check.byte_length {
+            problems.push(format!(
+                "release.{name}: missing or incompatible validated CHECK ({length}). {RECOLLECT}"
+            ));
         } else {
             problems.push(format!(
                 "release.{name}: missing validated CHECK on ({})",
-                columns.join(", ")
+                check.columns.join(", ")
             ));
         }
     }

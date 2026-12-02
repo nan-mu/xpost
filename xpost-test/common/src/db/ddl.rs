@@ -28,9 +28,60 @@ pub(super) struct TableDefinition {
     pub columns: Vec<Column>,
     pub primary_key: Vec<String>,
     pub foreign_keys: Vec<ForeignKey>,
-    pub checks: Vec<Vec<String>>,
+    pub checks: Vec<RequiredCheck>,
     pub workload_allowlist: BTreeSet<String>,
     pub write_trigger: Option<String>,
+}
+
+pub(super) struct RequiredCheck {
+    pub columns: Vec<String>,
+    pub byte_length: Option<ByteLength>,
+}
+
+#[derive(PartialEq, Eq)]
+pub(super) struct ByteLength {
+    column: String,
+    length: String,
+}
+
+impl ByteLength {
+    pub fn parse(check: &str) -> Option<Self> {
+        // PostgreSQL adds parentheses when deparsing a CHECK. Both operands
+        // here are atoms: octet_length(column), and a column or integer.
+        let compact: String = check.chars().filter(|c| !c.is_ascii_whitespace()).collect();
+        let (left, right) = compact.strip_prefix("CHECK")?.split_once('=')?;
+        let atom = |value: &str| value.trim_matches(['(', ')']).to_owned();
+        let left = atom(left);
+        let right = atom(right);
+        let length_of = |value: &str| {
+            value
+                .strip_prefix("pg_catalog.")
+                .unwrap_or(value)
+                .strip_prefix("octet_length(")
+                .filter(|column| identifier(column))
+                .map(str::to_owned)
+        };
+        let (column, length) = if let Some(column) = length_of(&left) {
+            (column, right)
+        } else {
+            (length_of(&right)?, left)
+        };
+        (identifier(&length) || !length.is_empty() && length.bytes().all(|c| c.is_ascii_digit()))
+            .then_some(Self { column, length })
+    }
+}
+
+impl std::fmt::Display for ByteLength {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "octet_length({}) = {}", self.column, self.length)
+    }
+}
+
+fn identifier(value: &str) -> bool {
+    value.starts_with(|ch: char| ch.is_ascii_lowercase() || ch == '_')
+        && value
+            .bytes()
+            .all(|ch| ch.is_ascii_lowercase() || ch.is_ascii_digit() || ch == b'_')
 }
 
 pub(super) struct ForeignKey {
@@ -104,7 +155,9 @@ impl Ddl {
                 let table = tables
                     .get_mut(name)
                     .context("find altered Protocol V1 table")?;
-                table.checks.push(check_columns(check, &table.columns));
+                table
+                    .checks
+                    .push(required_check(check.trim_end_matches(';'), &table.columns)?);
             }
             if let Some(trigger) = sql.strip_prefix("CREATE TRIGGER ") {
                 let (_, clause) = trigger
@@ -247,15 +300,15 @@ fn table_definition(name: &str, sql: &str) -> Result<TableDefinition> {
         let Some((prefix, expression)) = item.split_once("CHECK") else {
             continue;
         };
-        let columns = check_columns(expression, &table.columns);
-        if exec_config && columns == ["workload"] {
+        let check = required_check(expression, &table.columns)?;
+        if exec_config && check.columns == ["workload"] {
             table.workload_allowlist = workload_values(&item[prefix.len()..])
                 .context("parse EXB2 workload CHECK in Protocol V1 DDL")?
                 .into_iter()
                 .map(str::to_owned)
                 .collect();
         }
-        table.checks.push(columns);
+        table.checks.push(check);
     }
     ensure!(
         !exec_config || !table.workload_allowlist.is_empty(),
@@ -264,7 +317,7 @@ fn table_definition(name: &str, sql: &str) -> Result<TableDefinition> {
     Ok(table)
 }
 
-fn check_columns(check: &str, columns: &[Column]) -> Vec<String> {
+fn required_check(check: &str, columns: &[Column]) -> Result<RequiredCheck> {
     let identifiers: Vec<_> = check
         .split('\'')
         .step_by(2)
@@ -276,7 +329,15 @@ fn check_columns(check: &str, columns: &[Column]) -> Vec<String> {
         .map(|column| column.name.clone())
         .collect();
     names.sort_unstable();
-    names
+    let byte_length = ByteLength::parse(&format!("CHECK{check}"));
+    ensure!(
+        !identifiers.contains(&"octet_length") || byte_length.is_some(),
+        "unsupported Protocol V1 byte-length predicate {check}"
+    );
+    Ok(RequiredCheck {
+        columns: names,
+        byte_length,
+    })
 }
 
 // The canonical DDL uses single-quoted string literals and line comments.

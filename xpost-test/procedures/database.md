@@ -84,6 +84,8 @@ Grant `UPDATE` on `release.bench_run` and `EXECUTE` on `release.bench_valid_boun
 The `db-preflight` selection reports the database name, role, and permissions on `release`.
 Preflight checks the columns and required privileges on all 132 tables.
 It also checks primary keys, foreign keys, and the column groups that CHECK constraints cover.
+For byte lengths, it checks the equality predicates from the Protocol V1 definition.
+The predicates include the EXB2 request, golden response, and recorded response in each mode.
 These constraints must also cover rows already in the table.
 New collection, preflight, and resume reject unexpected active write triggers on managed tables.
 Resolve the reported constraint or trigger before collecting data.
