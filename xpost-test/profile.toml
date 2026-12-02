@@ -6,5 +6,5 @@ run = ["dev"]
 # Remove this section to select the HAL network smoke tests.
 [dev]
 workload = "hal-strcmp"
-runs = 1
-batches = 1
+runs = 5
+batches = 24
