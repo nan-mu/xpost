@@ -1,0 +1,14 @@
+{
+  "batches": 100,
+  "boot_id": 3241620430,
+  "expected_sha256": "d120e10dd238fb672275debbc681d5fa145d2d188411ca1b219af2b19c002e60",
+  "input_sha256": "916a25977ef33bbfff09996ecea0bff3898301d789af3ce229cafbab8de3840a",
+  "plan_id": "acbe3637-645e-4dd8-9887-3ddc50c96237",
+  "repeat": 3,
+  "resume_from_revision": "ee3a72f5691595ed754d4942b2c6869d0e294dc9",
+  "retry_of": "007eec5b-b735-48f8-96e6-3e7a10e98540",
+  "revision": "0f56973fe7aaa6a582f241973f16c684098cc149",
+  "rounds": 300,
+  "run_id": "470ebd7a-3ea6-487f-b591-ea276386565a",
+  "us_per_round": 30.69
+}

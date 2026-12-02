@@ -1,0 +1,16 @@
+[
+  {
+    "mode": "hal",
+    "run_id": "27ea0330-c7f9-45b6-a7c5-7871977b1627",
+    "sample_index": 0,
+    "sha256": "d120e10dd238fb672275debbc681d5fa145d2d188411ca1b219af2b19c002e60",
+    "size": 8258
+  },
+  {
+    "mode": "aot",
+    "run_id": "dd2fe037-6d6e-47a5-b826-2d6c5f48cf4c",
+    "sample_index": 99,
+    "sha256": "d120e10dd238fb672275debbc681d5fa145d2d188411ca1b219af2b19c002e60",
+    "size": 8258
+  }
+]

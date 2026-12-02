@@ -1,0 +1,218 @@
+[
+  {
+    "blocked_hit_delta": 0,
+    "boot_id": 3642072495,
+    "experiment": "firewall",
+    "firmware_export_sha256": "d9986676b23b6a751c17440831a5742c918d3a8154960119ad764e55da431b84",
+    "helper_calls": [],
+    "matched_legal": 1,
+    "mode": "hal",
+    "off_target_blacklist_hits": 0,
+    "probe": "miss",
+    "run_id": "0c7c1ff7-10c4-4fd5-88ad-21a6fe3f2bd8",
+    "sent_illegal": 0,
+    "sent_legal": 1,
+    "submitted": 1,
+    "trace_events": 2,
+    "variant": "trace"
+  },
+  {
+    "blocked_hit_delta": 0,
+    "boot_id": 3120662685,
+    "experiment": "firewall",
+    "firmware_export_sha256": "3a82cc355983ea22d388c48cf6014c39290446bff1dac73d3893803310a904f4",
+    "helper_calls": [
+      {
+        "begin_tick": 8178725,
+        "end_tick": 8178840,
+        "id": 1,
+        "us": 115.0
+      }
+    ],
+    "matched_legal": 1,
+    "mode": "aot",
+    "off_target_blacklist_hits": 0,
+    "probe": "miss",
+    "run_id": "3c43cf99-775b-4a63-b5fa-65b396197db0",
+    "sent_illegal": 0,
+    "sent_legal": 1,
+    "submitted": 1,
+    "trace_events": 8,
+    "variant": "trace"
+  },
+  {
+    "boot_id": 3495280022,
+    "experiment": "just_drop",
+    "firmware_export_sha256": "0376ed46942a1dd6d960c3896f11a4cd3a21b785ee87afbe9b3735d5f91523b5",
+    "helper_calls": [],
+    "mode": "aot",
+    "probe": "tagged",
+    "run_id": "5340411d-e786-427d-8a7c-d4880b403d71",
+    "submitted": 1,
+    "trace_events": 7,
+    "variant": "trace"
+  },
+  {
+    "boot_id": 4055755818,
+    "experiment": "just_drop",
+    "firmware_export_sha256": "ee08e6c46edc658b0a945d6c60929ee17bfb5132c35985826d72053d4a429e0f",
+    "helper_calls": [],
+    "mode": "hal",
+    "probe": "tagged",
+    "run_id": "9d58f8c8-0af5-44a3-900c-cd3823115895",
+    "submitted": 1,
+    "trace_events": 2,
+    "variant": "trace"
+  },
+  {
+    "blocked_hit_delta": 1,
+    "boot_id": 3120662685,
+    "experiment": "firewall",
+    "firmware_export_sha256": "bd021b503bcc182e785fbba24f05ff169cf3d446043d0c1a683b6ce4c0567eba",
+    "helper_calls": [
+      {
+        "begin_tick": 5573639,
+        "end_tick": 5573765,
+        "id": 1,
+        "us": 126.0
+      }
+    ],
+    "matched_legal": 0,
+    "mode": "aot",
+    "off_target_blacklist_hits": 0,
+    "probe": "hit",
+    "run_id": "f2784885-0763-48d1-bbf0-cc22dddc66fc",
+    "sent_illegal": 1,
+    "sent_legal": 0,
+    "submitted": 1,
+    "trace_events": 9,
+    "variant": "trace"
+  },
+  {
+    "blocked_hit_delta": 1,
+    "boot_id": 3642072495,
+    "experiment": "firewall",
+    "firmware_export_sha256": "6532f98484fb9896924102c5b3143be5714d0d2d610a0c1de4c308eda2d09479",
+    "helper_calls": [],
+    "matched_legal": 0,
+    "mode": "hal",
+    "off_target_blacklist_hits": 0,
+    "probe": "hit",
+    "run_id": "fd0f9914-058c-45f5-a8e1-2b755034460d",
+    "sent_illegal": 1,
+    "sent_legal": 0,
+    "submitted": 1,
+    "trace_events": 2,
+    "variant": "trace"
+  },
+  {
+    "boot_id": 889030222,
+    "duplicates": 0,
+    "epoch": 1,
+    "events": [
+      {
+        "arg0": 82,
+        "arg1": 0,
+        "id": 1,
+        "tick": 3545078
+      },
+      {
+        "arg0": 0,
+        "arg1": 0,
+        "id": 2,
+        "tick": 3545158
+      },
+      {
+        "arg0": 1,
+        "arg1": 0,
+        "id": 36,
+        "tick": 3545186
+      },
+      {
+        "arg0": 1,
+        "arg1": 0,
+        "id": 37,
+        "tick": 3545200
+      },
+      {
+        "arg0": 0,
+        "arg1": 0,
+        "id": 5,
+        "tick": 3545226
+      },
+      {
+        "arg0": 0,
+        "arg1": 0,
+        "id": 28,
+        "tick": 3545228
+      },
+      {
+        "arg0": 0,
+        "arg1": 0,
+        "id": 27,
+        "tick": 3545307
+      },
+      {
+        "arg0": 0,
+        "arg1": 0,
+        "id": 23,
+        "tick": 3545316
+      }
+    ],
+    "late": 0,
+    "loss": 0.0,
+    "mode": "aot",
+    "p50_ns": 1811000,
+    "p95_ns": 1811000,
+    "pcap_sha256": "7c309f57984176aa09ace860d30415ca76bbfa132560b3ac86589ae76b16c2d4",
+    "records": 2,
+    "returned": 1,
+    "revision": "ee3a72f5691595ed754d4942b2c6869d0e294dc9",
+    "run_id": "da01d5ff-249a-46e4-97bb-5a4b7fadff0f",
+    "submitted": 1,
+    "trace": {
+      "artifact_id": "8ceff7f7-eea9-4a83-940c-f76a821b3772",
+      "sha256": "3d22dea3529f0a17c1e5eab60cbfbff495ddc9fba612d1f422e95aaff9f669a3"
+    }
+  },
+  {
+    "boot_id": 2698721953,
+    "duplicates": 0,
+    "epoch": 7,
+    "events": [
+      {
+        "arg0": 40,
+        "arg1": 0,
+        "id": 15,
+        "tick": 83901145
+      },
+      {
+        "arg0": 0,
+        "arg1": 0,
+        "id": 21,
+        "tick": 83901433
+      },
+      {
+        "arg0": 0,
+        "arg1": 0,
+        "id": 18,
+        "tick": 83901505
+      }
+    ],
+    "late": 0,
+    "loss": 0.0,
+    "mode": "hal",
+    "p50_ns": 3259000,
+    "p95_ns": 3259000,
+    "pcap_sha256": "65b158c5007bd05efd3d5f732f4d3fc977b405d77ae47f096f3fcad7418fbb7f",
+    "records": 2,
+    "returned": 1,
+    "revision": "ee3a72f5691595ed754d4942b2c6869d0e294dc9",
+    "run_id": "2eb229b3-6ea9-4536-abaf-c1778d433a00",
+    "submitted": 1,
+    "trace": {
+      "artifact_id": "5c0db48f-9bde-41bd-9e5e-a014c911f484",
+      "sha256": "e1e8969879e55df77581b7c38bc4172af6404186189a239eb178791e1fa99aa0"
+    }
+  }
+]

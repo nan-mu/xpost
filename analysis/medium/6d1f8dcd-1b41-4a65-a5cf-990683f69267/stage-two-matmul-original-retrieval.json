@@ -1,0 +1,16 @@
+[
+  {
+    "mode": "jit",
+    "run_id": "cb032711-744d-4b5f-bdf0-7ca7eba07fe4",
+    "sample_index": 0,
+    "sha256": "d120e10dd238fb672275debbc681d5fa145d2d188411ca1b219af2b19c002e60",
+    "size": 8258
+  },
+  {
+    "mode": "rbpf",
+    "run_id": "227b9b15-b57a-4a83-8f44-61a0ef462849",
+    "sample_index": 99,
+    "sha256": "d120e10dd238fb672275debbc681d5fa145d2d188411ca1b219af2b19c002e60",
+    "size": 8258
+  }
+]

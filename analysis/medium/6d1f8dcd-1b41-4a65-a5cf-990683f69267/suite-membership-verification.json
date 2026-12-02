@@ -1,0 +1,48 @@
+{
+  "fresh_accepted": 1333,
+  "fresh_attempts": 1335,
+  "historical_identifiers_checked": 1510,
+  "pilot_run_ids_checked": 8,
+  "identity_overlap": 0,
+  "scopes": {
+    "full": {
+      "keys": 645,
+      "attempts": 646,
+      "retained_unaccepted_ids": [
+        "f3263beb-55c9-48a7-a04c-576ac2ca20b3"
+      ]
+    },
+    "medium": {
+      "keys": 152,
+      "attempts": 152,
+      "retained_unaccepted_ids": []
+    },
+    "standalone-medium": {
+      "keys": 64,
+      "attempts": 64,
+      "retained_unaccepted_ids": []
+    },
+    "standalone-hal-full": {
+      "keys": 40,
+      "attempts": 40,
+      "retained_unaccepted_ids": []
+    },
+    "standalone-xpost-full": {
+      "keys": 120,
+      "attempts": 121,
+      "retained_unaccepted_ids": [
+        "007eec5b-b735-48f8-96e6-3e7a10e98540"
+      ]
+    },
+    "network-diagnostics": {
+      "keys": 48,
+      "attempts": 48,
+      "retained_unaccepted_ids": []
+    },
+    "scale": {
+      "keys": 264,
+      "attempts": 264,
+      "retained_unaccepted_ids": []
+    }
+  }
+}

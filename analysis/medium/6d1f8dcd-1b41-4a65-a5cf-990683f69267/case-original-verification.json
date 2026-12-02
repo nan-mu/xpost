@@ -1,0 +1,22 @@
+{
+  "pcap": {
+    "captured_emissions": 255,
+    "first_b_seq": 172,
+    "last_a_seq": 171,
+    "pcap_artifact_id": "a76fa1f3-8c96-4935-8086-984a58820abe",
+    "pcap_sha256": "e360c760899c977d55cc7d19a77642c9c21f7ea4f000deee313e8ce22c5504fa",
+    "reply_gap_ns": 3190000,
+    "reply_packets": 255,
+    "submitted": 275
+  },
+  "run_id": "1ddf7446-8f59-41f5-961b-4d799148ae19",
+  "trace": {
+    "boot": 3881908788,
+    "dut_trace_artifact_id": "5338f52b-5ecd-4139-83ea-9a9749aad3ba",
+    "epoch": 1,
+    "events": 8,
+    "publish_ticks": 17,
+    "sha256": "1a908f9bd9aa8d76a8f7fbea559bde48ff8d6f1b872b9439063d918d6fc1b0ac",
+    "tick_hz": 1000000
+  }
+}
