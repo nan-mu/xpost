@@ -275,9 +275,11 @@ impl FileConfig {
         if self.run.is_empty() {
             bail!("profile.toml `run` must list at least one experiment");
         }
-        if let Some(dev) = self.dev {
+        if let Some(dev) = self.dev
+            && self.run.iter().any(|name| name == "dev")
+        {
             if self.run != ["dev"] {
-                bail!("[dev] requires `run = [\"dev\"]`");
+                bail!("HAL EXB2 diagnostics require `run = [\"dev\"]` without other selections");
             }
             if dev.runs <= 0 || dev.batches <= 0 {
                 bail!("[dev] requires positive runs and batches");
@@ -407,7 +409,7 @@ mod tests {
     }
 
     #[test]
-    fn exb2_dev_cannot_dispatch_a_formal_selection() {
+    fn exb2_dev_cannot_share_a_run_list() {
         let mut cfg = super::FileConfig::embedded().unwrap();
         cfg.dev = Some(super::DevConfig {
             workload: super::DevWorkload::HalStrcmp,
@@ -416,11 +418,16 @@ mod tests {
         });
         cfg.run = vec!["dev".into()];
         cfg.validate().unwrap();
-        for selection in ["all", "medium", "exec_bench"] {
+        for selection in ["all", "medium", "exec_bench", "db-preflight"] {
             cfg.run = vec![selection.into()];
-            assert!(cfg.validate().unwrap_err().to_string().contains("[dev]"));
+            cfg.validate().unwrap();
             cfg.run.insert(0, "dev".into());
-            assert!(cfg.validate().unwrap_err().to_string().contains("[dev]"));
+            assert!(
+                cfg.validate()
+                    .unwrap_err()
+                    .to_string()
+                    .contains("HAL EXB2 diagnostics require")
+            );
         }
     }
 }

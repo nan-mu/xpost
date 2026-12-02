@@ -35,6 +35,7 @@ Build the `exec_bench_hal_strcmp` Firmware ELF before starting the runner.
 Use the normal build and deployment script.
 The runner writes one `xpost-dev-exb2-<run-id>.json` file per run on TR3000.
 Remove the `[dev]` section to select the three HAL network smoke tests.
+Other run selections ignore the `[dev]` section.
 
 # Topology
 

@@ -1528,22 +1528,34 @@ mod tests {
             "use a disposable database named exb2_full_fixture"
         );
         let fresh = settings.prepare_append_only().await?;
-        let marker = Uuid::new_v4();
-        fresh
-            .client()
-            .execute(
-                "INSERT INTO release.bench_condition
-                 (condition_id, experiment, protocol_version, parameters)
-                 VALUES ($1, 'exec_bench', 'fixture', '{}')",
-                &[&marker],
-            )
-            .await?;
+        let mut writer = fresh.connect().await?;
+        let original = Attempt {
+            id: Uuid::new_v4(),
+            order: 0,
+            repeat: 1,
+            config: Uuid::new_v4(),
+            retry_of: None,
+            medium_identity: None,
+            deployment: None,
+        };
+        start(
+            &mut writer,
+            &original,
+            &fixture_sample(Mode::Hal, Sampling::FULL),
+        )
+        .await?;
+        drop(writer);
         drop(fresh);
         let compatible = settings.prepare_append_only().await?;
         drop(compatible);
 
+        // Keep the old noop row valid while introducing an incompatible allowlist.
         client
-            .batch_execute("ALTER TABLE release.bench_condition ADD COLUMN full_fixture_marker int")
+            .batch_execute(
+                "ALTER TABLE release.hal_exec_bench_config
+               ADD CONSTRAINT fixture_workload CHECK (workload IN ('noop'));
+             ALTER TABLE release.bench_condition ADD COLUMN full_fixture_marker int",
+            )
             .await?;
         for (entry, attempt) in [
             ("new collection", settings.prepare_append_only().await),
@@ -1554,13 +1566,25 @@ mod tests {
                 Ok(_) => anyhow::bail!("{entry} accepted incompatible columns"),
                 Err(error) => format!("{error:#}"),
             };
-            assert!(error.contains("release.bench_condition: incompatible columns"));
-            assert!(error.contains("Collect fresh measurements for affected experiments"));
+            for problem in [
+                "release.bench_condition: incompatible columns",
+                "release.hal_exec_bench_config: incompatible workload CHECK `fixture_workload`",
+            ] {
+                assert!(
+                    error.lines().any(|line| line.contains(problem)
+                        && line.contains("Collect fresh measurements for affected experiments")),
+                    "{entry}: {error}"
+                );
+            }
         }
         client
             .query_one(
-                "SELECT full_fixture_marker FROM release.bench_condition WHERE condition_id = $1",
-                &[&marker],
+                "SELECT condition.full_fixture_marker
+                 FROM release.bench_condition condition
+                 JOIN release.bench_run run USING (condition_id)
+                 JOIN release.hal_exec_bench_config config USING (config_id)
+                 WHERE run.run_id = $1 AND config.workload = 'noop' AND run.status = 'running'",
+                &[&original.id],
             )
             .await?;
         Ok(())
