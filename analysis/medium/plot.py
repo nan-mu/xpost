@@ -10,6 +10,7 @@ from sample_data import network_fields
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.ticker import PercentFormatter
 
 STYLES = {
     "hal": ("#3b3b3b", "o"), "aot": ("#00689a", "s"),
@@ -32,7 +33,8 @@ def plot(experiment, events, data, out):
     else:
         categories = data.get("rates", RATES)
         per_experiment = {
-            "firewall": (("legal", "Legal delivery fraction"), ("hit", "Target-key hit fraction")),
+            "firewall": (("legal", "Matched / submitted\nlegal probes"),
+                         ("hit", "Target-key hits /\nsubmitted illegal probes")),
             "just_tx": (("loss", "Qualified loss fraction"), ("reply_rate", "Unique replies per send second"),
                         ("median_ms", "Median RTT (ms)"),
                         ("p95_ms", "95th-percentile RTT (ms)")),
@@ -41,7 +43,8 @@ def plot(experiment, events, data, out):
         panels = (("offered", "Actual offered rate (packets/s)"), *per_experiment[experiment])
 
     fig, axs = plt.subplots(len(panels), 1, figsize=(10.4 if full else 8.2, 2.05 * len(panels) + .9),
-                            sharex=True, layout="constrained")
+                            sharex=True, layout="constrained",
+                            height_ratios=(1, 1.4, .85) if experiment == "firewall" else None)
     counts = []
     is_exec = experiment == "exec_bench"
     positions = dict(zip(categories, range(len(categories)))) if is_exec else {
@@ -80,7 +83,7 @@ def plot(experiment, events, data, out):
                     ax.errorbar(x, mean(values), yerr=stdev(values), color=color,
                                 fmt="_", capsize=2, linewidth=1)
         for ax, values in zip(axs, means):
-            ax.plot([positions[category] for category in categories], values,
+            ax.plot([positions[category] + xoffset for category in categories], values,
                     color=color, linewidth=1, alpha=.65)
         counts.append((mode.upper(), per_condition))
     for ax, (field, label) in zip(axs, panels):
@@ -89,6 +92,8 @@ def plot(experiment, events, data, out):
             label += "\n(log scale)"
         else:
             ax.set_ylim(bottom=0)
+        if field in ("legal", "hit"):
+            ax.yaxis.set_major_formatter(PercentFormatter(xmax=1, decimals=0))
         ax.set_ylabel(label)
         ax.grid(axis="y", alpha=.22)
         ax.spines[["top", "right"]].set_visible(False)
