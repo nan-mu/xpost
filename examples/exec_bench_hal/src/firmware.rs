@@ -61,14 +61,24 @@ pub async fn run<W: Workload>(task_marker: &'static u8) -> ! {
 
 fn run_exb2<W: Workload>(buffer: &mut [u8]) -> (u64, u64, u32) {
     exec_metrics::begin_invocation();
-    let begin = exec_metrics::now();
-    let status = execute::<W>(buffer);
-    let end = exec_metrics::now();
+    let (begin, end, status) = if cfg!(feature = "irq-masked-timing") {
+        critical_section::with(|_| measure::<W>(buffer))
+    } else {
+        measure::<W>(buffer)
+    };
     let action = if status == 0 {
         xpost_type::XdpAction::Pass
     } else {
         xpost_type::XdpAction::Aborted
     };
     exec_metrics::end_invocation(action);
+    (begin, end, status)
+}
+
+#[inline(always)]
+fn measure<W: Workload>(buffer: &mut [u8]) -> (u64, u64, u32) {
+    let begin = exec_metrics::now();
+    let status = execute::<W>(buffer);
+    let end = exec_metrics::now();
     (begin, end, status)
 }

@@ -49,6 +49,11 @@ This operation retains the table and its rows.
 Other incompatible workload constraints stop collection and identify the affected table.
 Preparation runs in one transaction.
 
+When an experiment table changes, collect fresh runs for the revised table.
+Historical rows remain evidence for their original runs.
+Copying or converting those rows cannot qualify the revised table.
+Retry and resume apply to interrupted collection under the original contract.
+
 New collection takes the exclusive schema lock during preparation.
 Collection and resume hold shared locks. An active run prevents schema changes by another runner.
 If the schema guard disconnects, the runner stops. A write in flight still holds its connection's shared lock.

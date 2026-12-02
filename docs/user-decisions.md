@@ -323,3 +323,19 @@ Record the original runner and the recovery runner.
 Keep the input, Firmware ELF, deployment, and measurement boundaries fixed.
 
 Reason. The experiment database restarted during collection. The maintainer chose plan recovery.
+
+## 2026-12-03 Recollect measurements after table changes
+
+Collect new measurements for an updated experiment table.
+Use fresh run IDs and retain the origin of the previous measurements.
+Do not copy or convert historical rows to qualify the revised table.
+A retry or resume under an unchanged contract keeps its existing provenance.
+
+Reason. The maintainer requires each result to come from a run under its applicable table definition.
+
+## 2026-12-03 Experiment collection before figures
+
+Finish the experiment and storage work before changing the figures in a separate pull request.
+Compare HAL EXB2 timing with interrupts enabled and masked during the measured call.
+
+Reason. The maintainer requested an isolated HAL measurement to investigate the variation between runs.

@@ -97,6 +97,7 @@ lto           = "fat"
 opt-level     = "s"
 
 [features]
+irq-masked-timing = []
 noop = []
 prime = []
 log2 = []

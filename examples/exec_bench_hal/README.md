@@ -59,6 +59,29 @@ for workload in noop prime log2 copy fletcher32 bsort strcmp matmul; do
 done
 ```
 
+## Interrupt timing control
+
+Build the fixed-input control and masked Firmware ELFs in separate target directories.
+Use the same workload, revision, clock, and optimization settings in both builds.
+
+```sh
+cargo build-hal --locked --target-dir target/irq-control --bin exec_bench_hal_matmul --features matmul
+cargo build-hal --locked --target-dir target/irq-masked --bin exec_bench_hal_matmul --features matmul,irq-masked-timing
+```
+
+Repeat with `strcmp` and its matching binary.
+The default build uses the normal interrupt state.
+The diagnostic build enters a critical section before the first clock read and restores the previous state after the second.
+Both builds time the same synchronous EXB2 call, including validation and response publication.
+USB transfers and invocation counters run outside this interval.
+
+Pair boots in both orders on the same board.
+Record the timing policy and flashed Firmware ELF SHA-256 for each arm.
+Use the fixed three-round requests and compare all 8,258 response bytes.
+Check that the device clock advances inside the critical section before collecting timing samples.
+Keep all 100 batches for each of five runs per boot.
+Compare the first batch, subsequent odd and even batches, and the variation between run means.
+
 ## EXB2 buffer
 
 A request has 8258 bytes. A 64-byte header precedes Input, Scratch, and Padding.
