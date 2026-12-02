@@ -138,6 +138,14 @@ pub struct ExecBenchConfig {
     pub sampling: ExecBenchSampling,
     #[serde(default)]
     pub retry_run_ids: Vec<uuid::Uuid>,
+    pub resume_plan: Option<ExecBenchPlanResume>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ExecBenchPlanResume {
+    pub id: uuid::Uuid,
+    pub original_revision: String,
 }
 
 fn default_exec_modes() -> Vec<String> {
@@ -151,6 +159,7 @@ impl Default for ExecBenchConfig {
             workloads: Vec::new(),
             sampling: ExecBenchSampling::default(),
             retry_run_ids: Vec::new(),
+            resume_plan: None,
         }
     }
 }

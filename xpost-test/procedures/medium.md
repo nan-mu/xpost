@@ -278,3 +278,15 @@ Read each standalone EXB2 suite with [standalone-exb2.sql](../../analysis/medium
 For XPOST Full, supply the sweep's UUID with `psql -v plan_id=<uuid>`.
 Read untrimmed EXB2 evidence with [exec-batches.sql](../../analysis/medium/exec-batches.sql).
 Retain failed run IDs for transport analysis.
+
+To resume an interrupted standalone XPOST Full plan, keep the original modes and select Full sampling.
+Set `resume_plan.id` and `resume_plan.original_revision` in `config/exec_bench.toml`.
+Keep `retry_run_ids` empty for this entry.
+Check that the previous runner stopped.
+Run the formal script with the `exec_bench` profile.
+The runner checks the saved manifest under the plan lock.
+It skips qualified keys and collects missing keys.
+An interrupted attempt with zero stored batches retains its original row and gains a linked retry.
+The resume rows preserve the original plan revision and the new runner revision.
+Check the recovery revision against the source before accepting a mixed-revision plan.
+Pass the original `revision` and the explicit `resume_revision` to `standalone-exb2.sql`.

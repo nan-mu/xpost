@@ -1,15 +1,20 @@
 -- Supply suite=medium|hal-full|xpost-full, revision=<runner SHA>, and runs=<comma-separated UUIDs>.
 -- For xpost-full, also supply plan_id=<campaign plan UUID>.
+-- For a resumed plan, supply revision=<original SHA> and resume_revision=<resume runner SHA>.
 -- Use the terminal run IDs from this sweep. Include retained failed attempts in runs.
 \if :{?plan_id}
 \else
   \set plan_id ''
 \endif
+\if :{?resume_revision}
+\else
+  \set resume_revision ''
+\endif
 BEGIN TRANSACTION READ ONLY;
 
 WITH
 selection AS (
-  SELECT :'suite' AS suite, :'revision' AS revision,
+  SELECT :'suite' AS suite, :'revision' AS revision, NULLIF(:'resume_revision','') AS resume_revision,
     string_to_array(:'runs', ',')::uuid[] AS ids,
     (CASE WHEN :'suite'='xpost-full' THEN :'plan_id' END)::uuid AS plan_id,
     CASE WHEN :'suite'='medium' THEN 2 ELSE 5 END AS repeats,
@@ -75,13 +80,18 @@ facts AS (
 checked AS (
   SELECT a.key, a.mode, a.status, a.run_id, a.parameters->>'retry_of' AS retry_of,
     a.xpost_commit, a.libbpf_commit, a.boot_id, a.issues, a.profile_hash AS firmware_sha256,
+    a.parameters->>'exb2_resume_from_revision' AS resume_from_revision,
+    s.resume_revision AS expected_resume_revision,
     a.parameters->>'exb2_plan_id' AS plan_id,
     s.plan_id AS expected_plan_id,
     a.parameters#>>'{deployment,container_sha256}' AS container_sha256,
     f.batches, f.rounds, f.us_per_round,
     CASE WHEN s.suite='xpost-full' AND a.parameters->>'exb2_plan_id' IS DISTINCT FROM s.plan_id::text
       THEN 'foreign plan' END AS evidence_error,
-    (a.xpost_commit=s.revision AND a.experiment='exec_bench' AND a.variant='metrics'
+    (((a.xpost_commit=s.revision AND a.parameters->>'exb2_resume_from_revision' IS NULL)
+      OR (s.suite='xpost-full' AND a.xpost_commit=s.resume_revision
+        AND a.parameters->>'exb2_resume_from_revision'=s.revision))
+      AND a.experiment='exec_bench' AND a.variant='metrics'
       AND a.workload=a.parameters->>'workload' AND a.work_param=(a.parameters->>'n')::int
       AND a.samples_per_run=s.batches AND a.profile_hash IS NOT NULL
       AND a.phase=CASE WHEN s.suite='medium' THEN 'pilot' ELSE 'formal' END
@@ -91,7 +101,11 @@ checked AS (
         AND a.parameters#>>'{hal_build,cargo_feature}'=a.parameters->>'workload'
       ELSE a.libbpf_commit='917cceb77ec0016820a0b0092916873111004022'
         AND a.libbpf_commit=a.parameters#>>'{deployment,release_commit}'
-        AND a.boot_id::text=a.parameters->>'deployment_boot'
+        AND (a.boot_id::text=a.parameters->>'deployment_boot'
+          OR (s.suite='xpost-full' AND s.resume_revision IS NOT NULL
+            AND a.status='running' AND a.boot_id IS NULL
+            AND a.parameters->>'deployment_boot' IS NOT NULL
+            AND NOT EXISTS(SELECT 1 FROM batch q WHERE q.run_id=a.run_id)))
         AND a.parameters#>>'{deployment,program}'=a.parameters->>'workload'
         AND a.parameters#>>'{deployment,firmware_sha256}'=a.profile_hash
         AND (s.suite='medium' OR (a.parameters->>'exb2_plan_id'=s.plan_id::text AND EXISTS(

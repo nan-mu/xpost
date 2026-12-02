@@ -171,6 +171,22 @@ fn standalone_targets(config: &ExecBenchConfig) -> Result<Vec<Target>> {
 }
 
 fn standalone_sampling(config: &ExecBenchConfig) -> Result<Sampling> {
+    if let Some(resume) = &config.resume_plan {
+        ensure!(
+            matches!(config.sampling, ExecBenchSampling::Full)
+                && config.retry_run_ids.is_empty()
+                && !config.modes.iter().any(|mode| mode == "hal"),
+            "resume_plan requires XPOST Full without explicit retry IDs"
+        );
+        ensure!(
+            resume.original_revision.len() == 40
+                && resume
+                    .original_revision
+                    .bytes()
+                    .all(|byte| byte.is_ascii_hexdigit()),
+            "resume_plan needs the original 40-digit revision"
+        );
+    }
     match config.sampling {
         ExecBenchSampling::Medium => {
             ensure!(
@@ -251,7 +267,8 @@ pub async fn run_exec_bench(cfg: &FileConfig) -> Result<()> {
     }
     let settings = Database::load()?;
     let retries = &cfg.exec_bench.retry_run_ids;
-    let database = if retries.is_empty() {
+    let resume = cfg.exec_bench.resume_plan.as_ref();
+    let database = if retries.is_empty() && resume.is_none() {
         settings.prepare_append_only().await?
     } else {
         settings.resume().await?
@@ -268,7 +285,7 @@ pub async fn run_exec_bench(cfg: &FileConfig) -> Result<()> {
     if !bindings.is_empty()
         && let Err(error) = database
             .protect(standalone::run(
-                &agent, &database, bindings, sampling, retries,
+                &agent, &database, bindings, sampling, retries, resume,
             ))
             .await
     {
@@ -449,6 +466,7 @@ pub(super) async fn run_mode(
                         let boot = device.prepare(agent, image, Some(actions)).await?;
                         Some(ImageAttempt {
                             plan: None,
+                            resumed_from_revision: None,
                             image,
                             boot,
                         })
@@ -543,6 +561,7 @@ struct Attempt<'a> {
 
 struct ImageAttempt<'a> {
     plan: Option<Uuid>,
+    resumed_from_revision: Option<&'a str>,
     image: &'a PreparedDeployment,
     boot: u64,
 }
@@ -850,6 +869,9 @@ fn result_event(
     });
     if let Some(item) = &attempt.deployment {
         event["exb2_plan_id"] = json!(item.plan);
+        if let Some(revision) = item.resumed_from_revision {
+            event["exb2_resume_from_revision"] = json!(revision);
+        }
         event["deployment"] = json!(item.image);
         event["deployment_boot"] = json!(item.boot);
     }
@@ -924,6 +946,9 @@ async fn start(db: &mut Client, attempt: &Attempt<'_>, sample: &Sample) -> Resul
     }
     if let Some(item) = &attempt.deployment {
         parameters["exb2_plan_id"] = json!(item.plan);
+        if let Some(revision) = item.resumed_from_revision {
+            parameters["exb2_resume_from_revision"] = json!(revision);
+        }
         parameters["deployment"] = json!(item.image);
         parameters["deployment_boot"] = json!(item.boot);
         parameters["timing_boundary"] = json!("engine call entry through engine return");
