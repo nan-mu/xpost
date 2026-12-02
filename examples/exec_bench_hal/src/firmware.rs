@@ -59,6 +59,8 @@ pub async fn run<W: Workload>(task_marker: &'static u8) -> ! {
     }
 }
 
+// Keep the short strcmp path in instruction RAM, like the loaded AOT image.
+#[cfg_attr(feature = "strcmp", esp_hal::ram)]
 fn run_exb2<W: Workload>(buffer: &mut [u8]) -> (u64, u64, u32) {
     exec_metrics::begin_invocation();
     let begin = exec_metrics::now();

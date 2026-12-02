@@ -323,3 +323,13 @@ Record the original runner and the recovery runner.
 Keep the input, Firmware ELF, deployment, and measurement boundaries fixed.
 
 Reason. The experiment database restarted during collection. The maintainer chose plan recovery.
+
+## 2026-12-03 Fresh measurements after schema changes
+
+Collect fresh measurements for experiments affected by a change to the table definition.
+Keep historical rows under their original measurement contract.
+Resume or retry an interrupted run under its original contract.
+The PR #48 workload CHECK extension preserves existing workloads and rows.
+
+Reason. The maintainer requires fresh evidence for a changed measurement contract.
+The decision in `mcp/xpost:pr50` covers future collection and preserves same-contract recovery.

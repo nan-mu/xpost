@@ -12,6 +12,7 @@ impl Workload for Strcmp {
         (2 * (n + 1), 0)
     }
 
+    #[inline(always)]
     fn validate(input: &[u8]) -> Result<(), Error> {
         if input[input.len() / 2 - 1] != 0 || input[input.len() - 1] != 0 {
             return Err(Error::BadLayout);
@@ -19,6 +20,7 @@ impl Workload for Strcmp {
         Ok(())
     }
 
+    #[inline(always)]
     fn round(_: usize, _: u32, input: &[u8], _: &mut [u8]) -> (u32, u32) {
         let (left, right) = input.split_at(input.len() / 2);
         let n = left.len() - 1;

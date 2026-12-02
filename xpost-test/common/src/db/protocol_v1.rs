@@ -9,6 +9,8 @@ use std::collections::BTreeSet;
 use tokio_postgres::{Client, IsolationLevel, Transaction};
 use uuid::Uuid;
 
+const RECOLLECT: &str = "Use a compatible schema. Collect fresh measurements for affected experiments. Keep historical rows under their original contract.";
+
 pub(super) async fn check(client: &mut Client) -> Result<()> {
     check_schema(client, false).await
 }
@@ -43,7 +45,7 @@ async fn validate(tx: &Transaction<'_>, ddl: &Ddl, allow_legacy: bool) -> Result
                 problems.push(format!("release.{name}: expected a regular table"))
             }
             Some(table) if table.columns != expected.columns => problems.push(format!(
-                "release.{name}: incompatible columns (expected {:?}, found {:?})",
+                "release.{name}: incompatible columns (expected {:?}, found {:?}). {RECOLLECT}",
                 expected.columns, table.columns,
             )),
             Some(table) => {
@@ -233,18 +235,22 @@ fn legacy_workload_checks<'a>(
         }
         let unvalidated = definition.strip_suffix(" [unvalidated]");
         let actual = workload_values(unvalidated.unwrap_or(definition));
-        if allow_legacy
-            && XPOST_EXEC_CONFIGS.contains(&name)
+        if XPOST_EXEC_CONFIGS.contains(&name)
             && actual.as_ref().is_some_and(|values| {
                 !values.contains("matmul")
                     && values.len() + 1 == expected.len()
                     && values.is_subset(&expected)
             })
         {
+            ensure!(
+                allow_legacy,
+                "release.{name}: seven-workload CHECK `{}`. Resume requires the current workload CHECK. New collection can extend the known allowlist and preserve the rows.",
+                object.name
+            );
             legacy.push(object.name.as_str());
         } else if actual.as_ref() != Some(&expected) {
             bail!(
-                "release.{name}: incompatible workload CHECK `{}`. Preserve the table and update the workload allowlist to {:?} before collection",
+                "release.{name}: incompatible workload CHECK `{}` (expected {:?}). {RECOLLECT}",
                 object.name,
                 expected,
             );

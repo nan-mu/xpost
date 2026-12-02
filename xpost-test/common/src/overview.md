@@ -6,8 +6,8 @@ The `xpost-serial` crate defines the wire types.
 
 The runner uses `profile.toml` for selection and `config/` for experiment settings.
 It reads `/root/.db` when it needs PostgreSQL.
-A new collection reconciles managed Protocol V1 tables in `release`.
-Recreating a table with incompatible columns removes that table's data.
+A new collection checks managed Protocol V1 tables in `release`.
+It rejects incompatible columns and preserves the historical rows.
 See the [experiment database procedure](../../procedures/database.md).
 
 # Runner entry
@@ -22,9 +22,19 @@ Change `run` in `profile.toml` before building.
 | `all-preflight`, `medium-preflight` | Check deployment and collector readiness |
 | `db-preflight` | Check Protocol V1 tables and privileges without the Agent |
 | `exec_bench` | Run standalone EXB2 collection with Protocol V1 |
-| `dev` | Run HAL smoke on TX, DROP, and firewall without PostgreSQL |
+| `dev` | Run HAL network smoke or fixed-input HAL `strcmp` without PostgreSQL |
 
 See the [medium procedure](../../procedures/medium.md) for the campaign plan.
+
+## DEV EXB2
+
+Set `run = ["dev"]` in `profile.toml`.
+Set `workload = "hal-strcmp"` under `[dev]`.
+Set positive values for `runs` and `batches` in that section.
+Build the `exec_bench_hal_strcmp` Firmware ELF before starting the runner.
+Use the normal build and deployment script.
+The runner writes one `xpost-dev-exb2-<run-id>.json` file per run on TR3000.
+Remove the `[dev]` section to select the three HAL network smoke tests.
 
 # Topology
 

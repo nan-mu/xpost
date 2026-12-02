@@ -38,16 +38,18 @@ It manages Protocol V1 objects in the `release` schema.
 The schema contains 12 shared `bench_` tables and 30 tables per mode.
 For example, `release.bench_run` tracks attempts and `release.hal_exec_batch` holds HAL batches.
 
-A new `all`, `medium`, or `exec_bench` run compares each managed table with [protocol_v1.sql](../sql/protocol_v1.sql).
-The comparison checks column names, types, order, and nullability.
-The runner creates missing tables and keeps compatible tables and their records.
-**It drops each table with incompatible columns and removes that table's data before it recreates the table.**
-The runner leaves unmanaged tables in place.
+A new `all`, `medium`, or `exec_bench` collection initializes an empty `release` schema.
+It uses [protocol_v1.sql](../sql/protocol_v1.sql).
+In an existing schema, missing tables or incompatible columns stop collection.
+The runner preserves existing tables and their rows.
 
-One transaction applies the changes.
-The runner restores affected Protocol V1 foreign keys on retained tables.
-The transaction rolls back if retained rows reference removed records or if a dependency prevents the change.
-Resolve the reported conflict before you start another collection.
+New collection can extend the known seven-workload CHECK constraints for AOT, JIT, and rBPF.
+The change adds `matmul` to the allowlist and preserves existing rows.
+Other incompatible workload CHECK constraints stop collection.
+
+When a table definition changes the measurement contract, collect fresh measurements for the affected experiments.
+Keep historical rows under their original measurement contract.
+Use retry or resume after an interruption under the same contract.
 
 New collection takes the exclusive schema lock during preparation.
 Collection and resume hold shared locks. An active run prevents schema changes by another runner.

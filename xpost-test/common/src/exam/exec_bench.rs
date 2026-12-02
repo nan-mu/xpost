@@ -1545,17 +1545,24 @@ mod tests {
         client
             .batch_execute("ALTER TABLE release.bench_condition ADD COLUMN full_fixture_marker int")
             .await?;
-        let attempt = settings.prepare_append_only().await;
+        for (entry, attempt) in [
+            ("new collection", settings.prepare_append_only().await),
+            ("preflight", settings.preflight().await),
+            ("resume", settings.resume().await),
+        ] {
+            let error = match attempt {
+                Ok(_) => anyhow::bail!("{entry} accepted incompatible columns"),
+                Err(error) => format!("{error:#}"),
+            };
+            assert!(error.contains("release.bench_condition: incompatible columns"));
+            assert!(error.contains("Collect fresh measurements for affected experiments"));
+        }
         client
             .query_one(
                 "SELECT full_fixture_marker FROM release.bench_condition WHERE condition_id = $1",
                 &[&marker],
             )
             .await?;
-        match attempt {
-            Ok(_) => anyhow::bail!("Full accepted incompatible columns"),
-            Err(error) => assert!(format!("{error:#}").contains("incompatible columns")),
-        }
         Ok(())
     }
 
