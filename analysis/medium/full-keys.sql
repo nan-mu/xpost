@@ -285,6 +285,12 @@ evidence AS MATERIALIZED (
           AND got.record_index=q.rx_record_index
         JOIN release.bench_clock clk ON clk.run_id=tx.run_id AND clk.clock_id=tx.clock_id
         JOIN release.bench_artifact pcap ON pcap.artifact_id=tx.artifact_id
+        CROSS JOIN LATERAL (SELECT
+          CASE WHEN sent.file_offset BETWEEN 24 AND octet_length(pcap.original_bytes)-98
+            THEN substring(pcap.original_bytes FROM (sent.file_offset+17)::int FOR 82) END AS sent_frame,
+          CASE WHEN got.file_offset BETWEEN 24 AND octet_length(pcap.original_bytes)-98
+            THEN substring(pcap.original_bytes FROM (got.file_offset+17)::int FOR 82) END AS got_frame
+        ) wire
         WHERE q.mode=a.mode AND q.run_id=a.run_id AND q.seq=1 AND q.qualified
           AND q.returned AND s.submitted AND qa.qualified
           AND NOT EXISTS (
@@ -311,12 +317,26 @@ evidence AS MATERIALIZED (
           AND substring(s.payload FROM 1 FOR 8)=decode('4a54583101000020','hex')
           AND substring(s.payload FROM 9 FOR 16)=uuid_send(a.run_id)
           AND substring(s.payload FROM 25 FOR 8)=int8send(q.seq)
-          -- Skip the 16-byte pcap record header to read the Ethernet addresses.
-          AND substring(pcap.original_bytes FROM (got.file_offset+17)::int FOR 12)=
-              substring(pcap.original_bytes FROM (sent.file_offset+23)::int FOR 6) ||
-              substring(pcap.original_bytes FROM (sent.file_offset+17)::int FOR 6)
-          AND substring(pcap.original_bytes FROM (sent.file_offset+59)::int FOR 40)=s.payload
-          AND substring(pcap.original_bytes FROM (got.file_offset+59)::int FOR 40)=s.payload
+          -- The HAL reply reverses IP addresses and UDP ports. XPOST preserves them.
+          AND substring(wire.got_frame FROM 1 FOR 12)=
+              substring(wire.sent_frame FROM 7 FOR 6) || substring(wire.sent_frame FROM 1 FOR 6)
+          AND substring(wire.sent_frame FROM 13 FOR 12)=decode('080045000044000000004011','hex')
+          AND family(s.source_ip)=4
+          AND substring(wire.sent_frame FROM 27 FOR 4)=substring(inet_send(s.source_ip) FROM 5 FOR 4)
+          AND substring(wire.sent_frame FROM 39 FOR 4)=decode('00300000','hex')
+          AND CASE WHEN a.mode='hal' THEN
+              substring(wire.got_frame FROM 13 FOR 3)=decode('080045','hex')
+              AND substring(wire.got_frame FROM 17 FOR 2)=decode('0044','hex')
+              AND substring(wire.got_frame FROM 21 FOR 2) IN (decode('0000','hex'),decode('4000','hex'))
+              AND substring(wire.got_frame FROM 24 FOR 1)=decode('11','hex')
+              AND substring(wire.got_frame FROM 27 FOR 12)=
+                  substring(wire.sent_frame FROM 31 FOR 4) || substring(wire.sent_frame FROM 27 FOR 4) ||
+                  substring(wire.sent_frame FROM 37 FOR 2) || substring(wire.sent_frame FROM 35 FOR 2)
+              AND substring(wire.got_frame FROM 39 FOR 2)=decode('0030','hex')
+            ELSE substring(wire.got_frame FROM 13 FOR 30)=substring(wire.sent_frame FROM 13 FOR 30)
+            END
+          AND substring(wire.sent_frame FROM 43 FOR 40)=s.payload
+          AND substring(wire.got_frame FROM 43 FOR 40)=s.payload
       ) ELSE false END AS reply
   ) proof
   CROSS JOIN sampling s

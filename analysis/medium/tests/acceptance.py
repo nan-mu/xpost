@@ -222,7 +222,8 @@ def jtx_frame(payload, *, reply, hal):
 
 def just_tx_cases(fixture):
     cases = []
-    variants = ("valid", "missing", "truncated", "foreign", "wrong path", "no reply", "wrong reply")
+    variants = ("valid", "missing", "truncated", "foreign", "wrong path", "no reply", "wrong reply",
+                "wrong reply protocol")
     for mode in ("hal", "aot", "jit", "rbpf"):
         hal = mode == "hal"
         stage = "hal-aot" if mode in ("hal", "aot") else "jit-rbpf"
@@ -275,6 +276,9 @@ def just_tx_cases(fixture):
                 if index == 1 and scenario == "wrong reply":
                     body = payload[:24] + struct.pack(">Q", 2) + payload[32:]
                 frame = jtx_frame(body, reply=index == 1, hal=hal)
+                if index == 1 and scenario == "wrong reply protocol":
+                    # Keep the positive packet facts and hash the altered original bytes.
+                    frame = frame[:23] + b"\x06" + frame[24:]
                 records.append((direction, len(pcap), len(frame)))
                 pcap += struct.pack("<4I", 1, index, len(frame), len(frame)) + frame
             raw_pcap = fixture.artifact("network_pcap", pcap)
@@ -336,7 +340,8 @@ def just_tx_cases(fixture):
                 )
             accepted = scenario in ("valid", "metrics loss")
             error = None if accepted else (
-                "missing valid Just TX Trace reply" if scenario in ("no reply", "wrong reply")
+                "missing valid Just TX Trace reply"
+                if scenario in ("no reply", "wrong reply", "wrong reply protocol")
                 else "invalid or missing Just TX device Trace"
             )
             cases.append(dict(campaign=str(campaign_id), key=key, identity=identity,
