@@ -313,3 +313,13 @@ Use new experiment IDs for the real rerun.
 Validate the persisted results of each experiment.
 
 Reason. The maintainer chose to proceed with experiment validation.
+
+## 2026-12-02 Resume the interrupted XPOST Full plan
+
+Keep the original standalone XPOST Full plan and its 77 qualified runs.
+Collect the 43 missing keys with the recovery entry.
+Retain the interrupted attempt and link the retry.
+Record the original runner and the recovery runner.
+Keep the input, Firmware ELF, deployment, and measurement boundaries fixed.
+
+Reason. The experiment database restarted during collection. The maintainer chose plan recovery.
