@@ -30,6 +30,7 @@ python3 analysis/medium/standalone_sample_statistics.py xpost-full \
 
 Repeat the standalone command with the matching data for `medium` and `hal-full`.
 Use the standalone readback with the original plan UUID for `xpost-full`.
+For a resumed plan, also supply its original revision and the recovery runner's `resume_revision`.
 
 ## Network
 

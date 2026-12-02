@@ -121,7 +121,7 @@ def derive(row):
         normal = counters[stem + ("discarded" if row["mode"] == "hal" else "normal_drop")]
         result.update(dut_window_ticks=ticks, tagged_ingress=ingress, normal_drop=normal,
                       ingress_minus_normal_drop=ingress-normal, tagged_faults=counters[stem + "fault"],
-                      tagged_ingress_pps=ingress*1e6/ticks, completed_drop_pps=normal*1e6/ticks)
+                      tagged_ingress_pps=(ingress/ticks)*1e6, completed_drop_pps=(normal/ticks)*1e6)
     elif kind == "just_tx":
         result.update(tx_result(row, sends, observation))
     return result
