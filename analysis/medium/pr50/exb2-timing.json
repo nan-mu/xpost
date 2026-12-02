@@ -1,0 +1,1323 @@
+{
+  "full": {
+    "accepted_runs": 160,
+    "hal_first_unique_max_runs": 36,
+    "comparison": [
+      {
+        "cohort": [
+          "matmul",
+          "2",
+          "aot"
+        ],
+        "runs": [
+          {
+            "run_id": "dd2fe037-6d6e-47a5-b826-2d6c5f48cf4c",
+            "boot": 1845319462,
+            "batches": 100,
+            "first_us": 17,
+            "first_unique_max": true,
+            "maximum_us": 17,
+            "later_even_median_us": 15.0,
+            "later_odd_median_us": 15,
+            "all_mean_us_per_round": 4.983333333333333,
+            "later_mean_us_per_round": 4.976430976430977
+          },
+          {
+            "run_id": "3c5d0fbf-46d5-49d0-8567-4b914fd1c193",
+            "boot": 1845319462,
+            "batches": 100,
+            "first_us": 15,
+            "first_unique_max": false,
+            "maximum_us": 15,
+            "later_even_median_us": 15.0,
+            "later_odd_median_us": 15,
+            "all_mean_us_per_round": 4.99,
+            "later_mean_us_per_round": 4.98989898989899
+          },
+          {
+            "run_id": "21987f0b-f30a-419e-8a99-fd3e3bcabc14",
+            "boot": 1845319462,
+            "batches": 100,
+            "first_us": 15,
+            "first_unique_max": false,
+            "maximum_us": 15,
+            "later_even_median_us": 15.0,
+            "later_odd_median_us": 15,
+            "all_mean_us_per_round": 4.983333333333333,
+            "later_mean_us_per_round": 4.983164983164984
+          },
+          {
+            "run_id": "a5232c7c-49df-4c8d-b501-40bc4c3450be",
+            "boot": 1845319462,
+            "batches": 100,
+            "first_us": 15,
+            "first_unique_max": false,
+            "maximum_us": 15,
+            "later_even_median_us": 15.0,
+            "later_odd_median_us": 15,
+            "all_mean_us_per_round": 4.983333333333333,
+            "later_mean_us_per_round": 4.983164983164984
+          },
+          {
+            "run_id": "75fbcca8-4818-44ca-bfd7-2a4ca32c93db",
+            "boot": 1845319462,
+            "batches": 100,
+            "first_us": 15,
+            "first_unique_max": false,
+            "maximum_us": 15,
+            "later_even_median_us": 15.0,
+            "later_odd_median_us": 15,
+            "all_mean_us_per_round": 4.97,
+            "later_mean_us_per_round": 4.96969696969697
+          }
+        ],
+        "all_mean_us_per_round": {
+          "mean": 4.982,
+          "sample_sd": 0.007302967433402384
+        },
+        "later_mean_us_per_round": {
+          "mean": 4.98047138047138,
+          "sample_sd": 0.007677948990566531
+        }
+      },
+      {
+        "cohort": [
+          "matmul",
+          "2",
+          "hal"
+        ],
+        "runs": [
+          {
+            "run_id": "27ea0330-c7f9-45b6-a7c5-7871977b1627",
+            "boot": 2580720864,
+            "batches": 100,
+            "first_us": 120,
+            "first_unique_max": true,
+            "maximum_us": 120,
+            "later_even_median_us": 14.0,
+            "later_odd_median_us": 22,
+            "all_mean_us_per_round": 6.293333333333333,
+            "later_mean_us_per_round": 5.952861952861952
+          },
+          {
+            "run_id": "60e1327f-d3bb-43e7-9ae9-ac87a4d599c7",
+            "boot": 2580720864,
+            "batches": 100,
+            "first_us": 79,
+            "first_unique_max": true,
+            "maximum_us": 79,
+            "later_even_median_us": 22.0,
+            "later_odd_median_us": 22,
+            "all_mean_us_per_round": 7.426666666666667,
+            "later_mean_us_per_round": 7.235690235690235
+          },
+          {
+            "run_id": "457452da-4fae-448c-9054-11b48d4c1c17",
+            "boot": 2580720864,
+            "batches": 100,
+            "first_us": 79,
+            "first_unique_max": true,
+            "maximum_us": 79,
+            "later_even_median_us": 22.0,
+            "later_odd_median_us": 22,
+            "all_mean_us_per_round": 7.43,
+            "later_mean_us_per_round": 7.239057239057239
+          },
+          {
+            "run_id": "e1c363c5-3bdf-47c6-822a-ecff9044803c",
+            "boot": 2580720864,
+            "batches": 100,
+            "first_us": 79,
+            "first_unique_max": true,
+            "maximum_us": 79,
+            "later_even_median_us": 22.0,
+            "later_odd_median_us": 22,
+            "all_mean_us_per_round": 7.456666666666667,
+            "later_mean_us_per_round": 7.2659932659932664
+          },
+          {
+            "run_id": "a958994e-c5b6-49dc-a288-20c4fa4594ce",
+            "boot": 2580720864,
+            "batches": 100,
+            "first_us": 79,
+            "first_unique_max": true,
+            "maximum_us": 79,
+            "later_even_median_us": 22.0,
+            "later_odd_median_us": 22,
+            "all_mean_us_per_round": 7.4433333333333325,
+            "later_mean_us_per_round": 7.252525252525253
+          }
+        ],
+        "all_mean_us_per_round": {
+          "mean": 7.21,
+          "sample_sd": 0.5125697784475571
+        },
+        "later_mean_us_per_round": {
+          "mean": 6.9892255892255895,
+          "sample_sd": 0.5794690072791859
+        }
+      },
+      {
+        "cohort": [
+          "strcmp",
+          "4",
+          "aot"
+        ],
+        "runs": [
+          {
+            "run_id": "7b6f5d89-5b9a-4edd-b32d-1c53a72a871b",
+            "boot": 246354271,
+            "batches": 100,
+            "first_us": 8,
+            "first_unique_max": true,
+            "maximum_us": 8,
+            "later_even_median_us": 6.0,
+            "later_odd_median_us": 6,
+            "all_mean_us_per_round": 1.9100000000000001,
+            "later_mean_us_per_round": 1.9023569023569022
+          },
+          {
+            "run_id": "2b30f859-5d3d-4324-a866-ba4cb345c382",
+            "boot": 246354271,
+            "batches": 100,
+            "first_us": 6,
+            "first_unique_max": false,
+            "maximum_us": 6,
+            "later_even_median_us": 6.0,
+            "later_odd_median_us": 6,
+            "all_mean_us_per_round": 1.9100000000000001,
+            "later_mean_us_per_round": 1.9090909090909092
+          },
+          {
+            "run_id": "fe98cf4c-6dfa-45af-af80-66aac209af73",
+            "boot": 246354271,
+            "batches": 100,
+            "first_us": 6,
+            "first_unique_max": false,
+            "maximum_us": 6,
+            "later_even_median_us": 6.0,
+            "later_odd_median_us": 6,
+            "all_mean_us_per_round": 1.8966666666666667,
+            "later_mean_us_per_round": 1.8956228956228955
+          },
+          {
+            "run_id": "699d2124-eb1e-423b-b093-f74c5db6cf6c",
+            "boot": 246354271,
+            "batches": 100,
+            "first_us": 6,
+            "first_unique_max": false,
+            "maximum_us": 6,
+            "later_even_median_us": 6.0,
+            "later_odd_median_us": 6,
+            "all_mean_us_per_round": 1.89,
+            "later_mean_us_per_round": 1.888888888888889
+          },
+          {
+            "run_id": "06f2aafb-d512-49c5-9cb5-babdeba05ce4",
+            "boot": 246354271,
+            "batches": 100,
+            "first_us": 5,
+            "first_unique_max": false,
+            "maximum_us": 6,
+            "later_even_median_us": 6.0,
+            "later_odd_median_us": 6,
+            "all_mean_us_per_round": 1.9066666666666665,
+            "later_mean_us_per_round": 1.9090909090909092
+          }
+        ],
+        "all_mean_us_per_round": {
+          "mean": 1.9026666666666667,
+          "sample_sd": 0.008944271909999225
+        },
+        "later_mean_us_per_round": {
+          "mean": 1.901010101010101,
+          "sample_sd": 0.008780070579397493
+        }
+      },
+      {
+        "cohort": [
+          "strcmp",
+          "4",
+          "hal"
+        ],
+        "runs": [
+          {
+            "run_id": "86c16f6f-7610-49c6-8b12-13303158b73a",
+            "boot": 3173986554,
+            "batches": 100,
+            "first_us": 91,
+            "first_unique_max": true,
+            "maximum_us": 91,
+            "later_even_median_us": 8.0,
+            "later_odd_median_us": 15,
+            "all_mean_us_per_round": 4.17,
+            "later_mean_us_per_round": 3.905723905723906
+          },
+          {
+            "run_id": "2672268c-3341-4100-ba9f-d155dabb02de",
+            "boot": 3173986554,
+            "batches": 100,
+            "first_us": 26,
+            "first_unique_max": true,
+            "maximum_us": 26,
+            "later_even_median_us": 11.0,
+            "later_odd_median_us": 12,
+            "all_mean_us_per_round": 3.8433333333333333,
+            "later_mean_us_per_round": 3.7946127946127945
+          },
+          {
+            "run_id": "2ccd69ca-6bf9-472a-90f8-1508defa6847",
+            "boot": 3173986554,
+            "batches": 100,
+            "first_us": 29,
+            "first_unique_max": true,
+            "maximum_us": 29,
+            "later_even_median_us": 15.5,
+            "later_odd_median_us": 15,
+            "all_mean_us_per_round": 5.21,
+            "later_mean_us_per_round": 5.164983164983165
+          },
+          {
+            "run_id": "e99f36c4-72fc-490a-aef5-4d34800b5005",
+            "boot": 3173986554,
+            "batches": 100,
+            "first_us": 26,
+            "first_unique_max": true,
+            "maximum_us": 26,
+            "later_even_median_us": 11.0,
+            "later_odd_median_us": 12,
+            "all_mean_us_per_round": 3.81,
+            "later_mean_us_per_round": 3.760942760942761
+          },
+          {
+            "run_id": "169c5414-0e25-4c0c-bf07-7c49bb137f85",
+            "boot": 3912713808,
+            "batches": 100,
+            "first_us": 92,
+            "first_unique_max": true,
+            "maximum_us": 92,
+            "later_even_median_us": 8.0,
+            "later_odd_median_us": 15,
+            "all_mean_us_per_round": 4.18,
+            "later_mean_us_per_round": 3.912457912457912
+          }
+        ],
+        "all_mean_us_per_round": {
+          "mean": 4.242666666666667,
+          "sample_sd": 0.5682448611489788
+        },
+        "later_mean_us_per_round": {
+          "mean": 4.107744107744108,
+          "sample_sd": 0.5947742592051082
+        }
+      }
+    ]
+  },
+  "scale": {
+    "accepted_runs": 264,
+    "hal_first_unique_max_runs": 64,
+    "comparison": [
+      {
+        "cohort": [
+          "matmul",
+          "2",
+          "aot"
+        ],
+        "runs": [
+          {
+            "run_id": "f5a8e942-9fa1-418c-913e-aae18fb44a9d",
+            "boot": 3436085527,
+            "batches": 5,
+            "first_us": 17,
+            "first_unique_max": true,
+            "maximum_us": 17,
+            "later_even_median_us": 15.0,
+            "later_odd_median_us": 15.0,
+            "all_mean_us_per_round": 5.133333333333334,
+            "later_mean_us_per_round": 5.0
+          },
+          {
+            "run_id": "3cbb7b01-049f-40f9-8786-f6f768bd54e7",
+            "boot": 3436085527,
+            "batches": 5,
+            "first_us": 15,
+            "first_unique_max": false,
+            "maximum_us": 15,
+            "later_even_median_us": 15.0,
+            "later_odd_median_us": 15.0,
+            "all_mean_us_per_round": 5.0,
+            "later_mean_us_per_round": 5.0
+          },
+          {
+            "run_id": "17a6c622-e0dd-4cbb-9662-f0f667c5a513",
+            "boot": 3436085527,
+            "batches": 5,
+            "first_us": 15,
+            "first_unique_max": false,
+            "maximum_us": 15,
+            "later_even_median_us": 14.5,
+            "later_odd_median_us": 14.5,
+            "all_mean_us_per_round": 4.866666666666666,
+            "later_mean_us_per_round": 4.833333333333333
+          }
+        ],
+        "all_mean_us_per_round": {
+          "mean": 5.0,
+          "sample_sd": 0.13333333333333375
+        },
+        "later_mean_us_per_round": {
+          "mean": 4.944444444444445,
+          "sample_sd": 0.0962250448649378
+        }
+      },
+      {
+        "cohort": [
+          "matmul",
+          "2",
+          "hal"
+        ],
+        "runs": [
+          {
+            "run_id": "272ce5e4-40b6-4146-8e2f-9b3451784748",
+            "boot": 3365283759,
+            "batches": 5,
+            "first_us": 120,
+            "first_unique_max": true,
+            "maximum_us": 120,
+            "later_even_median_us": 15.0,
+            "later_odd_median_us": 22.0,
+            "all_mean_us_per_round": 12.933333333333332,
+            "later_mean_us_per_round": 6.166666666666667
+          },
+          {
+            "run_id": "d9d09514-6049-4c97-b739-57c90b6c28db",
+            "boot": 3365283759,
+            "batches": 5,
+            "first_us": 79,
+            "first_unique_max": true,
+            "maximum_us": 79,
+            "later_even_median_us": 23.5,
+            "later_odd_median_us": 22.0,
+            "all_mean_us_per_round": 11.333333333333334,
+            "later_mean_us_per_round": 7.583333333333333
+          },
+          {
+            "run_id": "0e9a72c0-d2a2-412e-9881-9286a0921ab2",
+            "boot": 3365283759,
+            "batches": 5,
+            "first_us": 79,
+            "first_unique_max": true,
+            "maximum_us": 79,
+            "later_even_median_us": 23.5,
+            "later_odd_median_us": 21.5,
+            "all_mean_us_per_round": 11.266666666666666,
+            "later_mean_us_per_round": 7.5
+          }
+        ],
+        "all_mean_us_per_round": {
+          "mean": 11.844444444444443,
+          "sample_sd": 0.9435943886916501
+        },
+        "later_mean_us_per_round": {
+          "mean": 7.083333333333333,
+          "sample_sd": 0.7949493345141211
+        }
+      },
+      {
+        "cohort": [
+          "matmul",
+          "4",
+          "aot"
+        ],
+        "runs": [
+          {
+            "run_id": "fd8d86c4-927f-4664-9c36-2f4322269395",
+            "boot": 3436085527,
+            "batches": 5,
+            "first_us": 67,
+            "first_unique_max": false,
+            "maximum_us": 67,
+            "later_even_median_us": 67.0,
+            "later_odd_median_us": 67.0,
+            "all_mean_us_per_round": 22.333333333333332,
+            "later_mean_us_per_round": 22.333333333333332
+          },
+          {
+            "run_id": "8647a971-6373-4dfd-a277-7e9443b64b37",
+            "boot": 3436085527,
+            "batches": 5,
+            "first_us": 67,
+            "first_unique_max": false,
+            "maximum_us": 67,
+            "later_even_median_us": 67.0,
+            "later_odd_median_us": 67.0,
+            "all_mean_us_per_round": 22.333333333333332,
+            "later_mean_us_per_round": 22.333333333333332
+          },
+          {
+            "run_id": "52e743c5-dc95-4ba3-ac01-95435d7f08bb",
+            "boot": 3436085527,
+            "batches": 5,
+            "first_us": 67,
+            "first_unique_max": false,
+            "maximum_us": 67,
+            "later_even_median_us": 67.0,
+            "later_odd_median_us": 67.0,
+            "all_mean_us_per_round": 22.333333333333332,
+            "later_mean_us_per_round": 22.333333333333332
+          }
+        ],
+        "all_mean_us_per_round": {
+          "mean": 22.333333333333332,
+          "sample_sd": 0.0
+        },
+        "later_mean_us_per_round": {
+          "mean": 22.333333333333332,
+          "sample_sd": 0.0
+        }
+      },
+      {
+        "cohort": [
+          "matmul",
+          "4",
+          "hal"
+        ],
+        "runs": [
+          {
+            "run_id": "99089179-c9e3-4701-9530-b7a1a93d09a5",
+            "boot": 3365283759,
+            "batches": 5,
+            "first_us": 97,
+            "first_unique_max": true,
+            "maximum_us": 97,
+            "later_even_median_us": 44.5,
+            "later_odd_median_us": 43.5,
+            "all_mean_us_per_round": 18.2,
+            "later_mean_us_per_round": 14.666666666666666
+          },
+          {
+            "run_id": "59d73f50-0374-427b-9427-79ddf800d400",
+            "boot": 3365283759,
+            "batches": 5,
+            "first_us": 98,
+            "first_unique_max": true,
+            "maximum_us": 98,
+            "later_even_median_us": 44.0,
+            "later_odd_median_us": 44.0,
+            "all_mean_us_per_round": 18.266666666666666,
+            "later_mean_us_per_round": 14.666666666666666
+          },
+          {
+            "run_id": "c1fd0de7-1786-4064-8c1f-5a145e326601",
+            "boot": 3365283759,
+            "batches": 5,
+            "first_us": 97,
+            "first_unique_max": true,
+            "maximum_us": 97,
+            "later_even_median_us": 43.5,
+            "later_odd_median_us": 44.0,
+            "all_mean_us_per_round": 18.133333333333333,
+            "later_mean_us_per_round": 14.583333333333334
+          }
+        ],
+        "all_mean_us_per_round": {
+          "mean": 18.2,
+          "sample_sd": 0.06666666666666643
+        },
+        "later_mean_us_per_round": {
+          "mean": 14.63888888888889,
+          "sample_sd": 0.04811252243246813
+        }
+      },
+      {
+        "cohort": [
+          "matmul",
+          "8",
+          "aot"
+        ],
+        "runs": [
+          {
+            "run_id": "8e7fbff1-fc1f-47ac-8250-cc89c2fe55b4",
+            "boot": 3436085527,
+            "batches": 5,
+            "first_us": 446,
+            "first_unique_max": false,
+            "maximum_us": 446,
+            "later_even_median_us": 446.0,
+            "later_odd_median_us": 446.0,
+            "all_mean_us_per_round": 148.66666666666666,
+            "later_mean_us_per_round": 148.66666666666666
+          },
+          {
+            "run_id": "0f04b281-b1bd-405d-9b96-df2611b06563",
+            "boot": 3436085527,
+            "batches": 5,
+            "first_us": 446,
+            "first_unique_max": false,
+            "maximum_us": 446,
+            "later_even_median_us": 446.0,
+            "later_odd_median_us": 446.0,
+            "all_mean_us_per_round": 148.66666666666666,
+            "later_mean_us_per_round": 148.66666666666666
+          },
+          {
+            "run_id": "ac2660cf-f5bc-48b9-bff5-643b0cb2c084",
+            "boot": 3436085527,
+            "batches": 5,
+            "first_us": 446,
+            "first_unique_max": false,
+            "maximum_us": 446,
+            "later_even_median_us": 446.0,
+            "later_odd_median_us": 446.0,
+            "all_mean_us_per_round": 148.66666666666666,
+            "later_mean_us_per_round": 148.66666666666666
+          }
+        ],
+        "all_mean_us_per_round": {
+          "mean": 148.66666666666666,
+          "sample_sd": 0.0
+        },
+        "later_mean_us_per_round": {
+          "mean": 148.66666666666666,
+          "sample_sd": 0.0
+        }
+      },
+      {
+        "cohort": [
+          "matmul",
+          "8",
+          "hal"
+        ],
+        "runs": [
+          {
+            "run_id": "636d7096-4655-4a11-822d-73a39b0afaa4",
+            "boot": 3365283759,
+            "batches": 5,
+            "first_us": 232,
+            "first_unique_max": true,
+            "maximum_us": 232,
+            "later_even_median_us": 180.5,
+            "later_odd_median_us": 180.0,
+            "all_mean_us_per_round": 63.53333333333333,
+            "later_mean_us_per_round": 60.083333333333336
+          },
+          {
+            "run_id": "b6a110e6-030e-463f-9702-08468ec0b9a6",
+            "boot": 3365283759,
+            "batches": 5,
+            "first_us": 232,
+            "first_unique_max": true,
+            "maximum_us": 232,
+            "later_even_median_us": 180.5,
+            "later_odd_median_us": 180.0,
+            "all_mean_us_per_round": 63.53333333333333,
+            "later_mean_us_per_round": 60.083333333333336
+          },
+          {
+            "run_id": "79ee3930-0fab-489c-917c-7da643ff351e",
+            "boot": 3365283759,
+            "batches": 5,
+            "first_us": 232,
+            "first_unique_max": true,
+            "maximum_us": 232,
+            "later_even_median_us": 179.5,
+            "later_odd_median_us": 180.0,
+            "all_mean_us_per_round": 63.4,
+            "later_mean_us_per_round": 59.916666666666664
+          }
+        ],
+        "all_mean_us_per_round": {
+          "mean": 63.48888888888889,
+          "sample_sd": 0.07698003589194984
+        },
+        "later_mean_us_per_round": {
+          "mean": 60.02777777777778,
+          "sample_sd": 0.09622504486494037
+        }
+      },
+      {
+        "cohort": [
+          "strcmp",
+          "128",
+          "aot"
+        ],
+        "runs": [
+          {
+            "run_id": "a3122596-3d66-466e-a01f-250ad3fa7f5a",
+            "boot": 286841394,
+            "batches": 5,
+            "first_us": 48,
+            "first_unique_max": false,
+            "maximum_us": 49,
+            "later_even_median_us": 48.5,
+            "later_odd_median_us": 48.5,
+            "all_mean_us_per_round": 16.133333333333333,
+            "later_mean_us_per_round": 16.166666666666668
+          },
+          {
+            "run_id": "45dcfef9-1b73-4e89-9f30-7b9081932475",
+            "boot": 286841394,
+            "batches": 5,
+            "first_us": 49,
+            "first_unique_max": false,
+            "maximum_us": 49,
+            "later_even_median_us": 48.5,
+            "later_odd_median_us": 48.5,
+            "all_mean_us_per_round": 16.2,
+            "later_mean_us_per_round": 16.166666666666668
+          },
+          {
+            "run_id": "b5ae1e12-b36d-4c6a-ba85-3baf72c6b50b",
+            "boot": 286841394,
+            "batches": 5,
+            "first_us": 49,
+            "first_unique_max": false,
+            "maximum_us": 49,
+            "later_even_median_us": 48.5,
+            "later_odd_median_us": 49.0,
+            "all_mean_us_per_round": 16.266666666666666,
+            "later_mean_us_per_round": 16.25
+          }
+        ],
+        "all_mean_us_per_round": {
+          "mean": 16.2,
+          "sample_sd": 0.06666666666666643
+        },
+        "later_mean_us_per_round": {
+          "mean": 16.194444444444446,
+          "sample_sd": 0.04811252243246813
+        }
+      },
+      {
+        "cohort": [
+          "strcmp",
+          "128",
+          "hal"
+        ],
+        "runs": [
+          {
+            "run_id": "0610e541-b2c6-4221-8d38-d819cae01281",
+            "boot": 3761880718,
+            "batches": 5,
+            "first_us": 57,
+            "first_unique_max": true,
+            "maximum_us": 57,
+            "later_even_median_us": 44.0,
+            "later_odd_median_us": 44.0,
+            "all_mean_us_per_round": 15.533333333333333,
+            "later_mean_us_per_round": 14.666666666666666
+          },
+          {
+            "run_id": "58c402a6-953a-4c3a-981d-4ccbc89b4ad0",
+            "boot": 3761880718,
+            "batches": 5,
+            "first_us": 57,
+            "first_unique_max": true,
+            "maximum_us": 57,
+            "later_even_median_us": 43.0,
+            "later_odd_median_us": 43.5,
+            "all_mean_us_per_round": 15.333333333333334,
+            "later_mean_us_per_round": 14.416666666666666
+          },
+          {
+            "run_id": "06602a4c-1355-42c7-93fb-959bdad822ad",
+            "boot": 3761880718,
+            "batches": 5,
+            "first_us": 57,
+            "first_unique_max": true,
+            "maximum_us": 57,
+            "later_even_median_us": 43.0,
+            "later_odd_median_us": 44.0,
+            "all_mean_us_per_round": 15.4,
+            "later_mean_us_per_round": 14.5
+          }
+        ],
+        "all_mean_us_per_round": {
+          "mean": 15.422222222222222,
+          "sample_sd": 0.10183501544346275
+        },
+        "later_mean_us_per_round": {
+          "mean": 14.527777777777777,
+          "sample_sd": 0.12729376930432884
+        }
+      },
+      {
+        "cohort": [
+          "strcmp",
+          "32",
+          "aot"
+        ],
+        "runs": [
+          {
+            "run_id": "a0dd806b-9e0c-42b4-9882-b8798d6ab00c",
+            "boot": 286841394,
+            "batches": 5,
+            "first_us": 16,
+            "first_unique_max": false,
+            "maximum_us": 16,
+            "later_even_median_us": 16.0,
+            "later_odd_median_us": 15.5,
+            "all_mean_us_per_round": 5.266666666666667,
+            "later_mean_us_per_round": 5.25
+          },
+          {
+            "run_id": "5c822975-e7e2-4046-84b3-54ee23db99a3",
+            "boot": 286841394,
+            "batches": 5,
+            "first_us": 16,
+            "first_unique_max": false,
+            "maximum_us": 16,
+            "later_even_median_us": 15.0,
+            "later_odd_median_us": 16.0,
+            "all_mean_us_per_round": 5.2,
+            "later_mean_us_per_round": 5.166666666666667
+          },
+          {
+            "run_id": "777763d1-1af1-4e45-a0df-c89acd951a6d",
+            "boot": 286841394,
+            "batches": 5,
+            "first_us": 16,
+            "first_unique_max": false,
+            "maximum_us": 16,
+            "later_even_median_us": 16.0,
+            "later_odd_median_us": 16.0,
+            "all_mean_us_per_round": 5.333333333333333,
+            "later_mean_us_per_round": 5.333333333333333
+          }
+        ],
+        "all_mean_us_per_round": {
+          "mean": 5.266666666666667,
+          "sample_sd": 0.06666666666666643
+        },
+        "later_mean_us_per_round": {
+          "mean": 5.25,
+          "sample_sd": 0.08333333333333304
+        }
+      },
+      {
+        "cohort": [
+          "strcmp",
+          "32",
+          "hal"
+        ],
+        "runs": [
+          {
+            "run_id": "c52a0115-a2b4-45ce-a319-f19b0d47d375",
+            "boot": 3761880718,
+            "batches": 5,
+            "first_us": 36,
+            "first_unique_max": true,
+            "maximum_us": 36,
+            "later_even_median_us": 22.0,
+            "later_odd_median_us": 22.0,
+            "all_mean_us_per_round": 8.266666666666667,
+            "later_mean_us_per_round": 7.333333333333333
+          },
+          {
+            "run_id": "806da1a3-48b4-4296-b89e-c0a8e96791e9",
+            "boot": 3761880718,
+            "batches": 5,
+            "first_us": 35,
+            "first_unique_max": true,
+            "maximum_us": 35,
+            "later_even_median_us": 22.0,
+            "later_odd_median_us": 22.0,
+            "all_mean_us_per_round": 8.200000000000001,
+            "later_mean_us_per_round": 7.333333333333333
+          },
+          {
+            "run_id": "37273329-b171-42ef-921e-46e1ddf4b931",
+            "boot": 3761880718,
+            "batches": 5,
+            "first_us": 35,
+            "first_unique_max": true,
+            "maximum_us": 35,
+            "later_even_median_us": 22.0,
+            "later_odd_median_us": 22.0,
+            "all_mean_us_per_round": 8.200000000000001,
+            "later_mean_us_per_round": 7.333333333333333
+          }
+        ],
+        "all_mean_us_per_round": {
+          "mean": 8.222222222222223,
+          "sample_sd": 0.03849001794597492
+        },
+        "later_mean_us_per_round": {
+          "mean": 7.333333333333333,
+          "sample_sd": 0.0
+        }
+      },
+      {
+        "cohort": [
+          "strcmp",
+          "4",
+          "aot"
+        ],
+        "runs": [
+          {
+            "run_id": "7be7cbc0-1304-4b03-a536-e8aeaef5a165",
+            "boot": 286841394,
+            "batches": 5,
+            "first_us": 8,
+            "first_unique_max": true,
+            "maximum_us": 8,
+            "later_even_median_us": 6.0,
+            "later_odd_median_us": 6.0,
+            "all_mean_us_per_round": 2.1333333333333333,
+            "later_mean_us_per_round": 2.0
+          },
+          {
+            "run_id": "1db5d876-2b49-4621-839f-32bb6a237521",
+            "boot": 286841394,
+            "batches": 5,
+            "first_us": 6,
+            "first_unique_max": false,
+            "maximum_us": 7,
+            "later_even_median_us": 6.0,
+            "later_odd_median_us": 6.5,
+            "all_mean_us_per_round": 2.066666666666667,
+            "later_mean_us_per_round": 2.0833333333333335
+          },
+          {
+            "run_id": "90a9699f-db8e-460d-a714-704069345157",
+            "boot": 286841394,
+            "batches": 5,
+            "first_us": 6,
+            "first_unique_max": false,
+            "maximum_us": 7,
+            "later_even_median_us": 6.5,
+            "later_odd_median_us": 6.5,
+            "all_mean_us_per_round": 2.1333333333333333,
+            "later_mean_us_per_round": 2.1666666666666665
+          }
+        ],
+        "all_mean_us_per_round": {
+          "mean": 2.111111111111111,
+          "sample_sd": 0.03849001794597492
+        },
+        "later_mean_us_per_round": {
+          "mean": 2.0833333333333335,
+          "sample_sd": 0.08333333333333326
+        }
+      },
+      {
+        "cohort": [
+          "strcmp",
+          "4",
+          "hal"
+        ],
+        "runs": [
+          {
+            "run_id": "a6f479e0-545a-4cd0-a47c-ebf5ff52f9cc",
+            "boot": 3761880718,
+            "batches": 5,
+            "first_us": 92,
+            "first_unique_max": true,
+            "maximum_us": 92,
+            "later_even_median_us": 8.5,
+            "later_odd_median_us": 15.5,
+            "all_mean_us_per_round": 9.333333333333334,
+            "later_mean_us_per_round": 4.0
+          },
+          {
+            "run_id": "2bd91612-d0f4-4383-ac70-b31283fc74aa",
+            "boot": 3761880718,
+            "batches": 5,
+            "first_us": 29,
+            "first_unique_max": true,
+            "maximum_us": 29,
+            "later_even_median_us": 16.0,
+            "later_odd_median_us": 15.5,
+            "all_mean_us_per_round": 6.133333333333333,
+            "later_mean_us_per_round": 5.25
+          },
+          {
+            "run_id": "262fe4ab-82bf-405a-acfd-5b063019f19f",
+            "boot": 3761880718,
+            "batches": 5,
+            "first_us": 30,
+            "first_unique_max": true,
+            "maximum_us": 30,
+            "later_even_median_us": 16.0,
+            "later_odd_median_us": 16.0,
+            "all_mean_us_per_round": 6.266666666666667,
+            "later_mean_us_per_round": 5.333333333333333
+          }
+        ],
+        "all_mean_us_per_round": {
+          "mean": 7.2444444444444445,
+          "sample_sd": 1.8102588315036716
+        },
+        "later_mean_us_per_round": {
+          "mean": 4.861111111111111,
+          "sample_sd": 0.746907203319375
+        }
+      }
+    ]
+  },
+  "dev": {
+    "raw_runs": 22,
+    "comparison": [
+      {
+        "cohort": [
+          "baseline_pilot",
+          "2359418189"
+        ],
+        "runs": [
+          {
+            "run_id": "25152f04-cf2a-4fa5-a1f9-78e404bfc4d8",
+            "boot": 2359418189,
+            "batches": 1,
+            "first_us": 91,
+            "first_unique_max": false,
+            "maximum_us": 91,
+            "later_even_median_us": null,
+            "later_odd_median_us": null,
+            "all_mean_us_per_round": 30.333333333333332,
+            "later_mean_us_per_round": null
+          }
+        ],
+        "all_mean_us_per_round": {
+          "mean": 30.333333333333332,
+          "sample_sd": null
+        },
+        "later_mean_us_per_round": {
+          "mean": null,
+          "sample_sd": null
+        }
+      },
+      {
+        "cohort": [
+          "final_iram_pilot",
+          "3300837965"
+        ],
+        "runs": [
+          {
+            "run_id": "707222f8-3746-4b47-837b-d2db6b836e1e",
+            "boot": 3300837965,
+            "batches": 1,
+            "first_us": 4,
+            "first_unique_max": false,
+            "maximum_us": 4,
+            "later_even_median_us": null,
+            "later_odd_median_us": null,
+            "all_mean_us_per_round": 1.3333333333333333,
+            "later_mean_us_per_round": null
+          }
+        ],
+        "all_mean_us_per_round": {
+          "mean": 1.3333333333333333,
+          "sample_sd": null
+        },
+        "later_mean_us_per_round": {
+          "mean": null,
+          "sample_sd": null
+        }
+      },
+      {
+        "cohort": [
+          "flash_baseline",
+          "447636303"
+        ],
+        "runs": [
+          {
+            "run_id": "bc4ac57c-db90-4ee7-abc7-042f0ed905cc",
+            "boot": 447636303,
+            "batches": 24,
+            "first_us": 92,
+            "first_unique_max": true,
+            "maximum_us": 92,
+            "later_even_median_us": 8.0,
+            "later_odd_median_us": 15,
+            "all_mean_us_per_round": 5.0,
+            "later_mean_us_per_round": 3.8840579710144927
+          },
+          {
+            "run_id": "6f3fd106-b648-46d5-9738-4dee6c1c389d",
+            "boot": 447636303,
+            "batches": 24,
+            "first_us": 26,
+            "first_unique_max": true,
+            "maximum_us": 26,
+            "later_even_median_us": 10.0,
+            "later_odd_median_us": 12,
+            "all_mean_us_per_round": 3.9444444444444446,
+            "later_mean_us_per_round": 3.739130434782609
+          },
+          {
+            "run_id": "5f9ebc5a-5b74-4560-b329-814bf1e0bd32",
+            "boot": 447636303,
+            "batches": 24,
+            "first_us": 29,
+            "first_unique_max": true,
+            "maximum_us": 29,
+            "later_even_median_us": 15.0,
+            "later_odd_median_us": 16,
+            "all_mean_us_per_round": 5.375,
+            "later_mean_us_per_round": 5.188405797101449
+          },
+          {
+            "run_id": "50952db9-6e71-4b38-9c19-5332d8bfe519",
+            "boot": 447636303,
+            "batches": 24,
+            "first_us": 26,
+            "first_unique_max": true,
+            "maximum_us": 26,
+            "later_even_median_us": 10.5,
+            "later_odd_median_us": 12,
+            "all_mean_us_per_round": 3.9583333333333335,
+            "later_mean_us_per_round": 3.753623188405797
+          },
+          {
+            "run_id": "dd62599b-765d-4ac4-8b4a-0ad4ff11d5a0",
+            "boot": 447636303,
+            "batches": 24,
+            "first_us": 30,
+            "first_unique_max": true,
+            "maximum_us": 30,
+            "later_even_median_us": 16.0,
+            "later_odd_median_us": 15,
+            "all_mean_us_per_round": 5.375,
+            "later_mean_us_per_round": 5.173913043478261
+          }
+        ],
+        "all_mean_us_per_round": {
+          "mean": 4.730555555555556,
+          "sample_sd": 0.727584261803876
+        },
+        "later_mean_us_per_round": {
+          "mean": 4.3478260869565215,
+          "sample_sd": 0.7628339032562409
+        }
+      },
+      {
+        "cohort": [
+          "flash_inlined",
+          "3158618718"
+        ],
+        "runs": [
+          {
+            "run_id": "fa15674b-935c-461d-a5d4-bb0731104803",
+            "boot": 3158618718,
+            "batches": 24,
+            "first_us": 96,
+            "first_unique_max": true,
+            "maximum_us": 96,
+            "later_even_median_us": 4.0,
+            "later_odd_median_us": 4,
+            "all_mean_us_per_round": 2.513888888888889,
+            "later_mean_us_per_round": 1.2318840579710144
+          },
+          {
+            "run_id": "860e7e0d-20ed-470f-b617-2d1c77019fcd",
+            "boot": 3158618718,
+            "batches": 24,
+            "first_us": 66,
+            "first_unique_max": true,
+            "maximum_us": 66,
+            "later_even_median_us": 4.0,
+            "later_odd_median_us": 4,
+            "all_mean_us_per_round": 2.1527777777777777,
+            "later_mean_us_per_round": 1.289855072463768
+          },
+          {
+            "run_id": "005a3e74-c4d4-41eb-96c0-6bad622e0b24",
+            "boot": 3158618718,
+            "batches": 24,
+            "first_us": 70,
+            "first_unique_max": true,
+            "maximum_us": 70,
+            "later_even_median_us": 4.0,
+            "later_odd_median_us": 3,
+            "all_mean_us_per_round": 2.125,
+            "later_mean_us_per_round": 1.2028985507246377
+          },
+          {
+            "run_id": "3cba78e2-d1ae-4f5a-b662-580523e52414",
+            "boot": 3158618718,
+            "batches": 24,
+            "first_us": 65,
+            "first_unique_max": true,
+            "maximum_us": 65,
+            "later_even_median_us": 4.0,
+            "later_odd_median_us": 4,
+            "all_mean_us_per_round": 2.0833333333333335,
+            "later_mean_us_per_round": 1.2318840579710144
+          },
+          {
+            "run_id": "4a5de526-b88d-496b-b0ed-ef02f274d010",
+            "boot": 3158618718,
+            "batches": 24,
+            "first_us": 70,
+            "first_unique_max": true,
+            "maximum_us": 70,
+            "later_even_median_us": 3.0,
+            "later_odd_median_us": 4,
+            "all_mean_us_per_round": 2.138888888888889,
+            "later_mean_us_per_round": 1.217391304347826
+          }
+        ],
+        "all_mean_us_per_round": {
+          "mean": 2.202777777777778,
+          "sample_sd": 0.17584671706129335
+        },
+        "later_mean_us_per_round": {
+          "mean": 1.2347826086956522,
+          "sample_sd": 0.03304856304635183
+        }
+      },
+      {
+        "cohort": [
+          "flash_irq_masked",
+          "3251321505"
+        ],
+        "runs": [
+          {
+            "run_id": "9678b6c1-1b6a-40a9-8daa-74aa24e102f6",
+            "boot": 3251321505,
+            "batches": 24,
+            "first_us": 95,
+            "first_unique_max": true,
+            "maximum_us": 95,
+            "later_even_median_us": 9.0,
+            "later_odd_median_us": 12,
+            "all_mean_us_per_round": 4.708333333333333,
+            "later_mean_us_per_round": 3.5362318840579707
+          },
+          {
+            "run_id": "922e5dc5-c9f8-4786-aaa1-4b11cf075d48",
+            "boot": 3251321505,
+            "batches": 24,
+            "first_us": 33,
+            "first_unique_max": true,
+            "maximum_us": 33,
+            "later_even_median_us": 9.0,
+            "later_odd_median_us": 12,
+            "all_mean_us_per_round": 3.875,
+            "later_mean_us_per_round": 3.5652173913043477
+          },
+          {
+            "run_id": "997d19b9-3d37-4b2b-a5b7-df5a03ef7cd4",
+            "boot": 3251321505,
+            "batches": 24,
+            "first_us": 33,
+            "first_unique_max": true,
+            "maximum_us": 33,
+            "later_even_median_us": 9.0,
+            "later_odd_median_us": 12,
+            "all_mean_us_per_round": 3.847222222222222,
+            "later_mean_us_per_round": 3.5362318840579707
+          },
+          {
+            "run_id": "03575dbb-b388-4b42-9df1-a51e8b1d8a0e",
+            "boot": 3251321505,
+            "batches": 24,
+            "first_us": 33,
+            "first_unique_max": true,
+            "maximum_us": 33,
+            "later_even_median_us": 9.5,
+            "later_odd_median_us": 12,
+            "all_mean_us_per_round": 3.9166666666666665,
+            "later_mean_us_per_round": 3.6086956521739126
+          },
+          {
+            "run_id": "8d2f6707-82fa-40b1-91a2-a4cc7715baf8",
+            "boot": 3251321505,
+            "batches": 24,
+            "first_us": 33,
+            "first_unique_max": true,
+            "maximum_us": 33,
+            "later_even_median_us": 9.5,
+            "later_odd_median_us": 12,
+            "all_mean_us_per_round": 3.9305555555555554,
+            "later_mean_us_per_round": 3.6231884057971016
+          }
+        ],
+        "all_mean_us_per_round": {
+          "mean": 4.055555555555555,
+          "sample_sd": 0.3664140543964699
+        },
+        "later_mean_us_per_round": {
+          "mean": 3.5739130434782607,
+          "sample_sd": 0.040476058097881074
+        }
+      },
+      {
+        "cohort": [
+          "iram_inlined",
+          "1808810017"
+        ],
+        "runs": [
+          {
+            "run_id": "27bc36f5-7c9a-461f-bb1e-95b7a54e59ac",
+            "boot": 1808810017,
+            "batches": 24,
+            "first_us": 4,
+            "first_unique_max": false,
+            "maximum_us": 4,
+            "later_even_median_us": 4.0,
+            "later_odd_median_us": 4,
+            "all_mean_us_per_round": 1.3055555555555556,
+            "later_mean_us_per_round": 1.3043478260869565
+          },
+          {
+            "run_id": "b429271f-a39a-42d9-aac9-6e1926f2dd77",
+            "boot": 1808810017,
+            "batches": 24,
+            "first_us": 3,
+            "first_unique_max": false,
+            "maximum_us": 4,
+            "later_even_median_us": 4.0,
+            "later_odd_median_us": 4,
+            "all_mean_us_per_round": 1.2638888888888888,
+            "later_mean_us_per_round": 1.2753623188405798
+          },
+          {
+            "run_id": "96d8351a-9466-457b-927e-7a296eadf51e",
+            "boot": 1808810017,
+            "batches": 24,
+            "first_us": 4,
+            "first_unique_max": false,
+            "maximum_us": 4,
+            "later_even_median_us": 4.0,
+            "later_odd_median_us": 4,
+            "all_mean_us_per_round": 1.2916666666666667,
+            "later_mean_us_per_round": 1.289855072463768
+          },
+          {
+            "run_id": "dec3b9ba-2efc-4254-8abc-fd4f6f8b75f4",
+            "boot": 1808810017,
+            "batches": 24,
+            "first_us": 4,
+            "first_unique_max": false,
+            "maximum_us": 4,
+            "later_even_median_us": 4.0,
+            "later_odd_median_us": 4,
+            "all_mean_us_per_round": 1.3055555555555556,
+            "later_mean_us_per_round": 1.3043478260869565
+          },
+          {
+            "run_id": "f095489d-f042-418b-982b-faebb77030f4",
+            "boot": 1808810017,
+            "batches": 24,
+            "first_us": 4,
+            "first_unique_max": false,
+            "maximum_us": 4,
+            "later_even_median_us": 4.0,
+            "later_odd_median_us": 4,
+            "all_mean_us_per_round": 1.3055555555555556,
+            "later_mean_us_per_round": 1.3043478260869565
+          }
+        ],
+        "all_mean_us_per_round": {
+          "mean": 1.2944444444444445,
+          "sample_sd": 0.01810889557000739
+        },
+        "later_mean_us_per_round": {
+          "mean": 1.2956521739130435,
+          "sample_sd": 0.01296271291304223
+        }
+      }
+    ]
+  }
+}

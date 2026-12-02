@@ -1,0 +1,1178 @@
+[
+  {
+    "run_id": "de90778f-d747-4c46-bd38-291513d166f0",
+    "artifact_id": "916d5aeb-b1c9-4530-9621-da932b09c10f",
+    "sha256": "7f20f33469c9259a7916996bb7225ff241adf00eaa6d15718792c43958144d68",
+    "mode": "hal",
+    "experiment": "firewall",
+    "probe": "hit",
+    "probe_seq": 1,
+    "boot": 2640206535,
+    "epoch": 40,
+    "clock_hz": 1000000,
+    "clock_bits": 64,
+    "dictionary": 4,
+    "arm_tick": 1956351189,
+    "freeze_tick": 1956662416,
+    "start": "socket_rx",
+    "end": "socket_discarded",
+    "interval_us": 295,
+    "events": [
+      {
+        "event_id": 15,
+        "name": "socket_rx",
+        "tick": 1956357820,
+        "since_first_us": 0,
+        "arg0": 42,
+        "arg1": 0
+      },
+      {
+        "event_id": 16,
+        "name": "socket_discarded",
+        "tick": 1956358115,
+        "since_first_us": 295,
+        "arg0": 0,
+        "arg1": 0
+      }
+    ]
+  },
+  {
+    "run_id": "ed318a57-555e-46ac-934b-d822dd95c9a0",
+    "artifact_id": "b3a16356-fe82-4095-ba4f-597a0fc46b37",
+    "sha256": "6cf5ac5145b1798e1ded037ddfafd19a319bd16519e6e2bd7d0b79181fe75f2b",
+    "mode": "aot",
+    "experiment": "firewall",
+    "probe": "hit",
+    "probe_seq": 1,
+    "boot": 2618669138,
+    "epoch": 1,
+    "clock_hz": 1000000,
+    "clock_bits": 64,
+    "dictionary": 4,
+    "arm_tick": 5549944,
+    "freeze_tick": 5861041,
+    "start": "driver_rx",
+    "end": "driver_rx_end",
+    "interval_us": 315,
+    "events": [
+      {
+        "event_id": 1,
+        "name": "driver_rx",
+        "tick": 5554795,
+        "since_first_us": 0,
+        "arg0": 84,
+        "arg1": 0
+      },
+      {
+        "event_id": 2,
+        "name": "xdp_run_enter",
+        "tick": 5554870,
+        "since_first_us": 75,
+        "arg0": 0,
+        "arg1": 0
+      },
+      {
+        "event_id": 36,
+        "name": "helper_enter",
+        "tick": 5554895,
+        "since_first_us": 100,
+        "arg0": 1,
+        "arg1": 0
+      },
+      {
+        "event_id": 37,
+        "name": "helper_leave",
+        "tick": 5555010,
+        "since_first_us": 215,
+        "arg0": 1,
+        "arg1": 0
+      },
+      {
+        "event_id": 4,
+        "name": "xdp_action_drop",
+        "tick": 5555029,
+        "since_first_us": 234,
+        "arg0": 0,
+        "arg1": 0
+      },
+      {
+        "event_id": 28,
+        "name": "xdp_policy_returned",
+        "tick": 5555031,
+        "since_first_us": 236,
+        "arg0": 0,
+        "arg1": 0
+      },
+      {
+        "event_id": 8,
+        "name": "driver_rx_discarded",
+        "tick": 5555096,
+        "since_first_us": 301,
+        "arg0": 0,
+        "arg1": 0
+      },
+      {
+        "event_id": 25,
+        "name": "driver_normal_drop",
+        "tick": 5555102,
+        "since_first_us": 307,
+        "arg0": 0,
+        "arg1": 0
+      },
+      {
+        "event_id": 23,
+        "name": "driver_rx_end",
+        "tick": 5555110,
+        "since_first_us": 315,
+        "arg0": 0,
+        "arg1": 0
+      }
+    ]
+  },
+  {
+    "run_id": "a2facb52-0e42-4ec6-8c6c-aa34dca4cf99",
+    "artifact_id": "b84585f9-8823-4fc3-a1cb-fe317f0f5d29",
+    "sha256": "c137b8c1849dda230bd6b8084d456d52a68eaae934173a54a6c9549434a488d8",
+    "mode": "jit",
+    "experiment": "firewall",
+    "probe": "hit",
+    "probe_seq": 1,
+    "boot": 4288365606,
+    "epoch": 1,
+    "clock_hz": 1000000,
+    "clock_bits": 64,
+    "dictionary": 4,
+    "arm_tick": 5531548,
+    "freeze_tick": 5832631,
+    "start": "driver_rx",
+    "end": "driver_rx_end",
+    "interval_us": 313,
+    "events": [
+      {
+        "event_id": 1,
+        "name": "driver_rx",
+        "tick": 5536232,
+        "since_first_us": 0,
+        "arg0": 84,
+        "arg1": 0
+      },
+      {
+        "event_id": 2,
+        "name": "xdp_run_enter",
+        "tick": 5536308,
+        "since_first_us": 76,
+        "arg0": 0,
+        "arg1": 0
+      },
+      {
+        "event_id": 36,
+        "name": "helper_enter",
+        "tick": 5536333,
+        "since_first_us": 101,
+        "arg0": 1,
+        "arg1": 0
+      },
+      {
+        "event_id": 37,
+        "name": "helper_leave",
+        "tick": 5536460,
+        "since_first_us": 228,
+        "arg0": 1,
+        "arg1": 0
+      },
+      {
+        "event_id": 4,
+        "name": "xdp_action_drop",
+        "tick": 5536479,
+        "since_first_us": 247,
+        "arg0": 0,
+        "arg1": 0
+      },
+      {
+        "event_id": 28,
+        "name": "xdp_policy_returned",
+        "tick": 5536482,
+        "since_first_us": 250,
+        "arg0": 0,
+        "arg1": 0
+      },
+      {
+        "event_id": 8,
+        "name": "driver_rx_discarded",
+        "tick": 5536536,
+        "since_first_us": 304,
+        "arg0": 0,
+        "arg1": 0
+      },
+      {
+        "event_id": 25,
+        "name": "driver_normal_drop",
+        "tick": 5536537,
+        "since_first_us": 305,
+        "arg0": 0,
+        "arg1": 0
+      },
+      {
+        "event_id": 23,
+        "name": "driver_rx_end",
+        "tick": 5536545,
+        "since_first_us": 313,
+        "arg0": 0,
+        "arg1": 0
+      }
+    ]
+  },
+  {
+    "run_id": "6ea68b18-bf81-4998-8df2-163ce5e25380",
+    "artifact_id": "58d07760-e06c-42cf-9561-bbb67ae247bd",
+    "sha256": "5d8825e4f747938f3fc30fbb5f1c011b1a47f9783e4451a95b653d1cca76d1c5",
+    "mode": "rbpf",
+    "experiment": "firewall",
+    "probe": "hit",
+    "probe_seq": 1,
+    "boot": 4082567806,
+    "epoch": 1,
+    "clock_hz": 1000000,
+    "clock_bits": 64,
+    "dictionary": 4,
+    "arm_tick": 5745908,
+    "freeze_tick": 6047064,
+    "start": "driver_rx",
+    "end": "driver_rx_end",
+    "interval_us": 783,
+    "events": [
+      {
+        "event_id": 1,
+        "name": "driver_rx",
+        "tick": 5749744,
+        "since_first_us": 0,
+        "arg0": 84,
+        "arg1": 0
+      },
+      {
+        "event_id": 2,
+        "name": "xdp_run_enter",
+        "tick": 5749824,
+        "since_first_us": 80,
+        "arg0": 0,
+        "arg1": 0
+      },
+      {
+        "event_id": 36,
+        "name": "helper_enter",
+        "tick": 5750184,
+        "since_first_us": 440,
+        "arg0": 1,
+        "arg1": 0
+      },
+      {
+        "event_id": 37,
+        "name": "helper_leave",
+        "tick": 5750337,
+        "since_first_us": 593,
+        "arg0": 1,
+        "arg1": 0
+      },
+      {
+        "event_id": 4,
+        "name": "xdp_action_drop",
+        "tick": 5750433,
+        "since_first_us": 689,
+        "arg0": 0,
+        "arg1": 0
+      },
+      {
+        "event_id": 28,
+        "name": "xdp_policy_returned",
+        "tick": 5750436,
+        "since_first_us": 692,
+        "arg0": 0,
+        "arg1": 0
+      },
+      {
+        "event_id": 8,
+        "name": "driver_rx_discarded",
+        "tick": 5750518,
+        "since_first_us": 774,
+        "arg0": 0,
+        "arg1": 0
+      },
+      {
+        "event_id": 25,
+        "name": "driver_normal_drop",
+        "tick": 5750520,
+        "since_first_us": 776,
+        "arg0": 0,
+        "arg1": 0
+      },
+      {
+        "event_id": 23,
+        "name": "driver_rx_end",
+        "tick": 5750527,
+        "since_first_us": 783,
+        "arg0": 0,
+        "arg1": 0
+      }
+    ]
+  },
+  {
+    "run_id": "67781dc0-49e0-405d-a59d-6707a15fbf45",
+    "artifact_id": "3cd37466-2bcd-488e-9c85-83d53591f9d6",
+    "sha256": "a0a35ac891c449f484c0276c07f7f458b6276014cbd346bf5228a7670a7f57fb",
+    "mode": "hal",
+    "experiment": "firewall",
+    "probe": "miss",
+    "probe_seq": 1,
+    "boot": 2640206535,
+    "epoch": 41,
+    "clock_hz": 1000000,
+    "clock_bits": 64,
+    "dictionary": 4,
+    "arm_tick": 1959026127,
+    "freeze_tick": 1959317138,
+    "start": "socket_rx",
+    "end": "socket_delivered",
+    "interval_us": 307,
+    "events": [
+      {
+        "event_id": 15,
+        "name": "socket_rx",
+        "tick": 1959031996,
+        "since_first_us": 0,
+        "arg0": 42,
+        "arg1": 0
+      },
+      {
+        "event_id": 17,
+        "name": "socket_delivered",
+        "tick": 1959032303,
+        "since_first_us": 307,
+        "arg0": 0,
+        "arg1": 0
+      }
+    ]
+  },
+  {
+    "run_id": "06a92b3c-4b25-4ce3-a28c-6c5e30a83d95",
+    "artifact_id": "f4e7af55-4813-45d7-b7e6-b556b01d96e2",
+    "sha256": "407f8fd03006b35e8bb092951fdeeaa507ccc524d822f34c6b7b38ce43e72dbd",
+    "mode": "aot",
+    "experiment": "firewall",
+    "probe": "miss",
+    "probe_seq": 1,
+    "boot": 2618669138,
+    "epoch": 2,
+    "clock_hz": 1000000,
+    "clock_bits": 64,
+    "dictionary": 4,
+    "arm_tick": 8180373,
+    "freeze_tick": 8471735,
+    "start": "driver_rx",
+    "end": "driver_rx_end",
+    "interval_us": 325,
+    "events": [
+      {
+        "event_id": 1,
+        "name": "driver_rx",
+        "tick": 8184794,
+        "since_first_us": 0,
+        "arg0": 84,
+        "arg1": 0
+      },
+      {
+        "event_id": 2,
+        "name": "xdp_run_enter",
+        "tick": 8184873,
+        "since_first_us": 79,
+        "arg0": 0,
+        "arg1": 0
+      },
+      {
+        "event_id": 36,
+        "name": "helper_enter",
+        "tick": 8184898,
+        "since_first_us": 104,
+        "arg0": 1,
+        "arg1": 0
+      },
+      {
+        "event_id": 37,
+        "name": "helper_leave",
+        "tick": 8185021,
+        "since_first_us": 227,
+        "arg0": 1,
+        "arg1": 0
+      },
+      {
+        "event_id": 3,
+        "name": "xdp_action_pass",
+        "tick": 8185040,
+        "since_first_us": 246,
+        "arg0": 0,
+        "arg1": 0
+      },
+      {
+        "event_id": 28,
+        "name": "xdp_policy_returned",
+        "tick": 8185042,
+        "since_first_us": 248,
+        "arg0": 0,
+        "arg1": 0
+      },
+      {
+        "event_id": 7,
+        "name": "driver_rx_enqueued",
+        "tick": 8185070,
+        "since_first_us": 276,
+        "arg0": 1,
+        "arg1": 0
+      },
+      {
+        "event_id": 23,
+        "name": "driver_rx_end",
+        "tick": 8185119,
+        "since_first_us": 325,
+        "arg0": 0,
+        "arg1": 0
+      }
+    ]
+  },
+  {
+    "run_id": "9051120e-dbb6-4f5f-9392-f17ae6123297",
+    "artifact_id": "c3de6670-31df-4821-9ddd-d6af4a4b61e8",
+    "sha256": "e16af975582442eefb749bd3622598996d78276e66238542fb90296f75da4227",
+    "mode": "jit",
+    "experiment": "firewall",
+    "probe": "miss",
+    "probe_seq": 1,
+    "boot": 4288365606,
+    "epoch": 2,
+    "clock_hz": 1000000,
+    "clock_bits": 64,
+    "dictionary": 4,
+    "arm_tick": 8151289,
+    "freeze_tick": 8452307,
+    "start": "driver_rx",
+    "end": "driver_rx_end",
+    "interval_us": 323,
+    "events": [
+      {
+        "event_id": 1,
+        "name": "driver_rx",
+        "tick": 8155812,
+        "since_first_us": 0,
+        "arg0": 84,
+        "arg1": 0
+      },
+      {
+        "event_id": 2,
+        "name": "xdp_run_enter",
+        "tick": 8155892,
+        "since_first_us": 80,
+        "arg0": 0,
+        "arg1": 0
+      },
+      {
+        "event_id": 36,
+        "name": "helper_enter",
+        "tick": 8155918,
+        "since_first_us": 106,
+        "arg0": 1,
+        "arg1": 0
+      },
+      {
+        "event_id": 37,
+        "name": "helper_leave",
+        "tick": 8156032,
+        "since_first_us": 220,
+        "arg0": 1,
+        "arg1": 0
+      },
+      {
+        "event_id": 3,
+        "name": "xdp_action_pass",
+        "tick": 8156052,
+        "since_first_us": 240,
+        "arg0": 0,
+        "arg1": 0
+      },
+      {
+        "event_id": 28,
+        "name": "xdp_policy_returned",
+        "tick": 8156054,
+        "since_first_us": 242,
+        "arg0": 0,
+        "arg1": 0
+      },
+      {
+        "event_id": 7,
+        "name": "driver_rx_enqueued",
+        "tick": 8156082,
+        "since_first_us": 270,
+        "arg0": 1,
+        "arg1": 0
+      },
+      {
+        "event_id": 23,
+        "name": "driver_rx_end",
+        "tick": 8156135,
+        "since_first_us": 323,
+        "arg0": 0,
+        "arg1": 0
+      }
+    ]
+  },
+  {
+    "run_id": "86f62736-9590-41ed-aa68-0e1e4a5b2264",
+    "artifact_id": "fb8f30d1-f71f-4065-94ec-88aaada4a1a1",
+    "sha256": "bcd4ccf16935eed6f682e71552092d2a15ad76341b8fa47a09ce136136574749",
+    "mode": "rbpf",
+    "experiment": "firewall",
+    "probe": "miss",
+    "probe_seq": 1,
+    "boot": 4082567806,
+    "epoch": 2,
+    "clock_hz": 1000000,
+    "clock_bits": 64,
+    "dictionary": 4,
+    "arm_tick": 8356515,
+    "freeze_tick": 8647563,
+    "start": "driver_rx",
+    "end": "driver_rx_end",
+    "interval_us": 734,
+    "events": [
+      {
+        "event_id": 1,
+        "name": "driver_rx",
+        "tick": 8360938,
+        "since_first_us": 0,
+        "arg0": 84,
+        "arg1": 0
+      },
+      {
+        "event_id": 2,
+        "name": "xdp_run_enter",
+        "tick": 8361014,
+        "since_first_us": 76,
+        "arg0": 0,
+        "arg1": 0
+      },
+      {
+        "event_id": 36,
+        "name": "helper_enter",
+        "tick": 8361375,
+        "since_first_us": 437,
+        "arg0": 1,
+        "arg1": 0
+      },
+      {
+        "event_id": 37,
+        "name": "helper_leave",
+        "tick": 8361512,
+        "since_first_us": 574,
+        "arg0": 1,
+        "arg1": 0
+      },
+      {
+        "event_id": 3,
+        "name": "xdp_action_pass",
+        "tick": 8361573,
+        "since_first_us": 635,
+        "arg0": 0,
+        "arg1": 0
+      },
+      {
+        "event_id": 28,
+        "name": "xdp_policy_returned",
+        "tick": 8361576,
+        "since_first_us": 638,
+        "arg0": 0,
+        "arg1": 0
+      },
+      {
+        "event_id": 7,
+        "name": "driver_rx_enqueued",
+        "tick": 8361602,
+        "since_first_us": 664,
+        "arg0": 1,
+        "arg1": 0
+      },
+      {
+        "event_id": 23,
+        "name": "driver_rx_end",
+        "tick": 8361672,
+        "since_first_us": 734,
+        "arg0": 0,
+        "arg1": 0
+      }
+    ]
+  },
+  {
+    "run_id": "f3a31e18-f9b7-472a-91e6-230cde94f27f",
+    "artifact_id": "4518df95-de92-4313-bc24-bc3bd486b28b",
+    "sha256": "971a541deceea65a64f3792cd49d41daf41bbf8be6e836bacb35f8a1835dbd18",
+    "mode": "hal",
+    "experiment": "just_drop",
+    "probe": "tagged",
+    "probe_seq": 1,
+    "boot": 2265427968,
+    "epoch": 40,
+    "clock_hz": 1000000,
+    "clock_bits": 64,
+    "dictionary": 4,
+    "arm_tick": 1523731341,
+    "freeze_tick": 1524042374,
+    "start": "socket_rx",
+    "end": "socket_discarded",
+    "interval_us": 267,
+    "events": [
+      {
+        "event_id": 15,
+        "name": "socket_rx",
+        "tick": 1523737831,
+        "since_first_us": 0,
+        "arg0": 40,
+        "arg1": 0
+      },
+      {
+        "event_id": 16,
+        "name": "socket_discarded",
+        "tick": 1523738098,
+        "since_first_us": 267,
+        "arg0": 0,
+        "arg1": 0
+      }
+    ]
+  },
+  {
+    "run_id": "f78e4b23-41e1-4bba-98bf-7aa395762e4c",
+    "artifact_id": "59aa147b-4edd-4cbc-91c0-0583c883390f",
+    "sha256": "17c63a8e1db9e1dd620baa83455fed95b47ad2a7053edbf41b562f02ae785839",
+    "mode": "aot",
+    "experiment": "just_drop",
+    "probe": "tagged",
+    "probe_seq": 1,
+    "boot": 137761641,
+    "epoch": 1,
+    "clock_hz": 1000000,
+    "clock_bits": 64,
+    "dictionary": 4,
+    "arm_tick": 3499039,
+    "freeze_tick": 3800154,
+    "start": "driver_rx",
+    "end": "driver_rx_end",
+    "interval_us": 211,
+    "events": [
+      {
+        "event_id": 1,
+        "name": "driver_rx",
+        "tick": 3504387,
+        "since_first_us": 0,
+        "arg0": 82,
+        "arg1": 0
+      },
+      {
+        "event_id": 2,
+        "name": "xdp_run_enter",
+        "tick": 3504463,
+        "since_first_us": 76,
+        "arg0": 0,
+        "arg1": 0
+      },
+      {
+        "event_id": 4,
+        "name": "xdp_action_drop",
+        "tick": 3504495,
+        "since_first_us": 108,
+        "arg0": 0,
+        "arg1": 0
+      },
+      {
+        "event_id": 28,
+        "name": "xdp_policy_returned",
+        "tick": 3504500,
+        "since_first_us": 113,
+        "arg0": 0,
+        "arg1": 0
+      },
+      {
+        "event_id": 8,
+        "name": "driver_rx_discarded",
+        "tick": 3504588,
+        "since_first_us": 201,
+        "arg0": 0,
+        "arg1": 0
+      },
+      {
+        "event_id": 25,
+        "name": "driver_normal_drop",
+        "tick": 3504589,
+        "since_first_us": 202,
+        "arg0": 0,
+        "arg1": 0
+      },
+      {
+        "event_id": 23,
+        "name": "driver_rx_end",
+        "tick": 3504598,
+        "since_first_us": 211,
+        "arg0": 0,
+        "arg1": 0
+      }
+    ]
+  },
+  {
+    "run_id": "5f5f7527-d3d2-4c8c-a1c3-dcc36030ad77",
+    "artifact_id": "e0476aea-bfa6-4aa3-a4b8-a10abe89b1a5",
+    "sha256": "816db5265c52cb6789ef67b6c5a4e55ca9031ab13b35ed315db1c1e656e0c349",
+    "mode": "jit",
+    "experiment": "just_drop",
+    "probe": "tagged",
+    "probe_seq": 1,
+    "boot": 3924247559,
+    "epoch": 1,
+    "clock_hz": 1000000,
+    "clock_bits": 64,
+    "dictionary": 4,
+    "arm_tick": 3442845,
+    "freeze_tick": 3744972,
+    "start": "driver_rx",
+    "end": "driver_rx_end",
+    "interval_us": 231,
+    "events": [
+      {
+        "event_id": 1,
+        "name": "driver_rx",
+        "tick": 3447720,
+        "since_first_us": 0,
+        "arg0": 82,
+        "arg1": 0
+      },
+      {
+        "event_id": 2,
+        "name": "xdp_run_enter",
+        "tick": 3447796,
+        "since_first_us": 76,
+        "arg0": 0,
+        "arg1": 0
+      },
+      {
+        "event_id": 4,
+        "name": "xdp_action_drop",
+        "tick": 3447829,
+        "since_first_us": 109,
+        "arg0": 0,
+        "arg1": 0
+      },
+      {
+        "event_id": 28,
+        "name": "xdp_policy_returned",
+        "tick": 3447834,
+        "since_first_us": 114,
+        "arg0": 0,
+        "arg1": 0
+      },
+      {
+        "event_id": 8,
+        "name": "driver_rx_discarded",
+        "tick": 3447940,
+        "since_first_us": 220,
+        "arg0": 0,
+        "arg1": 0
+      },
+      {
+        "event_id": 25,
+        "name": "driver_normal_drop",
+        "tick": 3447942,
+        "since_first_us": 222,
+        "arg0": 0,
+        "arg1": 0
+      },
+      {
+        "event_id": 23,
+        "name": "driver_rx_end",
+        "tick": 3447951,
+        "since_first_us": 231,
+        "arg0": 0,
+        "arg1": 0
+      }
+    ]
+  },
+  {
+    "run_id": "c734ad71-e298-499c-ba6e-98f013e0636f",
+    "artifact_id": "88fd028f-f4d7-45d1-8b62-8d8440ebd1ca",
+    "sha256": "aad1ee13ff91e6271127d4d96ad7273be7213cb86dbbb5fe25d85822cfa615a4",
+    "mode": "rbpf",
+    "experiment": "just_drop",
+    "probe": "tagged",
+    "probe_seq": 1,
+    "boot": 844415552,
+    "epoch": 1,
+    "clock_hz": 1000000,
+    "clock_bits": 64,
+    "dictionary": 4,
+    "arm_tick": 3449261,
+    "freeze_tick": 3750387,
+    "start": "driver_rx",
+    "end": "driver_rx_end",
+    "interval_us": 361,
+    "events": [
+      {
+        "event_id": 1,
+        "name": "driver_rx",
+        "tick": 3453893,
+        "since_first_us": 0,
+        "arg0": 82,
+        "arg1": 0
+      },
+      {
+        "event_id": 2,
+        "name": "xdp_run_enter",
+        "tick": 3453981,
+        "since_first_us": 88,
+        "arg0": 0,
+        "arg1": 0
+      },
+      {
+        "event_id": 4,
+        "name": "xdp_action_drop",
+        "tick": 3454154,
+        "since_first_us": 261,
+        "arg0": 0,
+        "arg1": 0
+      },
+      {
+        "event_id": 28,
+        "name": "xdp_policy_returned",
+        "tick": 3454156,
+        "since_first_us": 263,
+        "arg0": 0,
+        "arg1": 0
+      },
+      {
+        "event_id": 8,
+        "name": "driver_rx_discarded",
+        "tick": 3454240,
+        "since_first_us": 347,
+        "arg0": 0,
+        "arg1": 0
+      },
+      {
+        "event_id": 25,
+        "name": "driver_normal_drop",
+        "tick": 3454241,
+        "since_first_us": 348,
+        "arg0": 0,
+        "arg1": 0
+      },
+      {
+        "event_id": 23,
+        "name": "driver_rx_end",
+        "tick": 3454254,
+        "since_first_us": 361,
+        "arg0": 0,
+        "arg1": 0
+      }
+    ]
+  },
+  {
+    "run_id": "11c7665d-0cde-48a1-97a8-287626a170ef",
+    "artifact_id": "f3a693ce-2328-481f-bfad-13ee15ab7520",
+    "sha256": "b2331ca86b55ac3edc532f99a70ca124e2c82329d1861fc17dc918b48f6d7a3a",
+    "mode": "hal",
+    "experiment": "just_tx",
+    "probe": "tagged",
+    "probe_seq": 1,
+    "boot": 97734628,
+    "epoch": 40,
+    "clock_hz": 1000000,
+    "clock_bits": 64,
+    "dictionary": 4,
+    "arm_tick": 2818053922,
+    "freeze_tick": 2818314823,
+    "start": "socket_rx",
+    "end": "socket_send_queued",
+    "interval_us": 350,
+    "events": [
+      {
+        "event_id": 15,
+        "name": "socket_rx",
+        "tick": 2818059990,
+        "since_first_us": 0,
+        "arg0": 40,
+        "arg1": 0
+      },
+      {
+        "event_id": 21,
+        "name": "socket_send_begin",
+        "tick": 2818060274,
+        "since_first_us": 284,
+        "arg0": 0,
+        "arg1": 0
+      },
+      {
+        "event_id": 18,
+        "name": "socket_send_queued",
+        "tick": 2818060340,
+        "since_first_us": 350,
+        "arg0": 0,
+        "arg1": 0
+      }
+    ]
+  },
+  {
+    "run_id": "86a177b8-f921-4c73-8cab-7a79045640d3",
+    "artifact_id": "30d6beee-bd8d-4065-94fb-b844948eb8a7",
+    "sha256": "b89f348392a063b88a2fa852ff2c819474f8f5475834e04b6c20dcb80a8bfe24",
+    "mode": "aot",
+    "experiment": "just_tx",
+    "probe": "tagged",
+    "probe_seq": 1,
+    "boot": 2507727867,
+    "epoch": 1,
+    "clock_hz": 1000000,
+    "clock_bits": 64,
+    "dictionary": 4,
+    "arm_tick": 3611227,
+    "freeze_tick": 3872271,
+    "start": "driver_rx",
+    "end": "driver_rx_end",
+    "interval_us": 244,
+    "events": [
+      {
+        "event_id": 1,
+        "name": "driver_rx",
+        "tick": 3617148,
+        "since_first_us": 0,
+        "arg0": 82,
+        "arg1": 0
+      },
+      {
+        "event_id": 2,
+        "name": "xdp_run_enter",
+        "tick": 3617232,
+        "since_first_us": 84,
+        "arg0": 0,
+        "arg1": 0
+      },
+      {
+        "event_id": 36,
+        "name": "helper_enter",
+        "tick": 3617260,
+        "since_first_us": 112,
+        "arg0": 1,
+        "arg1": 0
+      },
+      {
+        "event_id": 37,
+        "name": "helper_leave",
+        "tick": 3617273,
+        "since_first_us": 125,
+        "arg0": 1,
+        "arg1": 0
+      },
+      {
+        "event_id": 5,
+        "name": "xdp_action_tx",
+        "tick": 3617299,
+        "since_first_us": 151,
+        "arg0": 0,
+        "arg1": 0
+      },
+      {
+        "event_id": 28,
+        "name": "xdp_policy_returned",
+        "tick": 3617301,
+        "since_first_us": 153,
+        "arg0": 0,
+        "arg1": 0
+      },
+      {
+        "event_id": 27,
+        "name": "driver_tx_enqueued",
+        "tick": 3617380,
+        "since_first_us": 232,
+        "arg0": 0,
+        "arg1": 0
+      },
+      {
+        "event_id": 23,
+        "name": "driver_rx_end",
+        "tick": 3617392,
+        "since_first_us": 244,
+        "arg0": 0,
+        "arg1": 0
+      }
+    ]
+  },
+  {
+    "run_id": "59f185c3-4ca9-4dd3-a8d7-5bdaf7fec001",
+    "artifact_id": "eed10d47-f2b8-47f6-8f7f-714d4af00097",
+    "sha256": "be4be968dc2baad9e79129ebd978574af76617f1c70a72b3d39c68cd7e735cd7",
+    "mode": "jit",
+    "experiment": "just_tx",
+    "probe": "tagged",
+    "probe_seq": 1,
+    "boot": 1954164050,
+    "epoch": 1,
+    "clock_hz": 1000000,
+    "clock_bits": 64,
+    "dictionary": 4,
+    "arm_tick": 3534622,
+    "freeze_tick": 3795522,
+    "start": "driver_rx",
+    "end": "driver_rx_end",
+    "interval_us": 235,
+    "events": [
+      {
+        "event_id": 1,
+        "name": "driver_rx",
+        "tick": 3539346,
+        "since_first_us": 0,
+        "arg0": 82,
+        "arg1": 0
+      },
+      {
+        "event_id": 2,
+        "name": "xdp_run_enter",
+        "tick": 3539418,
+        "since_first_us": 72,
+        "arg0": 0,
+        "arg1": 0
+      },
+      {
+        "event_id": 36,
+        "name": "helper_enter",
+        "tick": 3539447,
+        "since_first_us": 101,
+        "arg0": 1,
+        "arg1": 0
+      },
+      {
+        "event_id": 37,
+        "name": "helper_leave",
+        "tick": 3539460,
+        "since_first_us": 114,
+        "arg0": 1,
+        "arg1": 0
+      },
+      {
+        "event_id": 5,
+        "name": "xdp_action_tx",
+        "tick": 3539483,
+        "since_first_us": 137,
+        "arg0": 0,
+        "arg1": 0
+      },
+      {
+        "event_id": 28,
+        "name": "xdp_policy_returned",
+        "tick": 3539485,
+        "since_first_us": 139,
+        "arg0": 0,
+        "arg1": 0
+      },
+      {
+        "event_id": 27,
+        "name": "driver_tx_enqueued",
+        "tick": 3539572,
+        "since_first_us": 226,
+        "arg0": 0,
+        "arg1": 0
+      },
+      {
+        "event_id": 23,
+        "name": "driver_rx_end",
+        "tick": 3539581,
+        "since_first_us": 235,
+        "arg0": 0,
+        "arg1": 0
+      }
+    ]
+  },
+  {
+    "run_id": "c24337a4-d8f5-495e-a253-68ea63c196d2",
+    "artifact_id": "390816b4-c8b2-4d62-809c-8c5983730f2b",
+    "sha256": "fbf54836fe4fa93c7f401cd4458949fb27ae76759cf37406fb4a8c141c640b41",
+    "mode": "rbpf",
+    "experiment": "just_tx",
+    "probe": "tagged",
+    "probe_seq": 1,
+    "boot": 1908815214,
+    "epoch": 1,
+    "clock_hz": 1000000,
+    "clock_bits": 64,
+    "dictionary": 4,
+    "arm_tick": 3549726,
+    "freeze_tick": 3810883,
+    "start": "driver_rx",
+    "end": "driver_rx_end",
+    "interval_us": 837,
+    "events": [
+      {
+        "event_id": 1,
+        "name": "driver_rx",
+        "tick": 3554455,
+        "since_first_us": 0,
+        "arg0": 82,
+        "arg1": 0
+      },
+      {
+        "event_id": 2,
+        "name": "xdp_run_enter",
+        "tick": 3554535,
+        "since_first_us": 80,
+        "arg0": 0,
+        "arg1": 0
+      },
+      {
+        "event_id": 36,
+        "name": "helper_enter",
+        "tick": 3555035,
+        "since_first_us": 580,
+        "arg0": 1,
+        "arg1": 0
+      },
+      {
+        "event_id": 37,
+        "name": "helper_leave",
+        "tick": 3555063,
+        "since_first_us": 608,
+        "arg0": 1,
+        "arg1": 0
+      },
+      {
+        "event_id": 5,
+        "name": "xdp_action_tx",
+        "tick": 3555176,
+        "since_first_us": 721,
+        "arg0": 0,
+        "arg1": 0
+      },
+      {
+        "event_id": 28,
+        "name": "xdp_policy_returned",
+        "tick": 3555178,
+        "since_first_us": 723,
+        "arg0": 0,
+        "arg1": 0
+      },
+      {
+        "event_id": 27,
+        "name": "driver_tx_enqueued",
+        "tick": 3555279,
+        "since_first_us": 824,
+        "arg0": 0,
+        "arg1": 0
+      },
+      {
+        "event_id": 23,
+        "name": "driver_rx_end",
+        "tick": 3555292,
+        "since_first_us": 837,
+        "arg0": 0,
+        "arg1": 0
+      }
+    ]
+  }
+]

@@ -203,5 +203,7 @@ The trace and packet clock measurements describe different intervals.
 PR48 compared AOT copy and zero-copy TX at 1,400, 1,600, 2,000, and 2,400 packets/s with queue and ownership counters.
 This covers the rates in Issue #40. The data do not establish RX-buffer retention as the cause of earlier changes.
 A controlled queue-occupancy test at those rates could test the causal explanation.
-PR48 also measured Firewall lookup histograms. A per-invocation map-helper count and timing trace remains open.
+PR48 measured Firewall lookup histograms and one tagged probe per Trace condition.
+The [Trace replay](../../medium/pr50/README.md#just-drop-and-single-probe-traces) checks the helper events for those probes.
+A load-wide helper distribution remains open.
 Any formal collection under the new HAL strcmp timing implementation needs maintainer scheduling and fresh samples.

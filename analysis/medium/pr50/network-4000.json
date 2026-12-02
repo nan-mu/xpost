@@ -1,0 +1,90 @@
+{
+  "firewall/hal": {
+    "run_ids": [
+      "17b8ca69-bab5-4d66-af90-804896509539",
+      "6e6f617e-398a-4ad1-8e11-2bd80027a070",
+      "a54eb8f6-e6aa-4a81-b4f2-4f3e8b0b6c92"
+    ],
+    "offered_pps": 3971.6443774835443,
+    "offered_minus_target_percent": -0.708890562911387,
+    "legal_delivery_ratio": 0.4897106063513703,
+    "illegal_hit_ratio": 0.5029052978470181
+  },
+  "firewall/aot": {
+    "run_ids": [
+      "b9d08dc6-d61f-4ee8-81b8-710ad563b9be",
+      "2a5196bd-2c73-4c9d-93bb-48c01979f885",
+      "264464dc-eb77-40e1-a235-ebd348d5d800"
+    ],
+    "offered_pps": 3999.8666387119592,
+    "offered_minus_target_percent": -0.00333403220101521,
+    "legal_delivery_ratio": 0.9751928793687836,
+    "illegal_hit_ratio": 1.0
+  },
+  "firewall/jit": {
+    "run_ids": [
+      "225e28f5-d1f0-429d-b80b-78b8a444ea09",
+      "16870f9f-f6a5-4c87-a621-f481df808339",
+      "224a5405-fda7-41cd-8089-a93b3cbb19f0"
+    ],
+    "offered_pps": 3996.4108987215086,
+    "offered_minus_target_percent": -0.08972753196228034,
+    "legal_delivery_ratio": 0.9690349878440324,
+    "illegal_hit_ratio": 1.0
+  },
+  "firewall/rbpf": {
+    "run_ids": [
+      "6499eba0-f4ca-4639-a154-958baba79233",
+      "f2e368c6-8480-4181-8781-b9b5ffd55f3b",
+      "67a47776-66df-487f-baf5-bd279c0b1512"
+    ],
+    "offered_pps": 3902.2777452960004,
+    "offered_minus_target_percent": -2.443056367599994,
+    "legal_delivery_ratio": 0.40844545044605907,
+    "illegal_hit_ratio": 1.0
+  },
+  "just_tx/hal": {
+    "run_ids": [
+      "70e55afc-2603-4b2a-9959-a23e477cb57e",
+      "4f1872ab-3815-447a-b358-c4a19e6ee94f",
+      "e0b70b8a-7971-4da3-9e91-a9dd45f22132"
+    ],
+    "offered_pps": 3957.5666403696546,
+    "offered_minus_target_percent": -1.0608339907586362,
+    "reply_per_send_second": 938.3999937646427,
+    "qualified_loss": 0.7628823722347504
+  },
+  "just_tx/aot": {
+    "run_ids": [
+      "982d7ec0-73a0-4e58-9b14-edc1e01eb226",
+      "cc6c066f-9839-46fa-a96a-f8c982750905",
+      "3dcb91cb-0426-4e64-9133-89ca5659c002"
+    ],
+    "offered_pps": 3953.5552847401736,
+    "offered_minus_target_percent": -1.1611178814956546,
+    "reply_per_send_second": 1087.366591988994,
+    "qualified_loss": 0.7249652646522149
+  },
+  "just_tx/jit": {
+    "run_ids": [
+      "70bdc2eb-2551-4d76-bd96-8f3d4fb0127d",
+      "04962ca7-352a-4a91-80cc-e2bd7d814ee8",
+      "e116721b-c426-424f-aefb-cdd14418a113"
+    ],
+    "offered_pps": 3956.92219738076,
+    "offered_minus_target_percent": -1.0769450654810053,
+    "reply_per_send_second": 1141.7888817233338,
+    "qualified_loss": 0.711441265699546
+  },
+  "just_tx/rbpf": {
+    "run_ids": [
+      "76cac9bb-0727-491e-8450-ed12bf3e23b4",
+      "b841996e-d6f9-4b44-ac40-56b654edc978",
+      "286ad8e1-7a71-4144-aa5c-74084963045b"
+    ],
+    "offered_pps": 3370.5110811370296,
+    "offered_minus_target_percent": -15.73722297157426,
+    "reply_per_send_second": 72.16666601499853,
+    "qualified_loss": 0.9785450704088072
+  }
+}

@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import re
 from statistics import mean, stdev
+from uuid import UUID
 
 from network_counters import require, snapshots
 from sample_data import json_lines, network_fields
@@ -109,7 +110,15 @@ def derive(row):
         hit = delta.pop(hit_ip)
         legal = sum(s[4] == "legal" for s in sends.values())
         illegal = sum(s[4] == "illegal" for s in sends.values())
-        matched = len(set(observation["firewall_tokens"]))
+        # Match the runner's legal token generator. A foreign observation
+        # cannot qualify as delivery merely because it is unique.
+        salt = int.from_bytes(UUID(row["run_id"]).bytes[:8], "little") % 32_767
+        legal_tokens = {(salt + s[0] // 10) % 32_767 + 1 for s in sends.values()
+                        if s[4] == "legal"}
+        observed = set(observation["firewall_tokens"])
+        require(len(legal_tokens) == legal and observed <= legal_tokens,
+                f"Firewall token does not match submitted legal probes in {row['run_id']}")
+        matched = len(observed)
         result.update(sent_legal=legal, sent_illegal=illegal, matched_legal=matched,
                       blocked_hit_delta=hit, off_target_blacklist_hits=sum(delta.values()),
                       legal_delivery_ratio=divide(matched, legal), illegal_hit_ratio=divide(hit, illegal),
@@ -124,6 +133,9 @@ def derive(row):
                       tagged_ingress_pps=(ingress/ticks)*1e6, completed_drop_pps=(normal/ticks)*1e6)
     elif kind == "just_tx":
         result.update(tx_result(row, sends, observation))
+        before, after = observation["rxcnt_before"], observation["rxcnt_after"]
+        result["rxcnt_delta"] = after - before if None not in (before, after) and after >= before else None
+        result["drain_wall_ns"] = observation["drain_wall_ns"]
     return result
 
 
