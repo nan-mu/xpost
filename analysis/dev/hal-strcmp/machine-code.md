@@ -4,7 +4,16 @@
 
 The [run records](timing.json) link each boot to the Firmware ELF SHA-256.
 The source for the original firmware matches PR48 merge `8496634aaf3f48b0683b590f02ced013f25aa087`.
-Its rebuild has a distinct Firmware ELF digest. Its behavior reproduces the archived startup and parity effects.
+The [PR48 Full manifest](../../medium/6d1f8dcd-1b41-4a65-a5cf-990683f69267/campaign-manifest.json) records the measured HAL Firmware ELF for each workload.
+
+| HAL workload | Measured Firmware ELF SHA-256 | Rebuilt Firmware ELF SHA-256 |
+| --- | --- | --- |
+| strcmp | `d4f25486dd998cbda97074fc44139fa022861b0d0b97ed60170f6ba0287916df` | `48ac5a0883904aacb2195750b8b8e173fb4731359bc51bc4ee7b5910887b2f44` |
+| matmul | `9fdc311b7548740aa4967239bde0c79e2dc2ea2b073eb5fe74dd77136ca24e7b` | `c4228bf9ffda1274a5eed1c8b1af4068ca4b9666f20357422f6587e69d232932` |
+
+The original Flash condition in the run records uses the rebuilt `strcmp` Firmware ELF.
+Its behavior reproduces the archived startup and parity effects.
+The digest differences limit claims about exact historical addresses.
 The final RAM firmware matches commit `3d3d17e7221fe46ca5922237c5dd69798a2fd21b`.
 The rebuilt final pilot used the exact same RAM Firmware ELF digest.
 
@@ -86,9 +95,8 @@ cargo build-hal --locked --features matmul --bin exec_bench_hal_matmul --target-
 
 The workload source matches `8496634aaf3f48b0683b590f02ced013f25aa087`.
 The strcmp-only attributes do not apply to this HAL matmul build.
-It gives `c4228bf9ffda1274a5eed1c8b1af4068ca4b9666f20357422f6587e69d232932`.
-The archived measured Firmware ELF has digest `9fdc311b7548740aa4967239bde0c79e2dc2ea2b073eb5fe74dd77136ca24e7b`.
-The tested source and build settings support inspection. The digest difference limits claims about exact historical addresses.
+The rebuild gives the `matmul` digest in the Firmware ELF table.
+The tested source and build settings support inspection.
 In the rebuild, `Matmul::round` begins at `0x42019b94`.
 It calls `memset` at `0x42019bde` for the 26-word array and at `0x42019c2c` for its active prefix.
 Its product loop uses byte loads and word accumulator loads and stores.

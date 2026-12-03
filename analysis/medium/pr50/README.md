@@ -23,6 +23,8 @@ The [network run ledger](network-runs.jsonl) contains all 468 load runs.
 The [4,000 packet/s groups](network-4000.json) identify the 24 selected run IDs.
 The [Trace table](network-traces.json) contains all 16 accepted network traces.
 The [EXB2 table](exb2-timing.json) contains per-run facts and run-level summaries.
+The DEV replay checks the condition manifest, both Metrics snapshots, and the fixed request and response digests.
+It verifies the complete ordered batches before it calculates each run's timing.
 
 ## Network load results
 

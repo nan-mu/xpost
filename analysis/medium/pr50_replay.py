@@ -9,6 +9,7 @@ from statistics import mean, median, stdev
 import struct
 from uuid import UUID
 
+from dev_exb2_replay import verified_dev_runs
 from network_counters import require
 from network_sample_statistics import campaign_samples
 from sample_data import json_lines, one_exb2_run
@@ -229,24 +230,13 @@ def replay_timing(archive, admitted, dev_dir):
         output[suite] = {"accepted_runs": len(seen), "hal_first_unique_max_runs": hal_first_count,
                          "comparison": timing_groups(groups)}
     dev_groups = defaultdict(list)
-    condition_for = {
-        row["run_id"]: value["condition"]
-        for value in read_json(dev_dir / "timing.json")["conditions"] for row in value["run_values"]
-    }
-    for run in json_lines(dev_dir / "runs.jsonl.gz"):
-        batches = sorted(run["batches"], key=lambda b: b["sample_index"])
-        require(run["mode"] == "hal" and run["workload"] == "strcmp" and run["complete"]
-                and len(batches) == run["expected_batches"]
-                and run["tick_hz"] == 1_000_000 and run["tick_bits"] == 64 and run["rounds"] == 3
-                and all(b["golden_match"] and b["output_bytes"] == 8258
-                        and b["output_sha256"] == run["golden_sha256"]
-                        and b["boot_id"] == run["boot"] and b["execution_return"] == 0
-                        and b["end_tick"] > b["begin_tick"] and b["sample_index"] == i
-                        for i, b in enumerate(batches)), f"Invalid DEV run {run['run_id']}")
-        dev_groups[condition_for.pop(run["run_id"]), str(run["boot"])].append(
-            batch_timing(run["run_id"], run["boot"], batches)
-        )
-    require(not condition_for, "Missing saved DEV runs")
+    for condition, saved, batches in verified_dev_runs(dev_dir):
+        run_id, boot = saved["run_id"], condition["boot"]
+        timing = batch_timing(run_id, boot, batches)
+        require((timing["first_us"], timing["maximum_us"], round(timing["all_mean_us_per_round"], 6))
+                == (saved["first_batch_us"], saved["max_batch_us"], saved["mean_us_per_round"]),
+                f"DEV run {run_id}: timing differs from the condition manifest")
+        dev_groups[condition["condition"], str(boot)].append(timing)
     output["dev"] = {"raw_runs": sum(map(len, dev_groups.values())),
                      "comparison": timing_groups(dev_groups)}
     return output
@@ -259,8 +249,9 @@ def main():
     parser.add_argument("dev", type=Path)
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
-    args.output.mkdir(parents=True, exist_ok=True)
     admitted = read_json(args.archive / "full-settlement.json")["accepted_run_ids"]
+    timings = replay_timing(args.archive, admitted, args.dev)
+    args.output.mkdir(parents=True, exist_ok=True)
     shards = sorted(args.archive.glob("network-full-*.jsonl.gz"))
     load = replay_loads(args.archive, shards)
     write_json(args.output / "network-4000.json", load["at_4000"])
@@ -270,7 +261,7 @@ def main():
     write_json(args.output / "network-traces.json",
                replay_traces(args.archive, [s for s in shards if "-trace." in s.name],
                              read_json(args.trace_bytes), admitted))
-    write_json(args.output / "exb2-timing.json", replay_timing(args.archive, admitted, args.dev))
+    write_json(args.output / "exb2-timing.json", timings)
 
 
 if __name__ == "__main__":
