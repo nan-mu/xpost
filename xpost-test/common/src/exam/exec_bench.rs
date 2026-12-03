@@ -1665,6 +1665,167 @@ mod tests {
         Ok(())
     }
 
+    #[tokio::test]
+    #[ignore = "requires an empty release schema in a disposable exb2_length_fixture database"]
+    async fn exb2_additional_length_checks_follow_the_write_contract() -> Result<()> {
+        let settings = Database::load_fixture()?;
+        let mut raw = settings.connect().await?;
+        let database: String = raw
+            .query_one("SELECT current_database()::text", &[])
+            .await?
+            .get(0);
+        ensure!(
+            database.starts_with("exb2_length_fixture"),
+            "use a disposable EXB2 length fixture"
+        );
+        let prepared = settings.prepare_append_only().await?;
+        let modes = [Mode::Hal, Mode::Aot, Mode::Jit, Mode::Rbpf];
+        for mode in modes {
+            roundtrip(
+                &prepared,
+                &mut raw,
+                fixture_sample(mode, Sampling::MEDIUM),
+                false,
+            )
+            .await?;
+        }
+        drop(prepared);
+
+        for mode in modes {
+            let table = format!("{}_exec_batch", mode.as_str());
+            let original: Uuid = raw
+                .query_one(&format!("SELECT run_id FROM release.{table}"), &[])
+                .await?
+                .get(0);
+            let columns = ["actual_bytes", "input_bytes", "expected_bytes"];
+            for column in columns {
+                let length = format!("octet_length({column})");
+                let canonical = format!("{table}_{column}_check");
+                let additional = format!("fixture_{column}_bounds");
+                let mut predicates = vec![(format!("{length} < 8258"), false)];
+                if mode == Mode::Hal && column == "actual_bytes" {
+                    predicates.extend([
+                        (format!("{length} <= 8258"), true),
+                        (format!("8259 > {length}"), true),
+                        (format!("8257 >= {length}"), false),
+                    ]);
+                }
+                let read_checks = "SELECT conname::text, pg_get_constraintdef(oid), convalidated
+                                   FROM pg_constraint WHERE conrelid=$1::text::regclass
+                                   AND conname::text IN ($2, $3) ORDER BY conname";
+                let relation = format!("release.{table}");
+                for (predicate, compatible) in predicates {
+                    raw.batch_execute(&format!(
+                        "ALTER TABLE {relation} ADD CONSTRAINT {additional} CHECK ({predicate}) NOT VALID"
+                    )).await?;
+                    let args: &[&(dyn tokio_postgres::types::ToSql + Sync)] =
+                        &[&relation, &canonical, &additional];
+                    let before = raw.query(read_checks, args).await?;
+                    assert_eq!(before.len(), 2);
+                    assert!(
+                        before
+                            .iter()
+                            .any(|row| row.get::<_, &str>(0) == canonical && row.get::<_, bool>(2))
+                    );
+                    assert!(
+                        before.iter().any(
+                            |row| row.get::<_, &str>(0) == additional && !row.get::<_, bool>(2)
+                        )
+                    );
+
+                    let verdicts = [
+                        ("new collection", settings.prepare_append_only().await.err()),
+                        ("preflight", settings.preflight().await.err()),
+                        ("resume", settings.resume().await.err()),
+                    ];
+                    for (entry, error) in &verdicts {
+                        eprintln!(
+                            "{table}.{column} CHECK ({predicate}) {entry}: {}",
+                            if error.is_some() {
+                                "rejected"
+                            } else {
+                                "accepted"
+                            }
+                        );
+                    }
+                    if compatible {
+                        for (entry, error) in verdicts {
+                            assert!(error.is_none(), "{entry} rejected {predicate}: {error:#?}");
+                        }
+                        let resumed = settings.resume().await?;
+                        roundtrip(
+                            &resumed,
+                            &mut raw,
+                            fixture_sample(mode, Sampling::MEDIUM),
+                            false,
+                        )
+                        .await?;
+                    } else {
+                        if verdicts.iter().all(|(_, error)| error.is_none()) {
+                            // Reproduce the later write failure on the old validator.
+                            let resumed = settings.resume().await?;
+                            let error = roundtrip(
+                                &resumed,
+                                &mut raw,
+                                fixture_sample(mode, Sampling::MEDIUM),
+                                false,
+                            )
+                            .await
+                            .expect_err("PostgreSQL must enforce the conflicting CHECK");
+                            let postgres = error
+                                .downcast_ref::<tokio_postgres::Error>()
+                                .and_then(tokio_postgres::Error::as_db_error)
+                                .context("expected PostgreSQL write error")?;
+                            assert_eq!(postgres.code().code(), "23514");
+                            assert_eq!(postgres.constraint(), Some(additional.as_str()));
+                            eprintln!("EXB2 finish rejected by {additional}, SQLSTATE 23514");
+                        }
+                        for (entry, error) in verdicts {
+                            let error = error.unwrap_or_else(|| {
+                                panic!("{entry} accepted {relation}.{additional}")
+                            });
+                            let diagnostic = format!("{error:#}");
+                            assert!(
+                                diagnostic.contains(&relation)
+                                    && diagnostic.contains(&additional)
+                                    && diagnostic.contains(
+                                        "Collect fresh measurements for affected experiments"
+                                    ),
+                                "{entry}: {diagnostic}"
+                            );
+                        }
+                    }
+                    let after = raw.query(read_checks, args).await?;
+                    let definitions = |rows: Vec<tokio_postgres::Row>| {
+                        rows.into_iter()
+                            .map(|row| {
+                                (
+                                    row.get::<_, String>(0),
+                                    row.get::<_, String>(1),
+                                    row.get::<_, bool>(2),
+                                )
+                            })
+                            .collect::<Vec<_>>()
+                    };
+                    assert_eq!(definitions(after), definitions(before));
+                    let sample = fixture_sample(mode, Sampling::MEDIUM);
+                    let old = raw.query_one(&format!(
+                        "SELECT input_bytes, expected_bytes, actual_bytes, qualified FROM {relation} WHERE run_id=$1"
+                    ), &[&original]).await?;
+                    assert_eq!(old.get::<_, Vec<u8>>(0), sample.input);
+                    assert_eq!(old.get::<_, Vec<u8>>(1), sample.expected);
+                    assert_eq!(old.get::<_, Vec<u8>>(2), sample.expected);
+                    assert!(old.get::<_, bool>(3));
+                    raw.batch_execute(&format!(
+                        "ALTER TABLE {relation} DROP CONSTRAINT {additional}"
+                    ))
+                    .await?;
+                }
+            }
+        }
+        Ok(())
+    }
+
     async fn assert_rejects_length_check(settings: &Database, table: &str, column: &str) {
         for (entry, result) in [
             ("new collection", settings.prepare_append_only().await),

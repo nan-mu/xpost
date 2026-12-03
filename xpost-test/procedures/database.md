@@ -87,6 +87,9 @@ It also checks primary keys, foreign keys, and the column groups that CHECK cons
 For byte lengths, it checks the equality predicates from the Protocol V1 definition.
 The predicates include the EXB2 request, golden response, and recorded response in each mode.
 These constraints must also cover rows already in the table.
+An enforced `NOT VALID` constraint still checks new rows.
+New collection, preflight, and resume reject direct EXB2 length comparisons that exclude the required byte count.
+They accept additional length comparisons that permit the required byte count.
 New collection, preflight, and resume reject unexpected active write triggers on managed tables.
 Resolve the reported constraint or trigger before collecting data.
 Preflight and resume leave the schema intact. Resume recovers the original records.

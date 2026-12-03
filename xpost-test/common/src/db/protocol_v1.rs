@@ -151,14 +151,17 @@ fn integrity_problems(
 
     // Length checks protect the stored measurement bytes. Match their
     // predicates as well as the required column sets.
-    let mut checks: Vec<_> = table
-        .objects
-        .iter()
-        .filter(|object| {
-            object.kind == "c"
-                && !object.definition.ends_with(" [unvalidated]")
-                && !object.definition.ends_with(" NOT ENFORCED")
-        })
+    let enforced_checks = table.objects.iter().filter(|object| {
+        let definition = &object.definition;
+        object.kind == "c"
+            && !definition
+                .strip_suffix(" [unvalidated]")
+                .unwrap_or(definition)
+                .ends_with(" NOT ENFORCED")
+    });
+    let mut checks: Vec<_> = enforced_checks
+        .clone()
+        .filter(|object| !object.definition.ends_with(" [unvalidated]"))
         .collect();
     for check in &expected.checks {
         if let Some(index) = checks.iter().position(|object| {
@@ -177,6 +180,22 @@ fn integrity_problems(
                 "release.{name}: missing validated CHECK on ({})",
                 check.columns.join(", ")
             ));
+        }
+        if let Some(canonical) = &check.byte_length {
+            // An unvalidated CHECK still applies to new rows.
+            for object in enforced_checks
+                .clone()
+                .filter(|object| object.check_columns == check.columns)
+            {
+                if let Some(actual) = ByteLength::parse(&object.definition)
+                    && actual.rejects_length_required_by(canonical)
+                {
+                    problems.push(format!(
+                        "release.{name}: CHECK `{}` ({actual}) rejects the required length ({canonical}). {RECOLLECT}",
+                        object.name
+                    ));
+                }
+            }
         }
     }
 

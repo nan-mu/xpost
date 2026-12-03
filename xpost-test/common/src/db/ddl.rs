@@ -1,7 +1,10 @@
 //! Read the statement and column inventory from the canonical Protocol V1 DDL.
 
 use anyhow::{Context, Result, bail, ensure};
-use std::collections::{BTreeMap, BTreeSet};
+use std::{
+    cmp::Ordering,
+    collections::{BTreeMap, BTreeSet},
+};
 
 pub(super) const XPOST_EXEC_CONFIGS: [&str; 3] = [
     "aot_exec_bench_config",
@@ -42,17 +45,30 @@ pub(super) struct RequiredCheck {
 pub(super) struct ByteLength {
     column: String,
     length: String,
+    comparison: &'static str,
 }
 
 impl ByteLength {
     pub fn parse(check: &str) -> Option<Self> {
-        // PostgreSQL adds parentheses when deparsing a CHECK. Both operands
-        // here are atoms: octet_length(column), and a column or integer.
+        // PostgreSQL adds parentheses, casts on integer literals, and
+        // constraint attributes when deparsing a CHECK.
+        let check = check.strip_suffix(" [unvalidated]").unwrap_or(check);
+        let check = check.strip_suffix(" NOT VALID").unwrap_or(check);
+        let check = check.strip_suffix(" NO INHERIT").unwrap_or(check);
         let compact: String = check.chars().filter(|c| !c.is_ascii_whitespace()).collect();
-        let (left, right) = compact.strip_prefix("CHECK")?.split_once('=')?;
-        let atom = |value: &str| value.trim_matches(['(', ')']).to_owned();
-        let left = atom(left);
-        let right = atom(right);
+        let expression = compact.strip_prefix("CHECK")?;
+        let split = expression.find(['<', '>', '='])?;
+        let (left, right) = expression.split_at(split);
+        let (comparison, reverse) = [
+            ("<=", ">="),
+            (">=", "<="),
+            ("<>", "<>"),
+            ("<", ">"),
+            (">", "<"),
+            ("=", "="),
+        ]
+        .into_iter()
+        .find(|(op, _)| right.starts_with(op))?;
         let length_of = |value: &str| {
             value
                 .strip_prefix("pg_catalog.")
@@ -61,19 +77,53 @@ impl ByteLength {
                 .filter(|column| identifier(column))
                 .map(str::to_owned)
         };
-        let (column, length) = if let Some(column) = length_of(&left) {
-            (column, right)
+        let left = left.trim_matches(['(', ')']);
+        let right = right[comparison.len()..].trim_matches(['(', ')']);
+        let (column, operand, comparison) = if let Some(column) = length_of(left) {
+            (column, right, comparison)
         } else {
-            (length_of(&right)?, left)
+            (length_of(right)?, left, reverse)
         };
-        (identifier(&length) || !length.is_empty() && length.bytes().all(|c| c.is_ascii_digit()))
-            .then_some(Self { column, length })
+        let length = match operand.split_once("::") {
+            Some((value, "smallint" | "integer" | "bigint" | "numeric")) => {
+                value.trim_matches('\'').parse::<i128>().ok()?.to_string()
+            }
+            None if comparison == "=" && identifier(operand) => operand.to_owned(),
+            None => operand.parse::<i128>().ok()?.to_string(),
+            _ => return None,
+        };
+        Some(Self {
+            column,
+            length,
+            comparison,
+        })
+    }
+
+    pub fn rejects_length_required_by(&self, canonical: &Self) -> bool {
+        if self.column != canonical.column || canonical.comparison != "=" {
+            return false;
+        }
+        let (Ok(required), Ok(limit)) = (
+            canonical.length.parse::<i128>(),
+            self.length.parse::<i128>(),
+        ) else {
+            return false;
+        };
+        match required.cmp(&limit) {
+            Ordering::Less => matches!(self.comparison, "=" | ">" | ">="),
+            Ordering::Equal => matches!(self.comparison, "<" | ">" | "<>"),
+            Ordering::Greater => matches!(self.comparison, "=" | "<" | "<="),
+        }
     }
 }
 
 impl std::fmt::Display for ByteLength {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "octet_length({}) = {}", self.column, self.length)
+        write!(
+            f,
+            "octet_length({}) {} {}",
+            self.column, self.comparison, self.length
+        )
     }
 }
 
