@@ -1,5 +1,7 @@
 # PR50 revision acceptance
 
+The [next review round](ccba72ce20f4802909c00cb46e2f7ffac7e86c33.md) verifies DEV identity and additional EXB2 length constraints.
+
 This round uses [Gitea taskbook a7ba3cc](https://gitea.nas.nan-mu.cc/mcp/xpost/src/commit/a7ba3ccfd0cebef72aac1ea76d452ab90808eb53/taskbook.md).
 It restores the network and historical timing goals from [f808e3de](https://gitea.nas.nan-mu.cc/mcp/xpost/src/commit/f808e3ded0054ae59a13df2a71e8cd515dc677fc/taskbook.md).
 The earlier delivery used [c1f680ac](c1f680ac2c992deef143ae6a6a3a8ab9b06fd9e3.md).
