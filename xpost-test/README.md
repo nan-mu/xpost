@@ -7,10 +7,11 @@ TR3000 host harness for formal XDP exams against Mac `xpost-agent`.
 | Package | Path | Role |
 |---------|------|------|
 | `common` | `common/` | ABI lib + host binary `xpost-test` |
-| `ebpf` | `ebpf/` | aya TC classifier (`test_bpf`); depends on ABI only |
+| `ebpf` | `ebpf/` | aya TC classifier (`test_bpf`) with an ABI-only dependency |
 
 ```bash
-# TR3000 release (cwd = xpost-test/; docker toolchain via rust-toolchain.toml):
+# Build the TR3000 release from xpost-test/.
+# rust-toolchain.toml selects the Docker toolchain.
 cargo build --release
 # or:
 fish scripts/build_in_devcontainer.fish
@@ -23,12 +24,12 @@ Host-only / no bpfel: `TEST_SKIP_EBPF=1 cargo build --release`.
 - `agent` — xpost-agent HTTP client (`/v1/*`)
 - `db` — formal schema ensure + typed inserts
 - `pipeline` — AF_PACKET + TC harness + flash UI
-- `exam` — `just_drop` / `just_tx` / `firewall` / empty `dev`
+- `exam` — campaign, EXB2, and DEV collectors
 - `config` — compile-time TOML embed
 
 Run `./xpost-test` without flags on TR3000. Select experiments in `profile.toml` and rebuild.
 
-The default `run = ["medium"]` stops at the release readiness check.
+The checked-in profile selects one HAL `strcmp` DEV batch.
 See the [medium procedure](procedures/medium.md) for the release audit, planned matrix, and PostgreSQL queries.
 
 ## Profiles

@@ -38,16 +38,18 @@ It manages Protocol V1 objects in the `release` schema.
 The schema contains 12 shared `bench_` tables and 30 tables per mode.
 For example, `release.bench_run` tracks attempts and `release.hal_exec_batch` holds HAL batches.
 
-A new `all`, `medium`, or `exec_bench` run compares each managed table with [protocol_v1.sql](../sql/protocol_v1.sql).
-The comparison checks column names, types, order, and nullability.
-The runner creates missing tables and keeps compatible tables and their records.
-**It drops each table with incompatible columns and removes that table's data before it recreates the table.**
-The runner leaves unmanaged tables in place.
+A new `all`, `medium`, or `exec_bench` collection initializes an empty `release` schema.
+It uses [protocol_v1.sql](../sql/protocol_v1.sql).
+In an existing schema, missing tables or incompatible columns stop collection.
+The runner preserves existing tables and their rows.
 
-One transaction applies the changes.
-The runner restores affected Protocol V1 foreign keys on retained tables.
-The transaction rolls back if retained rows reference removed records or if a dependency prevents the change.
-Resolve the reported conflict before you start another collection.
+New collection can extend the known seven-workload CHECK constraints for AOT, JIT, and rBPF.
+The change adds `matmul` to the allowlist and preserves existing rows.
+Other incompatible workload CHECK constraints stop collection.
+
+When a table definition changes the measurement contract, collect fresh measurements for the affected experiments.
+Keep historical rows under their original measurement contract.
+Use retry or resume after an interruption under the same contract.
 
 New collection takes the exclusive schema lock during preparation.
 Collection and resume hold shared locks. An active run prevents schema changes by another runner.
@@ -82,7 +84,12 @@ Grant `UPDATE` on `release.bench_run` and `EXECUTE` on `release.bench_valid_boun
 The `db-preflight` selection reports the database name, role, and permissions on `release`.
 Preflight checks the columns and required privileges on all 132 tables.
 It also checks primary keys, foreign keys, and the column groups that CHECK constraints cover.
+For byte lengths, it checks the equality predicates from the Protocol V1 definition.
+The predicates include the EXB2 request, golden response, and recorded response in each mode.
 These constraints must also cover rows already in the table.
+An enforced `NOT VALID` constraint still checks new rows.
+New collection, preflight, and resume reject direct EXB2 length comparisons that exclude the required byte count.
+They accept additional length comparisons that permit the required byte count.
 New collection, preflight, and resume reject unexpected active write triggers on managed tables.
 Resolve the reported constraint or trigger before collecting data.
 Preflight and resume leave the schema intact. Resume recovers the original records.

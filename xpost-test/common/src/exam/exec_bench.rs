@@ -20,7 +20,10 @@ use crate::db::{Collection, Database, metrics, protocol};
 use super::exb2::{self, BUF, ROUNDS, SEED, Sampling};
 use super::medium::{Actions, RELEASE_COMMIT, Resume};
 
+mod dev;
 mod standalone;
+
+pub(crate) use dev::run_dev_exb2;
 
 pub(super) use standalone::Device as ExecDevice;
 
@@ -1525,35 +1528,332 @@ mod tests {
             "use a disposable database named exb2_full_fixture"
         );
         let fresh = settings.prepare_append_only().await?;
-        let marker = Uuid::new_v4();
-        fresh
-            .client()
-            .execute(
-                "INSERT INTO release.bench_condition
-                 (condition_id, experiment, protocol_version, parameters)
-                 VALUES ($1, 'exec_bench', 'fixture', '{}')",
-                &[&marker],
-            )
-            .await?;
+        let mut writer = fresh.connect().await?;
+        let original = Attempt {
+            id: Uuid::new_v4(),
+            order: 0,
+            repeat: 1,
+            config: Uuid::new_v4(),
+            retry_of: None,
+            medium_identity: None,
+            deployment: None,
+        };
+        start(
+            &mut writer,
+            &original,
+            &fixture_sample(Mode::Hal, Sampling::FULL),
+        )
+        .await?;
+        drop(writer);
         drop(fresh);
         let compatible = settings.prepare_append_only().await?;
         drop(compatible);
 
+        // Keep the old noop row valid while introducing an incompatible allowlist.
         client
-            .batch_execute("ALTER TABLE release.bench_condition ADD COLUMN full_fixture_marker int")
-            .await?;
-        let attempt = settings.prepare_append_only().await;
-        client
-            .query_one(
-                "SELECT full_fixture_marker FROM release.bench_condition WHERE condition_id = $1",
-                &[&marker],
+            .batch_execute(
+                "ALTER TABLE release.hal_exec_bench_config
+               ADD CONSTRAINT fixture_workload CHECK (workload IN ('noop'));
+             ALTER TABLE release.bench_condition ADD COLUMN full_fixture_marker int",
             )
             .await?;
-        match attempt {
-            Ok(_) => anyhow::bail!("Full accepted incompatible columns"),
-            Err(error) => assert!(format!("{error:#}").contains("incompatible columns")),
+        for (entry, attempt) in [
+            ("new collection", settings.prepare_append_only().await),
+            ("preflight", settings.preflight().await),
+            ("resume", settings.resume().await),
+        ] {
+            let error = match attempt {
+                Ok(_) => anyhow::bail!("{entry} accepted incompatible columns"),
+                Err(error) => format!("{error:#}"),
+            };
+            for problem in [
+                "release.bench_condition: incompatible columns",
+                "release.hal_exec_bench_config: incompatible workload CHECK `fixture_workload`",
+            ] {
+                assert!(
+                    error.lines().any(|line| line.contains(problem)
+                        && line.contains("Collect fresh measurements for affected experiments")),
+                    "{entry}: {error}"
+                );
+            }
+        }
+        client
+            .query_one(
+                "SELECT condition.full_fixture_marker
+                 FROM release.bench_condition condition
+                 JOIN release.bench_run run USING (condition_id)
+                 JOIN release.hal_exec_bench_config config USING (config_id)
+                 WHERE run.run_id = $1 AND config.workload = 'noop' AND run.status = 'running'",
+                &[&original.id],
+            )
+            .await?;
+        Ok(())
+    }
+
+    #[tokio::test]
+    #[ignore = "requires an empty release schema in a disposable exb2_length_fixture database"]
+    async fn exb2_length_contract_rejects_short_responses_before_collection() -> Result<()> {
+        let settings = Database::load_fixture()?;
+        let mut raw = settings.connect().await?;
+        let name: String = raw
+            .query_one("SELECT current_database()::text", &[])
+            .await?
+            .get(0);
+        ensure!(
+            name.starts_with("exb2_length_fixture"),
+            "use a disposable EXB2 length fixture"
+        );
+        let prepared = settings.prepare_append_only().await?;
+        let modes = [Mode::Hal, Mode::Aot, Mode::Jit, Mode::Rbpf];
+        for mode in modes {
+            roundtrip(
+                &prepared,
+                &mut raw,
+                fixture_sample(mode, Sampling::MEDIUM),
+                false,
+            )
+            .await?;
+        }
+        drop(prepared);
+        drop(settings.preflight().await?);
+        drop(settings.resume().await?);
+
+        for mode in modes {
+            let table = format!("{}_exec_batch", mode.as_str());
+            let query = format!(
+                "SELECT run_id, input_bytes, expected_bytes, actual_bytes, qualified FROM release.{table}"
+            );
+            let original = raw.query_one(&query, &[]).await?;
+            let run: Uuid = original.get(0);
+            let fields: Vec<Vec<u8>> = (1..=3).map(|index| original.get(index)).collect();
+            for column in ["actual_bytes", "input_bytes", "expected_bytes"] {
+                let name = format!("{table}_{column}_check");
+                // Change one comparator. The qualified row satisfies both definitions.
+                raw.batch_execute(&format!(
+                    "ALTER TABLE release.{table}
+                     DROP CONSTRAINT {name},
+                     ADD CONSTRAINT {name} CHECK (octet_length({column}) <= 8258)"
+                ))
+                .await?;
+                assert_rejects_length_check(&settings, &table, column).await;
+                let row = raw.query_one(&query, &[]).await?;
+                assert_eq!(row.get::<_, Uuid>(0), run);
+                for (index, bytes) in fields.iter().enumerate() {
+                    assert_eq!(&row.get::<_, Vec<u8>>(index + 1), bytes);
+                }
+                assert!(row.get::<_, bool>(4));
+                let definition: String = raw
+                    .query_one(
+                        "SELECT pg_get_constraintdef(oid) FROM pg_constraint
+                     WHERE conrelid=$1::text::regclass AND conname=$2",
+                        &[&format!("release.{table}"), &name],
+                    )
+                    .await?
+                    .get(0);
+                assert!(definition.contains(&format!("octet_length({column}) <= 8258")));
+                raw.batch_execute(&format!(
+                    "ALTER TABLE release.{table}
+                     DROP CONSTRAINT {name},
+                     ADD CONSTRAINT {name} CHECK (octet_length({column}) = 8258)"
+                ))
+                .await?;
+            }
+        }
+        drop(settings.prepare_append_only().await?);
+        drop(settings.preflight().await?);
+        drop(settings.resume().await?);
+        Ok(())
+    }
+
+    #[tokio::test]
+    #[ignore = "requires an empty release schema in a disposable exb2_length_fixture database"]
+    async fn exb2_additional_length_checks_follow_the_write_contract() -> Result<()> {
+        let settings = Database::load_fixture()?;
+        let mut raw = settings.connect().await?;
+        let database: String = raw
+            .query_one("SELECT current_database()::text", &[])
+            .await?
+            .get(0);
+        ensure!(
+            database.starts_with("exb2_length_fixture"),
+            "use a disposable EXB2 length fixture"
+        );
+        let prepared = settings.prepare_append_only().await?;
+        let modes = [Mode::Hal, Mode::Aot, Mode::Jit, Mode::Rbpf];
+        for mode in modes {
+            roundtrip(
+                &prepared,
+                &mut raw,
+                fixture_sample(mode, Sampling::MEDIUM),
+                false,
+            )
+            .await?;
+        }
+        drop(prepared);
+
+        for mode in modes {
+            let table = format!("{}_exec_batch", mode.as_str());
+            let original: Uuid = raw
+                .query_one(&format!("SELECT run_id FROM release.{table}"), &[])
+                .await?
+                .get(0);
+            let columns = ["actual_bytes", "input_bytes", "expected_bytes"];
+            for column in columns {
+                let length = format!("octet_length({column})");
+                let canonical = format!("{table}_{column}_check");
+                let additional = format!("fixture_{column}_bounds");
+                let mut predicates = vec![(format!("{length} < 8258"), false)];
+                if mode == Mode::Hal && column == "actual_bytes" {
+                    predicates.extend([
+                        (format!("{length} <= 8258"), true),
+                        (format!("8259 > {length}"), true),
+                        (format!("8257 >= {length}"), false),
+                        (format!("{length} > 9223372036854775808"), false),
+                        (
+                            format!("340282366920938463463374607431768211456 >= {length}"),
+                            true,
+                        ),
+                        (
+                            format!("340282366920938463463374607431768211456 < {length}"),
+                            false,
+                        ),
+                    ]);
+                }
+                let read_checks = "SELECT conname::text, pg_get_constraintdef(oid), convalidated
+                                   FROM pg_constraint WHERE conrelid=$1::text::regclass
+                                   AND conname::text IN ($2, $3) ORDER BY conname";
+                let relation = format!("release.{table}");
+                for (predicate, compatible) in predicates {
+                    raw.batch_execute(&format!(
+                        "ALTER TABLE {relation} ADD CONSTRAINT {additional} CHECK ({predicate}) NOT VALID"
+                    )).await?;
+                    let args: &[&(dyn tokio_postgres::types::ToSql + Sync)] =
+                        &[&relation, &canonical, &additional];
+                    let before = raw.query(read_checks, args).await?;
+                    assert_eq!(before.len(), 2);
+                    assert!(
+                        before
+                            .iter()
+                            .any(|row| row.get::<_, &str>(0) == canonical && row.get::<_, bool>(2))
+                    );
+                    assert!(
+                        before.iter().any(
+                            |row| row.get::<_, &str>(0) == additional && !row.get::<_, bool>(2)
+                        )
+                    );
+
+                    let verdicts = [
+                        ("new collection", settings.prepare_append_only().await.err()),
+                        ("preflight", settings.preflight().await.err()),
+                        ("resume", settings.resume().await.err()),
+                    ];
+                    for (entry, error) in &verdicts {
+                        eprintln!(
+                            "{table}.{column} CHECK ({predicate}) {entry}: {}",
+                            if error.is_some() {
+                                "rejected"
+                            } else {
+                                "accepted"
+                            }
+                        );
+                    }
+                    if compatible {
+                        for (entry, error) in verdicts {
+                            assert!(error.is_none(), "{entry} rejected {predicate}: {error:#?}");
+                        }
+                        let resumed = settings.resume().await?;
+                        roundtrip(
+                            &resumed,
+                            &mut raw,
+                            fixture_sample(mode, Sampling::MEDIUM),
+                            false,
+                        )
+                        .await?;
+                    } else {
+                        if verdicts.iter().all(|(_, error)| error.is_none()) {
+                            // Reproduce the later write failure on the old validator.
+                            let resumed = settings.resume().await?;
+                            let error = roundtrip(
+                                &resumed,
+                                &mut raw,
+                                fixture_sample(mode, Sampling::MEDIUM),
+                                false,
+                            )
+                            .await
+                            .expect_err("PostgreSQL must enforce the conflicting CHECK");
+                            let postgres = error
+                                .downcast_ref::<tokio_postgres::Error>()
+                                .and_then(tokio_postgres::Error::as_db_error)
+                                .context("expected PostgreSQL write error")?;
+                            assert_eq!(postgres.code().code(), "23514");
+                            assert_eq!(postgres.constraint(), Some(additional.as_str()));
+                            eprintln!("EXB2 finish rejected by {additional}, SQLSTATE 23514");
+                        }
+                        for (entry, error) in verdicts {
+                            let error = error.unwrap_or_else(|| {
+                                panic!("{entry} accepted {relation}.{additional}")
+                            });
+                            let diagnostic = format!("{error:#}");
+                            assert!(
+                                diagnostic.contains(&relation)
+                                    && diagnostic.contains(&additional)
+                                    && diagnostic.contains(
+                                        "Collect fresh measurements for affected experiments"
+                                    ),
+                                "{entry}: {diagnostic}"
+                            );
+                        }
+                    }
+                    let after = raw.query(read_checks, args).await?;
+                    let definitions = |rows: Vec<tokio_postgres::Row>| {
+                        rows.into_iter()
+                            .map(|row| {
+                                (
+                                    row.get::<_, String>(0),
+                                    row.get::<_, String>(1),
+                                    row.get::<_, bool>(2),
+                                )
+                            })
+                            .collect::<Vec<_>>()
+                    };
+                    assert_eq!(definitions(after), definitions(before));
+                    let sample = fixture_sample(mode, Sampling::MEDIUM);
+                    let old = raw.query_one(&format!(
+                        "SELECT input_bytes, expected_bytes, actual_bytes, qualified FROM {relation} WHERE run_id=$1"
+                    ), &[&original]).await?;
+                    assert_eq!(old.get::<_, Vec<u8>>(0), sample.input);
+                    assert_eq!(old.get::<_, Vec<u8>>(1), sample.expected);
+                    assert_eq!(old.get::<_, Vec<u8>>(2), sample.expected);
+                    assert!(old.get::<_, bool>(3));
+                    raw.batch_execute(&format!(
+                        "ALTER TABLE {relation} DROP CONSTRAINT {additional}"
+                    ))
+                    .await?;
+                }
+            }
         }
         Ok(())
+    }
+
+    async fn assert_rejects_length_check(settings: &Database, table: &str, column: &str) {
+        for (entry, result) in [
+            ("new collection", settings.prepare_append_only().await),
+            ("preflight", settings.preflight().await),
+            ("resume", settings.resume().await),
+        ] {
+            let error = result
+                .err()
+                .unwrap_or_else(|| panic!("{entry} accepted {table}.{column}"));
+            let message = format!("{error:#}");
+            assert!(
+                message.contains(&format!("release.{table}: missing or incompatible validated CHECK (octet_length({column}) = 8258)")),
+                "{entry}: {message}"
+            );
+            assert!(
+                message.contains("Collect fresh measurements for affected experiments"),
+                "{entry}: {message}"
+            );
+        }
     }
 
     async fn roundtrip(

@@ -1,6 +1,6 @@
 -- XPOST experiment design v1. PostgreSQL 14+.
 -- Use this DDL as the Protocol V1 structure definition in release.
--- The runner reconciles managed tables before new collection.
+-- The runner checks existing tables before new collection.
 -- Direct execution creates all objects and requires an empty release schema.
 BEGIN;
 CREATE DOMAIN release.bench_u64 AS numeric(20,0)

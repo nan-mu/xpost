@@ -1,7 +1,10 @@
 //! Read the statement and column inventory from the canonical Protocol V1 DDL.
 
 use anyhow::{Context, Result, bail, ensure};
-use std::collections::{BTreeMap, BTreeSet};
+use std::{
+    cmp::Ordering,
+    collections::{BTreeMap, BTreeSet},
+};
 
 pub(super) const XPOST_EXEC_CONFIGS: [&str; 3] = [
     "aot_exec_bench_config",
@@ -28,9 +31,126 @@ pub(super) struct TableDefinition {
     pub columns: Vec<Column>,
     pub primary_key: Vec<String>,
     pub foreign_keys: Vec<ForeignKey>,
-    pub checks: Vec<Vec<String>>,
+    pub checks: Vec<RequiredCheck>,
     pub workload_allowlist: BTreeSet<String>,
     pub write_trigger: Option<String>,
+}
+
+pub(super) struct RequiredCheck {
+    pub columns: Vec<String>,
+    pub byte_length: Option<ByteLength>,
+}
+
+#[derive(PartialEq, Eq)]
+pub(super) struct ByteLength {
+    column: String,
+    length: String,
+    comparison: &'static str,
+}
+
+impl ByteLength {
+    pub fn parse(check: &str) -> Option<Self> {
+        // PostgreSQL adds parentheses, casts on integer literals, and
+        // constraint attributes when deparsing a CHECK.
+        let check = check.strip_suffix(" [unvalidated]").unwrap_or(check);
+        let check = check.strip_suffix(" NOT VALID").unwrap_or(check);
+        let check = check.strip_suffix(" NO INHERIT").unwrap_or(check);
+        let compact: String = check.chars().filter(|c| !c.is_ascii_whitespace()).collect();
+        let expression = compact.strip_prefix("CHECK")?;
+        let split = expression.find(['<', '>', '='])?;
+        let (left, right) = expression.split_at(split);
+        let (comparison, reverse) = [
+            ("<=", ">="),
+            (">=", "<="),
+            ("<>", "<>"),
+            ("<", ">"),
+            (">", "<"),
+            ("=", "="),
+        ]
+        .into_iter()
+        .find(|(op, _)| right.starts_with(op))?;
+        let length_of = |value: &str| {
+            // PostgreSQL can widen octet_length for comparison with a large integer.
+            let value = value
+                .strip_suffix("::numeric")
+                .or_else(|| value.strip_suffix("::bigint"))
+                .unwrap_or(value)
+                .trim_matches(['(', ')']);
+            value
+                .strip_prefix("pg_catalog.")
+                .unwrap_or(value)
+                .strip_prefix("octet_length(")
+                .filter(|column| identifier(column))
+                .map(str::to_owned)
+        };
+        let left = left.trim_matches(['(', ')']);
+        let right = right[comparison.len()..].trim_matches(['(', ')']);
+        let (column, operand, comparison) = if let Some(column) = length_of(left) {
+            (column, right, comparison)
+        } else {
+            (length_of(right)?, left, reverse)
+        };
+        let length = match operand.split_once("::") {
+            Some((value, "smallint" | "integer" | "bigint" | "numeric")) => {
+                integer_literal(value.trim_matches('\''))?
+            }
+            None if comparison == "=" && identifier(operand) => operand,
+            None => integer_literal(operand)?,
+            _ => return None,
+        }
+        .to_owned();
+        Some(Self {
+            column,
+            length,
+            comparison,
+        })
+    }
+
+    pub fn rejects_length_required_by(&self, canonical: &Self) -> bool {
+        if self.column != canonical.column || canonical.comparison != "=" {
+            return false;
+        }
+        let Ok(required) = canonical.length.parse::<i128>() else {
+            return false;
+        };
+        let ordering = match self.length.parse::<i128>() {
+            Ok(limit) => required.cmp(&limit),
+            // Every integer outside i128 lies outside the required length.
+            // An artifact-size column operand has no fixed order.
+            Err(_) => match integer_literal(&self.length) {
+                Some(limit) if limit.starts_with('-') => Ordering::Greater,
+                Some(_) => Ordering::Less,
+                None => return false,
+            },
+        };
+        match ordering {
+            Ordering::Less => matches!(self.comparison, "=" | ">" | ">="),
+            Ordering::Equal => matches!(self.comparison, "<" | ">" | "<>"),
+            Ordering::Greater => matches!(self.comparison, "=" | "<" | "<="),
+        }
+    }
+}
+
+impl std::fmt::Display for ByteLength {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            f,
+            "octet_length({}) {} {}",
+            self.column, self.comparison, self.length
+        )
+    }
+}
+
+fn integer_literal(value: &str) -> Option<&str> {
+    let digits = value.strip_prefix(['-', '+']).unwrap_or(value);
+    (!digits.is_empty() && digits.bytes().all(|c| c.is_ascii_digit())).then_some(value)
+}
+
+fn identifier(value: &str) -> bool {
+    value.starts_with(|ch: char| ch.is_ascii_lowercase() || ch == '_')
+        && value
+            .bytes()
+            .all(|ch| ch.is_ascii_lowercase() || ch.is_ascii_digit() || ch == b'_')
 }
 
 pub(super) struct ForeignKey {
@@ -104,7 +224,9 @@ impl Ddl {
                 let table = tables
                     .get_mut(name)
                     .context("find altered Protocol V1 table")?;
-                table.checks.push(check_columns(check, &table.columns));
+                table
+                    .checks
+                    .push(required_check(check.trim_end_matches(';'), &table.columns)?);
             }
             if let Some(trigger) = sql.strip_prefix("CREATE TRIGGER ") {
                 let (_, clause) = trigger
@@ -247,15 +369,15 @@ fn table_definition(name: &str, sql: &str) -> Result<TableDefinition> {
         let Some((prefix, expression)) = item.split_once("CHECK") else {
             continue;
         };
-        let columns = check_columns(expression, &table.columns);
-        if exec_config && columns == ["workload"] {
+        let check = required_check(expression, &table.columns)?;
+        if exec_config && check.columns == ["workload"] {
             table.workload_allowlist = workload_values(&item[prefix.len()..])
                 .context("parse EXB2 workload CHECK in Protocol V1 DDL")?
                 .into_iter()
                 .map(str::to_owned)
                 .collect();
         }
-        table.checks.push(columns);
+        table.checks.push(check);
     }
     ensure!(
         !exec_config || !table.workload_allowlist.is_empty(),
@@ -264,7 +386,7 @@ fn table_definition(name: &str, sql: &str) -> Result<TableDefinition> {
     Ok(table)
 }
 
-fn check_columns(check: &str, columns: &[Column]) -> Vec<String> {
+fn required_check(check: &str, columns: &[Column]) -> Result<RequiredCheck> {
     let identifiers: Vec<_> = check
         .split('\'')
         .step_by(2)
@@ -276,7 +398,15 @@ fn check_columns(check: &str, columns: &[Column]) -> Vec<String> {
         .map(|column| column.name.clone())
         .collect();
     names.sort_unstable();
-    names
+    let byte_length = ByteLength::parse(&format!("CHECK{check}"));
+    ensure!(
+        !identifiers.contains(&"octet_length") || byte_length.is_some(),
+        "unsupported Protocol V1 byte-length predicate {check}"
+    );
+    Ok(RequiredCheck {
+        columns: names,
+        byte_length,
+    })
 }
 
 // The canonical DDL uses single-quoted string literals and line comments.

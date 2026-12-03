@@ -2,12 +2,14 @@
 
 use super::{
     catalog,
-    ddl::{Ddl, XPOST_EXEC_CONFIGS, workload_values},
+    ddl::{ByteLength, Ddl, XPOST_EXEC_CONFIGS, workload_values},
 };
 use anyhow::{Context, Result, bail, ensure};
 use std::collections::BTreeSet;
 use tokio_postgres::{Client, IsolationLevel, Transaction};
 use uuid::Uuid;
+
+const RECOLLECT: &str = "Use a compatible schema. Collect fresh measurements for affected experiments. Keep historical rows under their original contract.";
 
 pub(super) async fn check(client: &mut Client) -> Result<()> {
     check_schema(client, false).await
@@ -43,7 +45,7 @@ async fn validate(tx: &Transaction<'_>, ddl: &Ddl, allow_legacy: bool) -> Result
                 problems.push(format!("release.{name}: expected a regular table"))
             }
             Some(table) if table.columns != expected.columns => problems.push(format!(
-                "release.{name}: incompatible columns (expected {:?}, found {:?})",
+                "release.{name}: incompatible columns (expected {:?}, found {:?}). {RECOLLECT}",
                 expected.columns, table.columns,
             )),
             Some(table) => {
@@ -147,28 +149,53 @@ fn integrity_problems(
         }
     }
 
-    // Check for validated constraints on the required column sets. PostgreSQL
-    // rewrites CHECK expressions, so this check does not compare formula text.
-    let mut checks: Vec<_> = table
-        .objects
-        .iter()
-        .filter(|object| {
-            object.kind == "c"
-                && !object.definition.ends_with(" [unvalidated]")
-                && !object.definition.ends_with(" NOT ENFORCED")
-        })
+    // Length checks protect the stored measurement bytes. Match their
+    // predicates as well as the required column sets.
+    let enforced_checks = table.objects.iter().filter(|object| {
+        let definition = &object.definition;
+        object.kind == "c"
+            && !definition
+                .strip_suffix(" [unvalidated]")
+                .unwrap_or(definition)
+                .ends_with(" NOT ENFORCED")
+    });
+    let mut checks: Vec<_> = enforced_checks
+        .clone()
+        .filter(|object| !object.definition.ends_with(" [unvalidated]"))
         .collect();
-    for columns in &expected.checks {
-        if let Some(index) = checks
-            .iter()
-            .position(|object| object.check_columns == *columns)
-        {
+    for check in &expected.checks {
+        if let Some(index) = checks.iter().position(|object| {
+            object.check_columns == check.columns
+                && check.byte_length.as_ref().is_none_or(|expected| {
+                    ByteLength::parse(&object.definition).as_ref() == Some(expected)
+                })
+        }) {
             checks.swap_remove(index);
+        } else if let Some(length) = &check.byte_length {
+            problems.push(format!(
+                "release.{name}: missing or incompatible validated CHECK ({length}). {RECOLLECT}"
+            ));
         } else {
             problems.push(format!(
                 "release.{name}: missing validated CHECK on ({})",
-                columns.join(", ")
+                check.columns.join(", ")
             ));
+        }
+        if let Some(canonical) = &check.byte_length {
+            // An unvalidated CHECK still applies to new rows.
+            for object in enforced_checks
+                .clone()
+                .filter(|object| object.check_columns == check.columns)
+            {
+                if let Some(actual) = ByteLength::parse(&object.definition)
+                    && actual.rejects_length_required_by(canonical)
+                {
+                    problems.push(format!(
+                        "release.{name}: CHECK `{}` ({actual}) rejects the required length ({canonical}). {RECOLLECT}",
+                        object.name
+                    ));
+                }
+            }
         }
     }
 
@@ -233,18 +260,22 @@ fn legacy_workload_checks<'a>(
         }
         let unvalidated = definition.strip_suffix(" [unvalidated]");
         let actual = workload_values(unvalidated.unwrap_or(definition));
-        if allow_legacy
-            && XPOST_EXEC_CONFIGS.contains(&name)
+        if XPOST_EXEC_CONFIGS.contains(&name)
             && actual.as_ref().is_some_and(|values| {
                 !values.contains("matmul")
                     && values.len() + 1 == expected.len()
                     && values.is_subset(&expected)
             })
         {
+            ensure!(
+                allow_legacy,
+                "release.{name}: seven-workload CHECK `{}`. Resume requires the current workload CHECK. New collection can extend the known allowlist and preserve the rows.",
+                object.name
+            );
             legacy.push(object.name.as_str());
         } else if actual.as_ref() != Some(&expected) {
             bail!(
-                "release.{name}: incompatible workload CHECK `{}`. Preserve the table and update the workload allowlist to {:?} before collection",
+                "release.{name}: incompatible workload CHECK `{}` (expected {:?}). {RECOLLECT}",
                 object.name,
                 expected,
             );

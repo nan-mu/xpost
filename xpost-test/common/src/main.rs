@@ -57,6 +57,9 @@ async fn dispatch(cfg: &FileConfig, name: &str) -> Result<()> {
     match name {
         "exec_bench" => exam::run_exec_bench(cfg).await,
         "dev" => {
+            if let Some(dev) = cfg.dev {
+                return exam::run_dev_exb2(cfg, dev).await;
+            }
             let mut harness = pipeline::open_harness(cfg).await?;
             exam::run_dev(cfg, &mut harness).await
         }

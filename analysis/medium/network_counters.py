@@ -1,7 +1,23 @@
 """Decode and validate network Metrics counter snapshots."""
 
+from dataclasses import dataclass
 import struct
 from uuid import UUID
+
+
+NMS1_HEADER = struct.Struct("<4sHBBI16sIQ32sQI")
+
+
+@dataclass(frozen=True)
+class MetricsSnapshot:
+    run: UUID
+    epoch: int
+    boot: int
+    profile: bytes
+    tick: int
+    hz: int
+    bits: int
+    counters: dict
 
 
 def require(condition, message):
@@ -25,26 +41,32 @@ def counters(report):
     return fields
 
 
+def read_snapshot(raw, offset, phase):
+    magic, version, actual_phase, bits, length, run, epoch, boot, profile, tick, hz = (
+        NMS1_HEADER.unpack_from(raw, offset)
+    )
+    require((magic, version, actual_phase, bits) == (b"NMS1", 1, phase, 64),
+            "Wrong NMS1 header")
+    start = offset + NMS1_HEADER.size
+    end = start + length
+    require(end <= len(raw), "Short NMS1 report")
+    return MetricsSnapshot(UUID(bytes=run), epoch, boot, profile, tick, hz, bits,
+                           counters(raw[start:end])), end
+
+
 def snapshots(raw, run, obs):
-    ticks, profiles, records = [], [], []
-    pos = 0
-    for phase in (1, 2):
-        hdr = raw[pos:pos+84]
-        require(hdr[:8] == b"NMS1\x01\0" + bytes((phase, 64)), "Wrong NMS1 header")
-        require(UUID(bytes=hdr[12:28]) == UUID(run["run_id"]), "Wrong NMS1 UUID")
-        epoch, boot = struct.unpack_from("<IQ", hdr, 28)
-        tick, hz = struct.unpack_from("<QI", hdr, 72)
-        require((epoch, boot, hz) == (obs["epoch"], run["boot_id"], 1_000_000),
+    baseline, offset = read_snapshot(raw, 0, 1)
+    final, end = read_snapshot(raw, offset, 2)
+    run_id = UUID(run["run_id"])
+    for snapshot in (baseline, final):
+        require(snapshot.run == run_id, "Wrong NMS1 UUID")
+        require((snapshot.epoch, snapshot.boot, snapshot.hz) == (obs["epoch"], run["boot_id"], 1_000_000),
                 "Wrong NMS1 collection identity")
-        length, = struct.unpack_from("<I", hdr, 8)
-        pos += 84 + length
-        records.append(counters(raw[pos-length:pos]))
-        ticks.append(tick)
-        profiles.append(hdr[40:72])
-    require(pos == len(raw) and profiles[0] == profiles[1], "NMS1 extent or condition changed")
-    require(ticks == [obs["arm_tick"], obs["freeze_tick"]] and ticks[1] > ticks[0],
+    require(end == len(raw) and baseline.profile == final.profile, "NMS1 extent or condition changed")
+    require((baseline.tick, final.tick) == (obs["arm_tick"], obs["freeze_tick"])
+            and final.tick > baseline.tick,
             "NMS1 boundary disagreement")
-    require(set(records[0]) == set(records[1]), "NMS1 counters changed")
-    delta = {name: value - records[0][name] for name, value in records[1].items()}
+    require(baseline.counters.keys() == final.counters.keys(), "NMS1 counters changed")
+    delta = {name: value - baseline.counters[name] for name, value in final.counters.items()}
     require(min(delta.values()) >= 0, "A cumulative counter decreased")
-    return ticks[1] - ticks[0], delta
+    return final.tick - baseline.tick, delta

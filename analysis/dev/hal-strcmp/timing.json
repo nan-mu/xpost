@@ -1,0 +1,256 @@
+{
+  "tick_hz": 1000000,
+  "rounds_per_batch": 3,
+  "runs": 22,
+  "batches": 482,
+  "conditions": [
+    {
+      "condition": "baseline_pilot",
+      "mode": "hal",
+      "boot": 2359418189,
+      "firmware_sha256": "48ac5a0883904aacb2195750b8b8e173fb4731359bc51bc4ee7b5910887b2f44",
+      "runs": 1,
+      "batches_per_run": 1,
+      "mean_us_per_round": 30.333333,
+      "sample_sd_us_per_round": null,
+      "cv_percent": null,
+      "later_even_batch_mean_us": null,
+      "later_odd_batch_mean_us": null,
+      "later_batch_duration_counts_by_us": {},
+      "run_values": [
+        {
+          "run_id": "25152f04-cf2a-4fa5-a1f9-78e404bfc4d8",
+          "first_batch_us": 91,
+          "max_batch_us": 91,
+          "mean_us_per_round": 30.333333
+        }
+      ]
+    },
+    {
+      "condition": "flash_baseline",
+      "mode": "hal",
+      "boot": 447636303,
+      "firmware_sha256": "48ac5a0883904aacb2195750b8b8e173fb4731359bc51bc4ee7b5910887b2f44",
+      "runs": 5,
+      "batches_per_run": 24,
+      "mean_us_per_round": 4.730556,
+      "sample_sd_us_per_round": 0.727584,
+      "cv_percent": 15.380525,
+      "later_even_batch_mean_us": 12.016667,
+      "later_odd_batch_mean_us": 14.163636,
+      "later_batch_duration_counts_by_us": {
+        "8": 10,
+        "9": 2,
+        "10": 13,
+        "11": 11,
+        "12": 20,
+        "13": 2,
+        "15": 27,
+        "16": 30
+      },
+      "run_values": [
+        {
+          "run_id": "bc4ac57c-db90-4ee7-abc7-042f0ed905cc",
+          "first_batch_us": 92,
+          "max_batch_us": 92,
+          "mean_us_per_round": 5.0
+        },
+        {
+          "run_id": "6f3fd106-b648-46d5-9738-4dee6c1c389d",
+          "first_batch_us": 26,
+          "max_batch_us": 26,
+          "mean_us_per_round": 3.944444
+        },
+        {
+          "run_id": "5f9ebc5a-5b74-4560-b329-814bf1e0bd32",
+          "first_batch_us": 29,
+          "max_batch_us": 29,
+          "mean_us_per_round": 5.375
+        },
+        {
+          "run_id": "50952db9-6e71-4b38-9c19-5332d8bfe519",
+          "first_batch_us": 26,
+          "max_batch_us": 26,
+          "mean_us_per_round": 3.958333
+        },
+        {
+          "run_id": "dd62599b-765d-4ac4-8b4a-0ad4ff11d5a0",
+          "first_batch_us": 30,
+          "max_batch_us": 30,
+          "mean_us_per_round": 5.375
+        }
+      ]
+    },
+    {
+      "condition": "flash_irq_masked",
+      "mode": "hal",
+      "boot": 3251321505,
+      "firmware_sha256": "3e395e88961d6ccc99cfd1b88578e45fc1eba3df707da31747e2e02f1a14edd5",
+      "runs": 5,
+      "batches_per_run": 24,
+      "mean_us_per_round": 4.055556,
+      "sample_sd_us_per_round": 0.366414,
+      "cv_percent": 9.034867,
+      "later_even_batch_mean_us": 9.383333,
+      "later_odd_batch_mean_us": 12.181818,
+      "later_batch_duration_counts_by_us": {
+        "9": 37,
+        "10": 23,
+        "12": 45,
+        "13": 10
+      },
+      "run_values": [
+        {
+          "run_id": "9678b6c1-1b6a-40a9-8daa-74aa24e102f6",
+          "first_batch_us": 95,
+          "max_batch_us": 95,
+          "mean_us_per_round": 4.708333
+        },
+        {
+          "run_id": "922e5dc5-c9f8-4786-aaa1-4b11cf075d48",
+          "first_batch_us": 33,
+          "max_batch_us": 33,
+          "mean_us_per_round": 3.875
+        },
+        {
+          "run_id": "997d19b9-3d37-4b2b-a5b7-df5a03ef7cd4",
+          "first_batch_us": 33,
+          "max_batch_us": 33,
+          "mean_us_per_round": 3.847222
+        },
+        {
+          "run_id": "03575dbb-b388-4b42-9df1-a51e8b1d8a0e",
+          "first_batch_us": 33,
+          "max_batch_us": 33,
+          "mean_us_per_round": 3.916667
+        },
+        {
+          "run_id": "8d2f6707-82fa-40b1-91a2-a4cc7715baf8",
+          "first_batch_us": 33,
+          "max_batch_us": 33,
+          "mean_us_per_round": 3.930556
+        }
+      ]
+    },
+    {
+      "condition": "flash_inlined",
+      "mode": "hal",
+      "boot": 3158618718,
+      "firmware_sha256": "227f8d2250d1703af97677ac8178220d074f4019ea5070066546c924ee5ce2d7",
+      "runs": 5,
+      "batches_per_run": 24,
+      "mean_us_per_round": 2.202778,
+      "sample_sd_us_per_round": 0.175847,
+      "cv_percent": 7.982953,
+      "later_even_batch_mean_us": 3.7,
+      "later_odd_batch_mean_us": 3.709091,
+      "later_batch_duration_counts_by_us": {
+        "3": 34,
+        "4": 81
+      },
+      "run_values": [
+        {
+          "run_id": "fa15674b-935c-461d-a5d4-bb0731104803",
+          "first_batch_us": 96,
+          "max_batch_us": 96,
+          "mean_us_per_round": 2.513889
+        },
+        {
+          "run_id": "860e7e0d-20ed-470f-b617-2d1c77019fcd",
+          "first_batch_us": 66,
+          "max_batch_us": 66,
+          "mean_us_per_round": 2.152778
+        },
+        {
+          "run_id": "005a3e74-c4d4-41eb-96c0-6bad622e0b24",
+          "first_batch_us": 70,
+          "max_batch_us": 70,
+          "mean_us_per_round": 2.125
+        },
+        {
+          "run_id": "3cba78e2-d1ae-4f5a-b662-580523e52414",
+          "first_batch_us": 65,
+          "max_batch_us": 65,
+          "mean_us_per_round": 2.083333
+        },
+        {
+          "run_id": "4a5de526-b88d-496b-b0ed-ef02f274d010",
+          "first_batch_us": 70,
+          "max_batch_us": 70,
+          "mean_us_per_round": 2.138889
+        }
+      ]
+    },
+    {
+      "condition": "iram_inlined",
+      "mode": "hal",
+      "boot": 1808810017,
+      "firmware_sha256": "33871f6f13f341447352d1344ae6934eab3339a067a3360b0539a249a2802455",
+      "runs": 5,
+      "batches_per_run": 24,
+      "mean_us_per_round": 1.294444,
+      "sample_sd_us_per_round": 0.018109,
+      "cv_percent": 1.39897,
+      "later_even_batch_mean_us": 3.866667,
+      "later_odd_batch_mean_us": 3.909091,
+      "later_batch_duration_counts_by_us": {
+        "3": 13,
+        "4": 102
+      },
+      "run_values": [
+        {
+          "run_id": "27bc36f5-7c9a-461f-bb1e-95b7a54e59ac",
+          "first_batch_us": 4,
+          "max_batch_us": 4,
+          "mean_us_per_round": 1.305556
+        },
+        {
+          "run_id": "b429271f-a39a-42d9-aac9-6e1926f2dd77",
+          "first_batch_us": 3,
+          "max_batch_us": 4,
+          "mean_us_per_round": 1.263889
+        },
+        {
+          "run_id": "96d8351a-9466-457b-927e-7a296eadf51e",
+          "first_batch_us": 4,
+          "max_batch_us": 4,
+          "mean_us_per_round": 1.291667
+        },
+        {
+          "run_id": "dec3b9ba-2efc-4254-8abc-fd4f6f8b75f4",
+          "first_batch_us": 4,
+          "max_batch_us": 4,
+          "mean_us_per_round": 1.305556
+        },
+        {
+          "run_id": "f095489d-f042-418b-982b-faebb77030f4",
+          "first_batch_us": 4,
+          "max_batch_us": 4,
+          "mean_us_per_round": 1.305556
+        }
+      ]
+    },
+    {
+      "condition": "final_iram_pilot",
+      "mode": "hal",
+      "boot": 3300837965,
+      "firmware_sha256": "33871f6f13f341447352d1344ae6934eab3339a067a3360b0539a249a2802455",
+      "runs": 1,
+      "batches_per_run": 1,
+      "mean_us_per_round": 1.333333,
+      "sample_sd_us_per_round": null,
+      "cv_percent": null,
+      "later_even_batch_mean_us": null,
+      "later_odd_batch_mean_us": null,
+      "later_batch_duration_counts_by_us": {},
+      "run_values": [
+        {
+          "run_id": "707222f8-3746-4b47-837b-d2db6b836e1e",
+          "first_batch_us": 4,
+          "max_batch_us": 4,
+          "mean_us_per_round": 1.333333
+        }
+      ]
+    }
+  ]
+}

@@ -64,6 +64,7 @@ pub struct FileConfig {
     pub version: String,
     /// Ordered experiments for bare `./xpost-test`.
     pub run: Vec<String>,
+    pub dev: Option<DevConfig>,
     #[serde(default)]
     pub medium_resume_id: Option<uuid::Uuid>,
     #[serde(default)]
@@ -79,6 +80,20 @@ pub struct FileConfig {
     pub firewall: FirewallConfig,
     #[serde(default)]
     pub exec_bench: ExecBenchConfig,
+}
+
+#[derive(Debug, Clone, Copy, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DevConfig {
+    pub workload: DevWorkload,
+    pub runs: i32,
+    pub batches: i32,
+}
+
+#[derive(Debug, Clone, Copy, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum DevWorkload {
+    HalStrcmp,
 }
 
 fn default_version() -> String {
@@ -210,6 +225,7 @@ struct DefaultFile {
 #[serde(deny_unknown_fields)]
 struct ProfileFile {
     run: Vec<String>,
+    dev: Option<DevConfig>,
     medium_resume_id: Option<uuid::Uuid>,
     medium_resume_experiment: Option<String>,
     #[serde(default)]
@@ -241,6 +257,7 @@ impl FileConfig {
         let cfg = Self {
             version: def.version,
             run: profile.run,
+            dev: profile.dev,
             medium_resume_id: profile.medium_resume_id,
             medium_resume_experiment: profile.medium_resume_experiment,
             medium_stage: profile.medium_stage,
@@ -257,6 +274,16 @@ impl FileConfig {
     fn validate(&self) -> Result<()> {
         if self.run.is_empty() {
             bail!("profile.toml `run` must list at least one experiment");
+        }
+        if let Some(dev) = self.dev
+            && self.run.iter().any(|name| name == "dev")
+        {
+            if self.run != ["dev"] {
+                bail!("HAL EXB2 diagnostics require `run = [\"dev\"]` without other selections");
+            }
+            if dev.runs <= 0 || dev.batches <= 0 {
+                bail!("[dev] requires positive runs and batches");
+            }
         }
         if self.exec_bench.sampling == ExecBenchSampling::Full
             && self.run.len() != 1
@@ -345,6 +372,7 @@ mod tests {
     #[test]
     fn standalone_full_rejects_a_combined_experiment_list() {
         let mut cfg = super::FileConfig::embedded().unwrap();
+        cfg.dev = None;
         cfg.exec_bench.sampling = super::ExecBenchSampling::Full;
         cfg.run = vec!["exec_bench".into(), "dev".into()];
         assert!(
@@ -359,6 +387,7 @@ mod tests {
     fn historical_database_selections_are_rejected_before_dispatch() {
         for selection in ["just_tx", "just_drop", "firewall", "lookup", "formal-clear"] {
             let mut cfg = super::FileConfig::embedded().unwrap();
+            cfg.dev = None;
             cfg.run = vec!["dev".into(), selection.into()];
             assert!(cfg.validate().unwrap_err().to_string().contains("retired"));
         }
@@ -368,12 +397,36 @@ mod tests {
     fn retired_case_selections_are_rejected_before_dispatch() {
         for selection in ["hot_swap", "case-smoke"] {
             let mut cfg = super::FileConfig::embedded().unwrap();
+            cfg.dev = None;
             cfg.run = vec![selection.into()];
             assert!(
                 cfg.validate()
                     .unwrap_err()
                     .to_string()
                     .contains("unknown experiment")
+            );
+        }
+    }
+
+    #[test]
+    fn exb2_dev_cannot_share_a_run_list() {
+        let mut cfg = super::FileConfig::embedded().unwrap();
+        cfg.dev = Some(super::DevConfig {
+            workload: super::DevWorkload::HalStrcmp,
+            runs: 1,
+            batches: 1,
+        });
+        cfg.run = vec!["dev".into()];
+        cfg.validate().unwrap();
+        for selection in ["all", "medium", "exec_bench", "db-preflight"] {
+            cfg.run = vec![selection.into()];
+            cfg.validate().unwrap();
+            cfg.run.insert(0, "dev".into());
+            assert!(
+                cfg.validate()
+                    .unwrap_err()
+                    .to_string()
+                    .contains("HAL EXB2 diagnostics require")
             );
         }
     }

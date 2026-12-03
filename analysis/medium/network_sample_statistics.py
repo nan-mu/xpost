@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import re
 from statistics import mean, stdev
+from uuid import UUID
 
 from network_counters import require, snapshots
 from sample_data import json_lines, network_fields
@@ -109,7 +110,20 @@ def derive(row):
         hit = delta.pop(hit_ip)
         legal = sum(s[4] == "legal" for s in sends.values())
         illegal = sum(s[4] == "illegal" for s in sends.values())
-        matched = len(set(observation["firewall_tokens"]))
+        # Match the generator selected by the runner's network plan. Full
+        # reserves separate token ranges for legal and illegal probes.
+        seed = int.from_bytes(UUID(row["run_id"]).bytes[:8], "little")
+        legal_sequences = [send[0] for send in sends.values() if send[4] == "legal"]
+        if condition.get("medium_identity", {}).get("volume") == "all":
+            salt = seed % 32_767
+            legal_tokens = {(salt + seq // 10) % 32_767 + 1 for seq in legal_sequences}
+        else:
+            salt = seed & 0xffff
+            legal_tokens = {(salt + seq - 1) % 65_535 + 1 for seq in legal_sequences}
+        observed = set(observation["firewall_tokens"])
+        require(len(legal_tokens) == legal and observed <= legal_tokens,
+                f"Firewall token does not match submitted legal probes in {row['run_id']}")
+        matched = len(observed)
         result.update(sent_legal=legal, sent_illegal=illegal, matched_legal=matched,
                       blocked_hit_delta=hit, off_target_blacklist_hits=sum(delta.values()),
                       legal_delivery_ratio=divide(matched, legal), illegal_hit_ratio=divide(hit, illegal),
@@ -124,6 +138,9 @@ def derive(row):
                       tagged_ingress_pps=(ingress/ticks)*1e6, completed_drop_pps=(normal/ticks)*1e6)
     elif kind == "just_tx":
         result.update(tx_result(row, sends, observation))
+        before, after = observation["rxcnt_before"], observation["rxcnt_after"]
+        result["rxcnt_delta"] = after - before if None not in (before, after) and after >= before else None
+        result["drain_wall_ns"] = observation["drain_wall_ns"]
     return result
 
 
