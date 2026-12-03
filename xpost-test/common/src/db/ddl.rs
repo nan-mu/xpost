@@ -70,6 +70,12 @@ impl ByteLength {
         .into_iter()
         .find(|(op, _)| right.starts_with(op))?;
         let length_of = |value: &str| {
+            // PostgreSQL can widen octet_length for comparison with a large integer.
+            let value = value
+                .strip_suffix("::numeric")
+                .or_else(|| value.strip_suffix("::bigint"))
+                .unwrap_or(value)
+                .trim_matches(['(', ')']);
             value
                 .strip_prefix("pg_catalog.")
                 .unwrap_or(value)
@@ -86,12 +92,13 @@ impl ByteLength {
         };
         let length = match operand.split_once("::") {
             Some((value, "smallint" | "integer" | "bigint" | "numeric")) => {
-                value.trim_matches('\'').parse::<i128>().ok()?.to_string()
+                integer_literal(value.trim_matches('\''))?
             }
-            None if comparison == "=" && identifier(operand) => operand.to_owned(),
-            None => operand.parse::<i128>().ok()?.to_string(),
+            None if comparison == "=" && identifier(operand) => operand,
+            None => integer_literal(operand)?,
             _ => return None,
-        };
+        }
+        .to_owned();
         Some(Self {
             column,
             length,
@@ -103,13 +110,20 @@ impl ByteLength {
         if self.column != canonical.column || canonical.comparison != "=" {
             return false;
         }
-        let (Ok(required), Ok(limit)) = (
-            canonical.length.parse::<i128>(),
-            self.length.parse::<i128>(),
-        ) else {
+        let Ok(required) = canonical.length.parse::<i128>() else {
             return false;
         };
-        match required.cmp(&limit) {
+        let ordering = match self.length.parse::<i128>() {
+            Ok(limit) => required.cmp(&limit),
+            // Every integer outside i128 lies outside the required length.
+            // An artifact-size column operand has no fixed order.
+            Err(_) => match integer_literal(&self.length) {
+                Some(limit) if limit.starts_with('-') => Ordering::Greater,
+                Some(_) => Ordering::Less,
+                None => return false,
+            },
+        };
+        match ordering {
             Ordering::Less => matches!(self.comparison, "=" | ">" | ">="),
             Ordering::Equal => matches!(self.comparison, "<" | ">" | "<>"),
             Ordering::Greater => matches!(self.comparison, "=" | "<" | "<="),
@@ -125,6 +139,11 @@ impl std::fmt::Display for ByteLength {
             self.column, self.comparison, self.length
         )
     }
+}
+
+fn integer_literal(value: &str) -> Option<&str> {
+    let digits = value.strip_prefix(['-', '+']).unwrap_or(value);
+    (!digits.is_empty() && digits.bytes().all(|c| c.is_ascii_digit())).then_some(value)
 }
 
 fn identifier(value: &str) -> bool {

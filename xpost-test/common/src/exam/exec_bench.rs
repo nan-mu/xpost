@@ -1708,6 +1708,15 @@ mod tests {
                         (format!("{length} <= 8258"), true),
                         (format!("8259 > {length}"), true),
                         (format!("8257 >= {length}"), false),
+                        (format!("{length} > 9223372036854775808"), false),
+                        (
+                            format!("340282366920938463463374607431768211456 >= {length}"),
+                            true,
+                        ),
+                        (
+                            format!("340282366920938463463374607431768211456 < {length}"),
+                            false,
+                        ),
                     ]);
                 }
                 let read_checks = "SELECT conname::text, pg_get_constraintdef(oid), convalidated
