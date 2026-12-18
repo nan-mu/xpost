@@ -32,7 +32,7 @@ Use a second terminal in the same Worktree.
 cargo run --release --locked -- --help
 cargo run --release --locked -- status
 cargo run --release --locked -- dut status
-cargo run --release --locked -- get map rxcnt
+cargo run --release --locked -- get map blacklist
 ```
 
 Device commands print JSON. Check their exit code. By default, the CLI checks

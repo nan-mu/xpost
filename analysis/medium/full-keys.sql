@@ -133,7 +133,7 @@ evidence AS MATERIALIZED (
         THEN 'missing valid Just TX Trace reply'
     END AS evidence_error,
     (m.volume=s.volume
-      AND m.release_commit='917cceb77ec0016820a0b0092916873111004022'
+      AND m.release_commit IN ('917cceb77ec0016820a0b0092916873111004022','eb443f310c5dfe058c13d35833d39af2633e7a7b')
       AND a.protocol_version=m.protocol AND a.xpost_commit=m.revision
       AND a.stage=CASE WHEN a.mode IN ('jit','rbpf') OR a.experiment='case'
         THEN 'jit-rbpf' ELSE 'hal-aot' END
@@ -233,7 +233,8 @@ evidence AS MATERIALIZED (
           AND clk.tick_hz=1000000 AND clk.tick_bits=64
           AND t.dictionary_version=4 AND t.complete AND t.qualified AND t.dropped=0 AND t.flags=0
           AND t.result_checked AND t.result_ok AND raw.role='network_trace'
-          AND t.written=CASE a.mode WHEN 'hal' THEN 3 ELSE 8 END
+          AND t.written=CASE WHEN a.mode='hal' THEN 3
+            WHEN a.identity#>>'{input,analysis_version}'='just-tx-map-free-v1' THEN 6 ELSE 8 END
           AND raw.size_bytes=57+40*t.written AND raw.sha256=encode(sha256(raw.original_bytes),'hex')
           AND substring(raw.original_bytes FROM 1 FOR 4)=decode('01000400','hex')
           AND substring(raw.original_bytes FROM 5 FOR 16)=uuid_send(a.run_id)
@@ -257,7 +258,8 @@ evidence AS MATERIALIZED (
                 substring(raw.original_bytes FROM (58+40*(e.ordinal-1))::int FOR 40) AS bytes,
                 tick.hex < lag(tick.hex) OVER (ORDER BY e.ordinal) AS clock_regressed
               FROM unnest(CASE a.mode WHEN 'hal' THEN ARRAY[15,21,18]
-                     ELSE ARRAY[1,2,36,37,5,28,27,23] END) WITH ORDINALITY AS e(id,ordinal)
+                     ELSE CASE t.written WHEN 8 THEN ARRAY[1,2,36,37,5,28,27,23]
+                          ELSE ARRAY[1,2,5,28,27,23] END END) WITH ORDINALITY AS e(id,ordinal)
               CROSS JOIN LATERAL (
                 SELECT string_agg(encode(substring(raw.original_bytes
                     FROM (66+40*(e.ordinal-1)+i)::int FOR 1),'hex'), '' ORDER BY i DESC) AS hex

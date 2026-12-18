@@ -4,11 +4,11 @@ modes = ["aot", "jit", "rbpf"]
 
 # Leave workloads empty for the eight compute workloads.
 # Select workloads = ["map_array", "map_hash"] for the separate map benchmarks.
-workloads = ["map_array", "map_hash"]
+workloads = []
 
 # Full accepts the default compute suite or explicit map workloads.
 # Collect HAL and XPOST in separate Full plans.
-sampling = "scale"
+sampling = "full"
 
 # Retry only the failed Full runs with these IDs. Empty selects a new sweep.
 retry_run_ids = []

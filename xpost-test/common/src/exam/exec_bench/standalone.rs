@@ -653,6 +653,23 @@ mod tests {
         Ok(id)
     }
 
+    #[test]
+    fn full_plan_tracks_each_map_operation_independently() {
+        let mut image = fixture_image(Mode::Aot, 10);
+        image.program = "map_hash".into();
+        let mut slots = BTreeSet::new();
+        for (_, input, _) in exb2::requests(&image.program, Sampling::FULL) {
+            for repeat in 1..=Sampling::FULL.runs {
+                assert!(slots.insert(slot(
+                    &image,
+                    repeat,
+                    exb2::operation(&image.program, &input)
+                )));
+            }
+        }
+        assert_eq!(slots.len(), 10);
+    }
+
     fn fixture_image(mode: Mode, sha: u8) -> PreparedDeployment {
         PreparedDeployment {
             tx_map_count: None,

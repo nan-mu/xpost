@@ -28,7 +28,7 @@ The Mac uses the system `tar` for 7z archives.
 Linux uses `bsdtar`.
 
 ```toml
-xdp_release = "v0.1.3"
+xdp_release = "v0.1.4"
 
 [[xdp]]
 name = "just_tx"
@@ -44,7 +44,7 @@ For exec, `fw.xdp_image_capacity` sets the limit for the complete cold XDP ELF.
 The SRAM slot has its own payload size limit.
 The two exec firmware profiles use different target directories.
 Their Cargo features select different engines.
-All active XDP profiles inherit v0.1.3.
+All active XDP profiles inherit v0.1.4.
 The index identifies the portable payload, layout, and required fixup sites.
 The Agent uses the binder from the pinned producer revision.
 Each prepared identity records the archive, release commit, payload, Firmware ELF, and XDP ELF.
@@ -65,7 +65,7 @@ It applies native address fixups for the selected slot and helper.
 The Agent verifies that rBPF bytecode stays identical.
 The interpreter resolves map indexes at load.
 For a local alias, the Agent changes the container name and preserves the bound payload and maps.
-Historical profiles can still select the linked v0.1.1 or map-free portable v0.1.2 release.
+Historical profiles can select v0.1.1, v0.1.2 or v0.1.3.
 Set `XPOST_PROFILES` to the profile file from the original revision when inspecting those deployments.
 Resume a historical plan with its original runner, profile file, and Firmware ELF builds.
 

@@ -32,7 +32,7 @@ The root Cargo workspace contains the root package, `esp-radio`, `xpost-macros`,
 
 ## Engines
 
-[HAL EXB2](examples/exec_bench_hal/README.md) builds eight native Rust Firmware ELFs, one per workload. The HAL firmware uses the ESP32-C3 hardware abstraction layer.
+[HAL EXB2](examples/exec_bench_hal/README.md) builds ten native Rust Firmware ELFs, one per workload. The HAL firmware uses the ESP32-C3 hardware abstraction layer.
 
 `examples/exec_bench` runs an XDP image through `exec_call` and does not start Wi-Fi. A build without `interp` executes the RV32IMC machine code in the XDP ELF. A build with `--features interp` executes the eBPF object through `rbpf`. `diag` is a Cargo feature. It turns on the scale sweep in the exec_bench figure under Experiments.
 
@@ -82,6 +82,18 @@ xpost-test/      host experiment runner
 The current code uses `xpost-type`. `xpost-trait/` is an older interface. Workspace members do not reference it.
 
 ## Experiments
+
+The [EXB2 map experiments](xpost-test/procedures/medium.md#standalone-exb2-map-workloads) measure reads and overwrites in separate batches.
+Each map type has one XDP program and a native HAL baseline.
+See the [ESP32-C3 measurements and raw batches](analysis/medium/map-io-v0.1.4/README.md).
+The runner checks all eight final values through a weighted sum.
+The current `just_tx` swaps Ethernet addresses on matching JTX1 packets. It uses no map.
+The current `just_drop` drops packets without counting them in a map.
+
+### Historical network measurements
+
+The following figures and program descriptions refer to earlier images.
+They include the previous packet counters and their lookup timings.
 
 `xpost-test` runs the names in the `run` key of `xpost-test/config/default.toml`. HAL is native Rust on the same ESP32-C3 and does not link this runtime. XPOST is the ahead-of-time RV32IMC image loaded into that runtime. On the three network experiments, each point is one 30 second run. The horizontal axis is the target send rate, from 400 to 4000 packets per second. Those figures are copied from the paper and compare HAL with XPOST only.
 

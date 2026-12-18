@@ -130,12 +130,13 @@ def paired_differences(rows):
         ("aot", experiment, comparison, rate, repeat)
         for experiment, comparison, rates in (
             ("firewall", "lookup_timing", (400, 1400, 4000)),
-            ("just_tx", "lookup_timing", (1400,)),
             ("just_tx", "tx_copy", (1400, 1600, 2000, 2400)),
         )
         for rate in rates for repeat in range(1, 4)
     }
-    if slots.keys() != expected:
+    # Retain complete historical plans that timed the Just TX counter.
+    legacy = {("aot", "just_tx", "lookup_timing", 1400, repeat) for repeat in range(1, 4)}
+    if slots.keys() != expected and slots.keys() != expected | legacy:
         raise ValueError("Diagnostic pairs do not cover the planned conditions")
     output = []
     for (mode, experiment, field, rate, repeat), runs in sorted(slots.items()):

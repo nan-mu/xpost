@@ -1217,6 +1217,18 @@ mod tests {
     }
 
     #[test]
+    fn retries_distinguish_the_same_map_and_repeat() {
+        let id = Uuid::new_v4();
+        let retries = RetrySlots::from([(("map_array", 1, Some("write")), id)]);
+        let plan = TrialPlan::Retry(&retries);
+        assert_eq!(plan.retry_of(Mode::Hal, "map_array", 1, Some("read")), None);
+        assert_eq!(
+            plan.retry_of(Mode::Hal, "map_array", 1, Some("write")),
+            Some(id)
+        );
+    }
+
+    #[test]
     fn map_plans_are_explicit_and_keep_separate_hal_binaries() -> Result<()> {
         let mut config: ExecBenchConfig = toml::from_str(
             "modes = ['hal']\nsampling = 'full'\nworkloads = ['map_array', 'map_hash']",

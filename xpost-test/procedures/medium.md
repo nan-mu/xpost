@@ -11,8 +11,13 @@ Network attribution must qualify each planned Trace and DROP Metrics cell.
 
 ## Deployment preflight
 
-The Agent uses [libbpf-mcu v0.1.3](https://github.com/nan-mu/libbpf-mcu/releases/tag/v0.1.3) at `917cceb77ec0016820a0b0092916873111004022`.
-The inventory checks 39 deployments across 13 archives.
+The new Just TX workload requires a map-free XDP ELF.
+The runner checks the map count before any device write.
+The previous release still counted packets in a map.
+Keep the previous measurements under their original release identity.
+
+The Agent uses [libbpf-mcu v0.1.4](https://github.com/nan-mu/libbpf-mcu/releases/tag/v0.1.4) at `eb443f310c5dfe058c13d35833d39af2633e7a7b`.
+The inventory checks 45 deployments across 15 archives.
 Full preflight checks 35 program and mode pairs and 44 target bindings.
 The bindings include separate Metrics and Trace Firmware ELFs for network programs.
 Medium preflight omits Case.
@@ -41,7 +46,7 @@ The output separates the release SHA-256, prepared XDP ELF SHA-256, and image pa
 
 The network and case carriers declare 3584-byte slots.
 Exec has a 12288-byte SRAM slot and a 16384-byte cold storage capacity.
-The v0.1.3 JIT payload for `matmul` is 11808 bytes.
+The v0.1.4 JIT payload for `matmul` is 11808 bytes.
 The Agent binds each image to the linked Firmware ELF.
 It uses the published fixup sites for native images.
 The rBPF payload retains its bytecode and map indexes.
@@ -170,7 +175,10 @@ The runner checks the scope of DUT counts before it attributes them to a stimulu
   Divide attributed ingress and completed-drop counts by the DUT window.
   Use socket discard on HAL and completed XDP DROP on XPOST.
   Mark unattributable device counts inconclusive.
-- **Just TX.** Start TX/RX capture and snapshot `rxcnt` before arming the window.
+- **Just TX.** Start TX/RX capture before arming the window.
+  Check tagged ingress against submitted packets and unique replies.
+  Use socket ingress for HAL and driver ingress for XPOST.
+  Require one complete tagged Trace path and one matching reply for the Trace probe.
   Send JTX1 with run UUID and sequence. Wait for bounded drain and freeze.
   Compare the full returned frame. Count unique valid replies, duplicates, late replies, and corrupt replies.
   Use successful sends for the loss denominator. Qualify loss only with valid capture and clock evidence.
@@ -190,9 +198,9 @@ The runner checks the scope of DUT counts before it attributes them to a stimulu
   Keep the tcpdump capture tail after the first valid B reply.
   Store the original pcap, Trace events, switch reply, and preparation under one run ID.
   Plot packet capture times and device Trace ticks in their own clock domains.
-- **Lookup.** Use explicit diagnostics. Pair just_tx runs at 1400 pps with timing off and on.
+- **Lookup.** Use the Firewall diagnostics.
   For firewall, capture separate hash hit and miss buckets at 400, 1400, and 4000 pps.
-  Keep zero samples distinct from zero duration. The minimal DROP program makes no map lookup.
+  Keep zero samples distinct from zero duration. Just TX and Just DROP use no maps.
 - **Dev.** Run HAL smoke with short, known inputs. Check the dataplane result.
   Leave the formal database untouched.
 
@@ -244,15 +252,61 @@ Include the analysis, fixture scope, and retry evidence in the current PR.
 Use actual runs for the PR figures. Report missing and unqualified samples explicitly.
 Report total wall time, extra time for diagnosis and retries, and the four device action counts.
 
+## Standalone EXB2 map workloads
+
+Select `run = ["exec_bench"]` in `profile.toml`.
+Use these settings in `config/exec_bench.toml` for the native baseline.
+
+```toml
+modes = ["hal"]
+workloads = ["map_array", "map_hash"]
+sampling = "scale"
+```
+
+The XPOST modes require a pinned release with both programs.
+Select `modes = ["aot", "jit", "rbpf"]` for that collection.
+An empty workload list keeps the eight compute workloads.
+The Medium and Full campaign matrices keep their original compute selection.
+
+Task 8 uses an Array Map. Task 9 uses a Hash Map.
+Both use eight 32-bit keys and 32-bit values.
+HAL uses a Rust array or a fixed-capacity hash table.
+Each invocation runs three rounds.
+
+Each batch selects one operation. The runner records it as `map_operation`.
+
+1. Set each key k to k + 1.
+2. Run n operations on key i modulo 8. The iteration index i starts at zero.
+   - For `read` (variant 0), call `bpf_map_lookup_elem`. Add the returned value to the sum.
+   - For `write` (variant 1), call `bpf_map_update_elem` with i + 11. Add the submitted value to the sum.
+3. Read all eight values. Weight each value by its key plus one.
+
+At n = 32, the two sums are 144 and 204 for reads. They are 848 and 1428 for writes.
+The runner checks all 8258 bytes, including the digest over three rounds.
+Each round includes initialization and final reads. The first Hash round can insert new keys.
+HAL constructs its local table each round. XPOST reuses the map.
+
+Medium and Full use 32 operations per round.
+Scale uses 8, 32 and 128 operations. Each size and operation has three runs of five batches.
+Export the selected runs with [exec-batches.sql](../../analysis/medium/exec-batches.sql).
+Run `python3 analysis/medium/map_scale.py READBACK.jsonl` from the repository root for Scale.
+The report checks the input and response digests against an independent reference.
+The primary estimate uses 8 and 128 operations. The two adjacent intervals show how the estimate changes with n.
+For a standalone Full export, set `map_workloads=map_array,map_hash` in psql for `standalone-exb2.sql`.
+The readback key includes the operation.
+Within each series it divides the change in mean round time by the change in operation count.
+The estimate includes loop overhead and the sum. Timer resolution can obscure small differences.
+HAL times the native entry through response publication. XPOST times the engine call.
+Keep these intervals separate.
+
 ## Paired controls and EXB2 input size
 
-Build the `firewall-metrics-lookup` and `just-tx-metrics-lookup` Firmware ELFs from their profiles.
+Build the `firewall-metrics-lookup` and `just-tx-metrics-copy` Firmware ELFs from their profiles.
 Set `run = ["network-diagnostics"]` in `profile.toml`.
 Run the formal upload script again.
 Record the diagnostics UUID printed by the runner.
 The runner pairs AOT lookup timing off and on at 400, 1400, and 4000 PPS for Firewall.
 Each Firewall run records the hit and miss histograms separately.
-At 1400 PPS, Just TX also compares lookup timing off and on.
 Just TX compares copy and zero-copy at 1400, 1600, 2000, and 2400 PPS.
 Each pair uses the same firmware, container, and queue configuration.
 The runner uses three pairs per condition and reverses the order in the second pair.
