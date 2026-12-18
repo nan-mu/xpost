@@ -16,7 +16,6 @@ use crate::pipeline::{
 };
 
 const STIM_PORT: u16 = 8080;
-const IPPROTO_UDP: u32 = 17;
 const FLASH_IDLE: Duration = Duration::from_secs(300);
 const SMOKE_WINDOW: Duration = Duration::from_secs(2);
 const SMOKE_PPS: f64 = 100.0;
@@ -86,12 +85,6 @@ async fn smoke_just_tx(
     let spoof = iface_ipv4(&cfg.probe.iface)
         .unwrap_or_else(|_| lan_ip(cfg.target.esp_ip, &[cfg.target.esp_ip]));
 
-    agent
-        .clear_map("rxcnt")
-        .await
-        .context("just_tx_hal clear/map rxcnt")?;
-    let before = agent.map_slot("rxcnt", IPPROTO_UDP).await?;
-
     harness.reset_state().await;
     harness
         .announce_neighbor(spoof)
@@ -123,12 +116,8 @@ async fn smoke_just_tx(
             ok += 1;
         }
     }
-    let after = agent.map_slot("rxcnt", IPPROTO_UDP).await?;
-    let delta = after.saturating_sub(before);
     let sent = seqs.len() as u64;
-    ui.permanent(&format!(
-        "    just_tx_hal: sent={sent} ok={ok} rxcntΔ={delta}"
-    ));
+    ui.permanent(&format!("    just_tx_hal: sent={sent} ok={ok}"));
     if sent == 0 {
         ui.clear_temp_for_error();
         bail!("just_tx_hal: sent=0");
@@ -136,10 +125,6 @@ async fn smoke_just_tx(
     if ok == 0 {
         ui.clear_temp_for_error();
         bail!("just_tx_hal: no echo/bounce sightings (ok=0/{sent})");
-    }
-    if delta == 0 {
-        ui.clear_temp_for_error();
-        bail!("just_tx_hal: rxcnt slot {IPPROTO_UDP} unchanged");
     }
     ui.end_round();
     eta.consume_fixed(SMOKE_WINDOW + DRAIN);

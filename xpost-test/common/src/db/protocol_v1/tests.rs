@@ -32,11 +32,11 @@ fn canonical_ddl_describes_132_tables() -> Result<()> {
 }
 
 #[test]
-fn hal_workload_check_requires_all_eight_values_and_accepts_reordering() -> Result<()> {
+fn hal_workload_check_accepts_reordering_and_only_known_upgrades() -> Result<()> {
     use super::{catalog, legacy_workload_checks};
 
     let ddl = Ddl::load()?;
-    let values = "'matmul', 'strcmp', 'bsort', 'fletcher32', 'copy', 'log2', 'prime', 'noop'";
+    let values = "'map_array', 'map_hash', 'matmul', 'strcmp', 'bsort', 'fletcher32', 'copy', 'log2', 'prime', 'noop'";
     let reordered = format!(
         "CHECK ((workload = ANY (ARRAY[{}])))",
         values.replace("',", "'::text,") + "::text"
@@ -55,7 +55,15 @@ fn hal_workload_check_requires_all_eight_values_and_accepts_reordering() -> Resu
     legacy_workload_checks("hal_exec_bench_config", &table, &ddl, false)?;
     table.objects[0].definition = format!("CHECK (workload IN ({values}))");
     legacy_workload_checks("hal_exec_bench_config", &table, &ddl, false)?;
+    let old = values.strip_prefix("'map_array', 'map_hash', ").unwrap();
+    table.objects[0].definition = format!("CHECK (workload IN ({old}))");
+    assert!(legacy_workload_checks("hal_exec_bench_config", &table, &ddl, false).is_err());
+    assert_eq!(
+        legacy_workload_checks("hal_exec_bench_config", &table, &ddl, true)?.len(),
+        1
+    );
     for incompatible in [
+        values.replace("'map_hash', ", ""),
         values.replace("'matmul', ", ""),
         values.replace("'noop'", "'other'"),
         values.replace("'matmul'", "'mat mul'"),

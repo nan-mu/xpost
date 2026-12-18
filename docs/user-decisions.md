@@ -333,3 +333,17 @@ The PR #48 workload CHECK extension preserves existing workloads and rows.
 
 Reason. The maintainer requires fresh evidence for a changed measurement contract.
 The decision in `mcp/xpost:pr50` covers future collection and preserves same-contract recovery.
+
+## 2026-12-19 Separate Just TX and map measurements
+
+Remove the packet counter from Just TX and its HAL baseline.
+Use one separate EXB2 workload for each supported map type.
+
+Reason. The maintainer wants to measure map operations independently of packet transmission.
+
+## 2026-12-19 Separate map reads and writes
+
+Measure reads and writes in separate batches for each map type.
+Both operations can share one C program.
+
+Reason. The maintainer requested separate costs for reads and writes.

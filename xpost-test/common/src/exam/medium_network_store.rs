@@ -507,7 +507,6 @@ fn observation_json(out: &Observation, summary: &Value) -> Value {
         "freeze_flags":out.freeze.map(|freeze| freeze.flags), "drain_wall_ns": out.drain_wall,
         "before_blacklist":out.maps_before, "after_blacklist":out.maps_after,
         "firewall_tokens":out.tokens, "token_refused": out.refused,
-        "rxcnt_before":out.rx_before, "rxcnt_after":out.rx_after,
         "tx_ownership_before":out.tx_ownership_before, "tx_ownership_after":out.tx_ownership_after,
         "send_errors":out.sends.iter().filter_map(|send| send.error.as_ref().map(|e| (send.seq,e))).collect::<Vec<_>>(),
     })

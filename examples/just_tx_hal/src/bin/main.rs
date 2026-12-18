@@ -10,7 +10,7 @@
 use core::convert::Infallible;
 
 use alloc::string::ToString;
-use portable_atomic::{AtomicU32, AtomicU64, AtomicUsize, Ordering};
+use portable_atomic::{AtomicU32, Ordering};
 
 use embassy_executor::Spawner;
 use embassy_net::udp::{PacketMetadata, UdpSocket};
@@ -19,10 +19,10 @@ use embassy_time::{Duration, Timer};
 use esp_hal::clock::CpuClock;
 use esp_hal::timer::timg::TimerGroup;
 use esp_hal::usb_serial_jtag::UsbSerialJtag;
-use just_tx_hal::{cag, wire};
+use just_tx_hal::cag;
 use log::{error, info};
 use static_cell::StaticCell;
-use xpost_serial::reply::{MapError, OkReply, ServerError};
+use xpost_serial::reply::{OkReply, ServerError};
 use xpost_serial::server::{ReplyWriter, SerialHandler, serial_task};
 
 #[panic_handler]
@@ -46,13 +46,6 @@ esp_bootloader_esp_idf::esp_app_desc!();
 
 /// UDP port the netstack accepts (same stim surface as just_drop / just_tx).
 const STIM_PORT: u16 = 8080;
-/// IPPROTO_UDP — matches just_tx `rxcnt` ARRAY key.
-const IPPROTO_UDP: u32 = 17;
-
-/// Packets that reached the UDP socket (always, before echo).
-static NET_RX: AtomicUsize = AtomicUsize::new(0);
-/// Per-ipproto counters; UDP (17) increments on recv (aligns with XDP just_tx rxcnt).
-static RXCNT: [AtomicU64; 256] = [const { AtomicU64::new(0) }; 256];
 /// Optional fixed ACK destination (host order). Zero address → reply to the sender.
 static ACK_IP: AtomicU32 = AtomicU32::new(0);
 static ACK_PORT: AtomicU32 = AtomicU32::new(0);
@@ -187,16 +180,7 @@ async fn udp_task(
             cag::bump_xdp_invocations();
             cag::set_rx_queue_depth(1);
         }
-        NET_RX.fetch_add(1, Ordering::Relaxed);
-        let t_map = cag::now_ticks();
-        RXCNT[IPPROTO_UDP as usize].fetch_add(1, Ordering::Relaxed);
-        {
-            cag::bump_helper_map();
-            let t1 = cag::now_ticks();
-            cag::record_dispatch(t_map.saturating_sub(t0));
-            cag::record_map_operation(t1.saturating_sub(t_map));
-            cag::record_execution(t1.saturating_sub(t_map));
-        }
+        cag::record_dispatch(cag::now_ticks().saturating_sub(t0));
         let dest = ack_endpoint(meta.endpoint.addr, meta.endpoint.port);
         {
             cag::bump_xdp_tx();
@@ -237,8 +221,6 @@ async fn udp_task(
     }
 }
 
-const RXCNT_SIZE: u32 = 256;
-
 serial_task! {
     fn control_serial(
         rx: esp_hal::usb_serial_jtag::UsbSerialJtagRx<'static, esp_hal::Blocking>,
@@ -258,56 +240,6 @@ serial_task! {
         .on_ping(|reply: ReplyWriter<'_>| reply.ok(OkReply::Ping))
         .on_enable_xdp(|reply: ReplyWriter<'_>| reply.error(&ServerError::Unsupported))
         .on_disable_xdp(|reply: ReplyWriter<'_>| reply.error(&ServerError::Unsupported))
-        .on_clear_map(|name: &str, reply: ReplyWriter<'_>| {
-            if !name.eq_ignore_ascii_case("rxcnt") {
-                reply.error(&MapError::NameNotFound);
-                return;
-            }
-            for c in RXCNT.iter() {
-                c.store(0, Ordering::Relaxed);
-            }
-            reply.ok(OkReply::ClearMap);
-        })
-        .on_get_map(|name: &str, reply: ReplyWriter<'_>| {
-            if !name.eq_ignore_ascii_case("rxcnt") {
-                reply.error(&MapError::NameNotFound);
-                return;
-            }
-            let len = wire::array_blob_len(RXCNT_SIZE, |i| {
-                RXCNT[i as usize].load(Ordering::Relaxed)
-            });
-            reply.get_map(len, |write| {
-                wire::write_array_blob(
-                    RXCNT_SIZE,
-                    |i| RXCNT[i as usize].load(Ordering::Relaxed),
-                    &mut |chunk| {
-                        let _ = write(chunk);
-                    },
-                );
-            });
-        })
-        .on_update_map(
-            |name: &str, key: &[u8], value: &[u8], reply: ReplyWriter<'_>| {
-                if !name.eq_ignore_ascii_case("rxcnt") {
-                    reply.error(&MapError::NameNotFound);
-                    return;
-                }
-                let Some(slot) = wire::parse_u32_token(key) else {
-                    reply.error(&MapError::InvalidKey);
-                    return;
-                };
-                if slot >= RXCNT_SIZE {
-                    reply.error(&MapError::InvalidKey);
-                    return;
-                }
-                let Some(val) = wire::parse_u64_token(value) else {
-                    reply.error(&MapError::InvalidValue);
-                    return;
-                };
-                RXCNT[slot as usize].store(val, Ordering::Relaxed);
-                reply.ok(OkReply::UpdateMap);
-            },
-        )
         .on_clear_perf(|reply: ReplyWriter<'_>| {
             cag::clear_perf();
             reply.ok(OkReply::ClearPerf);

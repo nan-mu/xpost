@@ -11,6 +11,8 @@ use crate::workloads::copy::Copy as Selected;
 use crate::workloads::fletcher32::Fletcher32 as Selected;
 #[cfg(feature = "log2")]
 use crate::workloads::log2::Log2 as Selected;
+#[cfg(any(feature = "map_array", feature = "map_hash"))]
+use crate::workloads::map::Map as Selected;
 #[cfg(feature = "matmul")]
 use crate::workloads::matmul::Matmul as Selected;
 #[cfg(feature = "noop")]
@@ -95,7 +97,7 @@ const LEGACY: (u32, &[u8], &[u8], [u32; 3]) = (
 #[cfg(feature = "strcmp")]
 const LEGACY: (u32, &[u8], &[u8], [u32; 3]) = (4, b"abcz\0abdz\0", b"", [u32::MAX, 3, 0x664ce84e]);
 
-#[cfg(not(feature = "matmul"))]
+#[cfg(not(any(feature = "matmul", feature = "map_array", feature = "map_hash")))]
 #[test]
 fn pinned_workload_vector_matches_every_response_byte() {
     let (n, input, scratch, [lo, hi, digest]) = LEGACY;
@@ -115,7 +117,7 @@ fn rejects(mut buffer: Vec<u8>, status: u32) {
 fn rejects_invalid_headers_before_running_work() {
     let task = u32::from(Selected::TASK_ID);
     let request = request(task, 1, 0, b"", 0);
-    for (offset, value, status) in [(0, 0, 1), (4, 3, 2), (6, 63, 2), (8, 8, 3), (56, 1, 5)] {
+    for (offset, value, status) in [(0, 0, 1), (4, 3, 2), (6, 63, 2), (8, 255, 3), (56, 1, 5)] {
         let mut buffer = request.clone();
         buffer[offset] = value;
         rejects(buffer, status);
@@ -264,4 +266,23 @@ fn strcmp_counts_through_the_first_difference_or_embedded_nul() {
     check_round(2, 0, b"\0a\0\0b\0", b"", 0, 1);
     check_round(2, 0, b"a\xff\0aA\0", b"", 190, 2);
     rejects(request(6, 2, 0, b"abcab\0", 0), 5);
+}
+
+#[cfg(any(feature = "map_array", feature = "map_hash"))]
+#[test]
+fn counters_reset_each_round_and_cover_partial_cycles() {
+    let task = Selected::TASK_ID.into();
+    for (n, read_sum, write_sum, weighted) in [
+        (1, 1, 11, 214),
+        (9, 37, 135, 572),
+        (32, 144, 848, 1428),
+        (128, 576, 9536, 4884),
+    ] {
+        check_round(n, 0, &[], &[], read_sum, 204);
+        check_round(n, 1, &[], &[], write_sum, weighted);
+    }
+    rejects(request(task, 0, 0, &[], 0), 4);
+    rejects(request(task, 129, 0, &[], 0), 4);
+    rejects(request(task, 1, 2, &[], 0), 6);
+    rejects(request(task, 1, 0, &[1], 0), 5);
 }

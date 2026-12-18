@@ -66,6 +66,23 @@ required-features = ["matmul"]
 test = false
 bench = false
 
+[[bin]]
+name = "exec_bench_hal_map_array"
+path = "src/bin/map_array.rs"
+required-features = ["map_array"]
+test = false
+bench = false
+
+[[bin]]
+name = "exec_bench_hal_map_hash"
+path = "src/bin/map_hash.rs"
+required-features = ["map_hash"]
+test = false
+bench = false
+
+[dependencies]
+heapless = { version = "0.9.3", optional = true }
+
 [package.metadata.espflash]
 partition_table = "partitions.csv"
 
@@ -105,3 +122,5 @@ fletcher32 = []
 bsort = []
 strcmp = []
 matmul = []
+map_array = []
+map_hash = ["dep:heapless"]

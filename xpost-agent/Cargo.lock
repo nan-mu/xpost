@@ -1076,7 +1076,7 @@ checksum = "47e1ffaa40ddd1f3ed91f717a33c8c0ee23fff369e3aa8772b9605cc1d22f4c3"
 [[package]]
 name = "mcu-bpf"
 version = "0.1.0"
-source = "git+https://github.com/nan-mu/libbpf-mcu.git?rev=917cceb77ec0016820a0b0092916873111004022#917cceb77ec0016820a0b0092916873111004022"
+source = "git+https://github.com/nan-mu/libbpf-mcu.git?rev=eb443f310c5dfe058c13d35833d39af2633e7a7b#eb443f310c5dfe058c13d35833d39af2633e7a7b"
 dependencies = [
  "anyhow",
  "object 0.36.7",
@@ -1088,7 +1088,7 @@ dependencies = [
 [[package]]
 name = "mcu-image"
 version = "0.1.0"
-source = "git+https://github.com/nan-mu/libbpf-mcu.git?rev=917cceb77ec0016820a0b0092916873111004022#917cceb77ec0016820a0b0092916873111004022"
+source = "git+https://github.com/nan-mu/libbpf-mcu.git?rev=eb443f310c5dfe058c13d35833d39af2633e7a7b#eb443f310c5dfe058c13d35833d39af2633e7a7b"
 dependencies = [
  "anyhow",
  "heapless",

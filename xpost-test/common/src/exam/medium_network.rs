@@ -73,7 +73,9 @@ impl NetworkPlan {
     }
 
     fn analysis_version(self, workload: Workload) -> &'static str {
-        if self.full || workload == Workload::Tx {
+        if workload == Workload::Tx {
+            "just-tx-map-free-v1"
+        } else if self.full {
             ANALYSIS_VERSION
         } else {
             "medium-network-v2"
@@ -158,6 +160,14 @@ impl Stimulus {
             _ => false,
         }
     }
+}
+
+pub(super) fn require_map_free_tx(map_count: Option<usize>) -> Result<()> {
+    ensure!(
+        map_count == Some(0),
+        "Just TX requires a verified map-free XDP ELF. Check the Agent and pinned producer release."
+    );
+    Ok(())
 }
 
 struct Cell<'a> {
@@ -550,8 +560,6 @@ struct Observation {
     maps_after: Option<Counters>,
     tokens: Option<Vec<u16>>,
     refused: Option<u64>,
-    rx_before: Option<u64>,
-    rx_after: Option<u64>,
     diagnostic_report: Option<Vec<u8>>,
     tx_ownership_before: Option<[u64; 8]>,
     tx_ownership_after: Option<[u64; 8]>,
@@ -657,14 +665,6 @@ async fn capture_window(
     if let Some(capture) = capture {
         capture.ready().await?;
     }
-    if cell.experiment == Workload::Tx {
-        out.rx_before = Some(
-            agent
-                .map_slot("rxcnt", 17)
-                .await
-                .context("read initial rxcnt")?,
-        );
-    }
     let (epoch, boot) = match agent
         .perf_prepare(run, &protocol::hex(profile), cell.variant)
         .await
@@ -743,13 +743,6 @@ async fn capture_window(
                         .collect::<Result<Vec<u16>>>()?,
                 );
                 out.refused = Some(agent.map_slot("firewall_dropped", 0).await?);
-            } else if cell.experiment == Workload::Tx {
-                out.rx_after = Some(
-                    agent
-                        .map_slot("rxcnt", 17)
-                        .await
-                        .context("read final rxcnt")?,
-                );
             }
             Ok::<_, anyhow::Error>(())
         }
@@ -1034,6 +1027,7 @@ impl DropCounts {
 
 #[derive(Default, Serialize)]
 struct TxResult {
+    tagged_ingress: Option<u64>,
     returned: u64,
     duplicate: u64,
     late: u64,
@@ -1042,6 +1036,13 @@ struct TxResult {
     median_ns: Option<u64>,
     p95_ns: Option<u64>,
     capture_qualified: bool,
+}
+
+impl TxResult {
+    fn valid_ingress(&self, sent: u64) -> bool {
+        self.tagged_ingress
+            .is_some_and(|rx| rx > 0 && self.returned <= rx && rx <= sent)
+    }
 }
 
 #[derive(Serialize)]
@@ -1064,10 +1065,6 @@ impl Analysis {
             let (count, ticks) = count.zip(self.device_ticks)?;
             ratio(count, ticks).map(|per_tick| per_tick * 1_000_000.0)
         };
-        let rx_delta = out
-            .rx_before
-            .zip(out.rx_after)
-            .and_then(|(a, b)| b.checked_sub(a));
         json!({
             "submitted": self.sent, "host_send_ns": out.elapsed,
             "offered_pps": self.offered_pps, "sender_limited": self.sender_limited,
@@ -1076,7 +1073,7 @@ impl Analysis {
             "off_target_blacklist_hits": self.off_target_hits,
             "legal_delivery_ratio": self.matched.and_then(|n| ratio(n, self.legal)),
             "illegal_hit_ratio": self.hits.and_then(|n| ratio(n, self.illegal)),
-            "token_refused": out.refused, "rxcnt_delta": rx_delta,
+            "token_refused": out.refused,
             "aggregate_runtime_faults": self.fault, "dut_window_ticks": self.device_ticks,
             "tagged_ingress": self.drop_counts.ingress, "normal_drop": self.drop_counts.normal,
             "tagged_faults": self.drop_counts.fault, "policy_enter": self.drop_counts.policy_enter(),
@@ -1179,12 +1176,13 @@ fn analyze(
                     } else {
                         "tagged_driver_rx"
                     };
-                    if cell.experiment == Workload::Tx
-                        && result.tx.as_ref().is_some_and(|tx| tx.returned == 0)
-                        && pair.delta(ingress_name).is_none_or(|count| count == 0)
-                    {
-                        out.issues
-                            .push("no tagged DUT ingress or qualified reply".into());
+                    if let Some(tx) = result.tx.as_mut() {
+                        tx.tagged_ingress = pair.delta(ingress_name);
+                        if !tx.valid_ingress(sent) {
+                            out.issues.push(
+                                "tagged DUT ingress disagrees with the stimulus or capture".into(),
+                            );
+                        }
                     }
                     if cell.experiment == Workload::Drop {
                         result.drop_counts = DropCounts::from_metrics(&pair, cell.hal());
@@ -1424,16 +1422,8 @@ fn analyze_tx(
             "capture loss, damage, missing TX evidence, or inconsistent host timestamps".into(),
         );
     }
-    let rx = out
-        .rx_before
-        .zip(out.rx_after)
-        .and_then(|(b, a)| a.checked_sub(b));
-    if !rx.is_some_and(|delta| delta >= tx.returned && delta <= result.sent) {
-        out.issues
-            .push("rxcnt is absent, decreased, or disagrees with the stimulus and capture".into());
-    }
     if cell.variant == "trace" {
-        let proved = tx.capture_qualified && result.sent == 1 && tx.returned == 1 && rx == Some(1);
+        let proved = tx.capture_qualified && result.sent == 1 && tx.returned == 1;
         result.data_ok = Some(proved);
         if !proved {
             out.issues
@@ -1550,7 +1540,7 @@ impl DutTrace {
             }
             (false, Workload::Firewall, _) => &[1, 2, HELPER_ENTER, HELPER_LEAVE, 4, 28, 8, 25, 23],
             (false, Workload::Drop, _) => &[1, 2, 4, 28, 8, 25, 23],
-            (false, Workload::Tx, _) => &[1, 2, HELPER_ENTER, HELPER_LEAVE, 5, 28, 27, 23],
+            (false, Workload::Tx, _) => &[1, 2, 5, 28, 27, 23],
         };
         self.complete()
             && self
@@ -1659,6 +1649,28 @@ impl DutTrace {
 #[cfg(test)]
 mod attribution_tests {
     use super::*;
+
+    #[test]
+    fn tx_requires_a_map_free_image_and_attributed_ingress() {
+        assert!(require_map_free_tx(None).is_err());
+        assert!(require_map_free_tx(Some(1)).is_err());
+        assert!(require_map_free_tx(Some(0)).is_ok());
+        for (rx, ok) in [
+            (None, false),
+            (Some(0), false),
+            (Some(2), false),
+            (Some(3), true),
+            (Some(5), true),
+            (Some(6), false),
+        ] {
+            let tx = TxResult {
+                tagged_ingress: rx,
+                returned: 3,
+                ..Default::default()
+            };
+            assert_eq!(tx.valid_ingress(5), ok);
+        }
+    }
 
     #[test]
     fn full_firewall_window_keeps_legal_tokens_unique_and_disjoint() {
@@ -1788,11 +1800,12 @@ mod attribution_tests {
             Stimulus::Miss,
             false
         ));
-        assert!(trace(&[1, 2, 36, 37, 5, 28, 27, 23]).proves_path(
+        assert!(!trace(&[1, 2, 36, 37, 5, 28, 27, 23]).proves_path(
             Workload::Tx,
             Stimulus::Tagged,
             false
         ));
+        assert!(trace(&[1, 2, 5, 28, 27, 23]).proves_path(Workload::Tx, Stimulus::Tagged, false));
         assert!(!trace(&[1, 2, 5, 28, 12, 23]).proves_path(Workload::Tx, Stimulus::Tagged, false));
     }
 }

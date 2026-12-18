@@ -1,7 +1,7 @@
 use std::env;
 use std::process::{Command, ExitCode};
 
-const WORKLOADS: [&str; 8] = [
+const WORKLOADS: [&str; 10] = [
     "noop",
     "prime",
     "log2",
@@ -10,6 +10,8 @@ const WORKLOADS: [&str; 8] = [
     "bsort",
     "strcmp",
     "matmul",
+    "map_array",
+    "map_hash",
 ];
 
 fn main() -> ExitCode {

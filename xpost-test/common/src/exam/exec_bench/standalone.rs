@@ -6,7 +6,7 @@ use crate::config::ExecBenchPlanResume;
 
 use super::*;
 
-type Slot = (String, String, i32);
+type Slot = (String, String, i32, Option<&'static str>);
 
 pub(super) fn check_binding(
     mode: Mode,
@@ -62,6 +62,7 @@ pub(super) async fn run(
         let mode = Mode::parse(&image.mode)?;
         let program = exb2::PROGRAMS
             .iter()
+            .chain(&exb2::MAP_PROGRAMS)
             .copied()
             .find(|program| *program == image.program)
             .context("EXB2 plan names an unknown workload")?;
@@ -77,7 +78,7 @@ pub(super) async fn run(
                 sampling,
             };
             for repeat in 1..=sampling.runs {
-                let key = slot(image, repeat);
+                let key = slot(image, repeat, sample.operation());
                 if plan
                     .as_ref()
                     .and_then(|plan| plan.resume_slots.as_ref())
@@ -197,8 +198,8 @@ impl Device {
     }
 }
 
-fn slot(image: &PreparedDeployment, repeat: i32) -> Slot {
-    (image.mode.clone(), image.program.clone(), repeat)
+fn slot(image: &PreparedDeployment, repeat: i32, operation: Option<&'static str>) -> Slot {
+    (image.mode.clone(), image.program.clone(), repeat, operation)
 }
 
 struct Plan<'a> {
@@ -343,12 +344,16 @@ impl<'a> Plan<'a> {
         let mut state = Readback::default();
         let mut seen = BTreeSet::new();
         for image in bindings {
-            for repeat in 1..=Sampling::FULL.runs {
-                state.qualified.insert(slot(image, repeat), Vec::new());
-            }
-            let mode = Mode::parse(&image.mode)?.as_str();
-            let (n, input, golden) = exb2::request(exb2::task(&image.program));
-            let rows = db
+            for (n, input, golden) in exb2::requests(&image.program, Sampling::FULL) {
+                let operation = exb2::operation(&image.program, &input);
+                for repeat in 1..=Sampling::FULL.runs {
+                    state
+                        .qualified
+                        .insert(slot(image, repeat, operation), Vec::new());
+                }
+                let mode = Mode::parse(&image.mode)?.as_str();
+
+                let rows = db
                 .query(
                     &format!(
                         "
@@ -380,71 +385,73 @@ impl<'a> Plan<'a> {
                 LEFT JOIN release.bench_artifact i ON i.artifact_id=li.artifact_id
                 WHERE r.experiment='exec_bench' AND r.mode=$2 AND r.variant='metrics'
                     AND r.phase='formal' AND c.parameters->>'exb2_plan_id'=$1
-                    AND cfg.workload=$3
+                    AND cfg.workload=$3 AND (c.parameters->>'map_operation') IS NOT DISTINCT FROM $6::text
                 ORDER BY r.plan_order"
                     ),
-                    &[&self.id.to_string(), &mode, &image.program, &input, &golden],
+                    &[&self.id.to_string(), &mode, &image.program, &input, &golden,&operation],
                 )
                 .await?;
-            let expected = json!(image);
-            for row in rows {
-                let id: Uuid = row.get(0);
-                if self.resume_runner_revision.is_some() && !seen.insert(id) {
-                    state
-                        .conflicts
-                        .push(format!("{id}: repeated plan evidence"));
-                    continue;
-                }
-                let key = slot(image, row.get(1));
-                let order: i32 = row.get(2);
-                let status: &str = row.get(3);
-                let identity: Option<Value> = row.get(4);
-                let revision: Option<&str> = row.get(13);
-                let resumed_from: Option<&str> = row.get(16);
-                let same_revision = match resumed_from {
-                    None => revision == self.revision,
-                    Some(original) => {
-                        Some(original) == self.revision
-                            && self.resume_runner_revision.is_some()
-                            && revision == self.resume_runner_revision
+                let expected = json!(image);
+                for row in rows {
+                    let id: Uuid = row.get(0);
+                    if self.resume_runner_revision.is_some() && !seen.insert(id) {
+                        state
+                            .conflicts
+                            .push(format!("{id}: repeated plan evidence"));
+                        continue;
                     }
-                };
-                let matches = identity.as_ref() == Some(&expected)
-                    && row.get::<_, Option<&str>>(5) == Some(image.release_commit.as_str())
-                    && row.get::<_, &str>(10) == image.firmware.firmware_sha256
-                    && same_revision
-                    && (self.resume_runner_revision.is_none()
-                        || (row.get::<_, i32>(18) == n as i32
-                            && row.get::<_, i32>(19) == Sampling::FULL.samples
-                            && row.get::<_, Option<bool>>(20) == Some(true)));
-                let counts_match = (7..=9).all(|column| {
-                    row.get::<_, Option<i32>>(column) == Some(Sampling::FULL.samples)
-                }) && row.get::<_, i64>(11) == i64::from(Sampling::FULL.samples)
-                    && row.get::<_, bool>(12)
-                    && row.get::<_, Option<&str>>(14).is_some()
-                    && row.get::<_, Option<&str>>(14) == row.get::<_, Option<&str>>(15);
-                state.order = state.order.max(order + 1);
-                let Some(runs) = state.qualified.get_mut(&key) else {
-                    state.conflicts.push(format!("{key:?} {id}: outside plan"));
-                    continue;
-                };
-                let qualified: Option<bool> = row.get(6);
-                if matches && status == "complete" && counts_match && qualified == Some(true) {
-                    runs.push(id);
-                } else if matches
-                    && ((status == "failed" && qualified == Some(false))
-                        || (self.resume_runner_revision.is_some()
-                            && status == "running"
-                            && qualified.is_none()
-                            && row.get::<_, Option<&str>>(14).is_none()
-                            && row.get::<_, Option<&str>>(15).is_some()
-                            && !row.get::<_, bool>(17)))
-                {
-                    state.retryable.insert(key, id);
-                } else {
-                    state.conflicts.push(format!(
-                        "{key:?} {id}: {status}, identity matches {matches}"
-                    ));
+                    let key = slot(image, row.get(1), operation);
+                    let order: i32 = row.get(2);
+                    let status: &str = row.get(3);
+                    let identity: Option<Value> = row.get(4);
+                    let revision: Option<&str> = row.get(13);
+                    let resumed_from: Option<&str> = row.get(16);
+                    let same_revision = match resumed_from {
+                        None => revision == self.revision,
+                        Some(original) => {
+                            Some(original) == self.revision
+                                && self.resume_runner_revision.is_some()
+                                && revision == self.resume_runner_revision
+                        }
+                    };
+                    let matches = identity.as_ref() == Some(&expected)
+                        && row.get::<_, Option<&str>>(5) == Some(image.release_commit.as_str())
+                        && row.get::<_, &str>(10) == image.firmware.firmware_sha256
+                        && same_revision
+                        && (self.resume_runner_revision.is_none()
+                            || (row.get::<_, i32>(18) == n as i32
+                                && row.get::<_, i32>(19) == Sampling::FULL.samples
+                                && row.get::<_, Option<bool>>(20) == Some(true)));
+                    let counts_match = (7..=9).all(|column| {
+                        row.get::<_, Option<i32>>(column) == Some(Sampling::FULL.samples)
+                    }) && row.get::<_, i64>(11)
+                        == i64::from(Sampling::FULL.samples)
+                        && row.get::<_, bool>(12)
+                        && row.get::<_, Option<&str>>(14).is_some()
+                        && row.get::<_, Option<&str>>(14) == row.get::<_, Option<&str>>(15);
+                    state.order = state.order.max(order + 1);
+                    let Some(runs) = state.qualified.get_mut(&key) else {
+                        state.conflicts.push(format!("{key:?} {id}: outside plan"));
+                        continue;
+                    };
+                    let qualified: Option<bool> = row.get(6);
+                    if matches && status == "complete" && counts_match && qualified == Some(true) {
+                        runs.push(id);
+                    } else if matches
+                        && ((status == "failed" && qualified == Some(false))
+                            || (self.resume_runner_revision.is_some()
+                                && status == "running"
+                                && qualified.is_none()
+                                && row.get::<_, Option<&str>>(14).is_none()
+                                && row.get::<_, Option<&str>>(15).is_some()
+                                && !row.get::<_, bool>(17)))
+                    {
+                        state.retryable.insert(key, id);
+                    } else {
+                        state.conflicts.push(format!(
+                            "{key:?} {id}: {status}, identity matches {matches}"
+                        ));
+                    }
                 }
             }
         }
@@ -574,22 +581,22 @@ mod tests {
         let retry = Plan::open(&database, &bindings, &[aot, jit], None).await?;
         assert_eq!(retry.id, plan.id);
         assert_eq!(retry.order, 2);
-        assert_eq!(retry.retries[&slot(&bindings[0], 1)], aot);
-        assert_eq!(retry.retries[&slot(&bindings[1], 1)], jit);
+        assert_eq!(retry.retries[&slot(&bindings[0], 1, None)], aot);
+        assert_eq!(retry.retries[&slot(&bindings[1], 1, None)], jit);
 
         let aot_retry =
             store_attempt(&mut client, plan.id, &bindings[0], 2, Some(aot), false).await?;
         let jit_retry =
             store_attempt(&mut client, plan.id, &bindings[1], 3, Some(jit), true).await?;
         let result = plan.read(&client, &bindings).await?;
-        assert!(result.qualified[&slot(&bindings[0], 1)].is_empty());
-        assert_eq!(result.retryable[&slot(&bindings[0], 1)], aot_retry);
-        assert_eq!(result.qualified[&slot(&bindings[1], 1)], [jit_retry]);
+        assert!(result.qualified[&slot(&bindings[0], 1, None)].is_empty());
+        assert_eq!(result.retryable[&slot(&bindings[0], 1, None)], aot_retry);
+        assert_eq!(result.qualified[&slot(&bindings[1], 1, None)], [jit_retry]);
         assert!(result.require_complete(plan.id).is_err());
         let next = Plan::open(&database, &bindings, &[aot_retry], None).await?;
         assert_eq!(
             next.retries,
-            BTreeMap::from([(slot(&bindings[0], 1), aot_retry)])
+            BTreeMap::from([(slot(&bindings[0], 1, None), aot_retry)])
         );
         assert!(
             Plan::open(&database, &bindings, &[jit], None)
@@ -602,7 +609,7 @@ mod tests {
             store_attempt(&mut client, plan.id, &bindings[1], 4, Some(jit), true).await?;
         let result = plan.read(&client, &bindings).await?;
         assert_eq!(
-            result.qualified[&slot(&bindings[1], 1)],
+            result.qualified[&slot(&bindings[1], 1, None)],
             [jit_retry, duplicate]
         );
         assert!(result.require_complete(plan.id).is_err());
@@ -648,6 +655,7 @@ mod tests {
 
     fn fixture_image(mode: Mode, sha: u8) -> PreparedDeployment {
         PreparedDeployment {
+            tx_map_count: None,
             program: "noop".into(),
             mode: mode.as_str().into(),
             profile: mode.deployment("noop").unwrap(),

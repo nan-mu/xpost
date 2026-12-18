@@ -6,6 +6,8 @@ pub mod copy;
 pub mod fletcher32;
 #[cfg(feature = "log2")]
 pub mod log2;
+#[cfg(any(feature = "map_array", feature = "map_hash"))]
+pub mod map;
 #[cfg(feature = "matmul")]
 pub mod matmul;
 #[cfg(feature = "noop")]
