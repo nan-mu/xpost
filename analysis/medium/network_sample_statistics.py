@@ -138,8 +138,13 @@ def derive(row):
                       tagged_ingress_pps=(ingress/ticks)*1e6, completed_drop_pps=(normal/ticks)*1e6)
     elif kind == "just_tx":
         result.update(tx_result(row, sends, observation))
-        before, after = observation["rxcnt_before"], observation["rxcnt_after"]
-        result["rxcnt_delta"] = after - before if None not in (before, after) and after >= before else None
+        if "rxcnt_before" in observation or "rxcnt_after" in observation:
+            before, after = observation["rxcnt_before"], observation["rxcnt_after"]
+            result["rxcnt_delta"] = after - before if None not in (before, after) and after >= before else None
+        elif row.get("network_metrics"):
+            _, counters = snapshots(bytes.fromhex(row["network_metrics"]), row, observation)
+            name = "tagged_socket_rx" if row["mode"] == "hal" else "tagged_driver_rx"
+            result["tx"]["tagged_ingress"] = counters[name]
         result["drain_wall_ns"] = observation["drain_wall_ns"]
     return result
 

@@ -169,7 +169,7 @@ fn build_registry(
             slot: input.slot,
             target: input.target,
         };
-        if release == Release::Relocatable && p.release != release {
+        if release.relocatable() && p.release != release {
             bail!("xdp `{}`: release must match {}", p.name, release.tag());
         }
         validate_segment(&p.name, "name", "xdp")?;
@@ -577,6 +577,8 @@ mode = "hal"
             "bsort",
             "strcmp",
             "matmul",
+            "map_array",
+            "map_hash",
         ]
         .into_iter()
         .enumerate()

@@ -10,6 +10,11 @@
 \else
   \set resume_revision ''
 \endif
+-- Set map_workloads=map_array,map_hash (or one name) for standalone map plans.
+\if :{?map_workloads}
+\else
+  \set map_workloads ''
+\endif
 BEGIN TRANSACTION READ ONLY;
 
 WITH
@@ -26,11 +31,15 @@ mode(name) AS (
     OR (s.suite='xpost-full' AND name<>'hal')
 ),
 program(name) AS (
-  VALUES ('noop'),('prime'),('log2'),('copy'),('fletcher32'),('bsort'),('strcmp'),('matmul')
+  SELECT unnest(CASE WHEN :'map_workloads'='' THEN
+    ARRAY['noop','prime','log2','copy','fletcher32','bsort','strcmp','matmul']
+    ELSE string_to_array(:'map_workloads', ',') END)
 ),
 expected AS (
-  SELECT concat_ws('/', m.name, p.name, repeat) AS key
+  SELECT concat_ws('/', m.name, p.name, op.name, repeat) AS key
   FROM mode m CROSS JOIN program p CROSS JOIN selection s
+  CROSS JOIN LATERAL unnest(CASE WHEN p.name IN ('map_array','map_hash')
+    THEN ARRAY['read','write'] ELSE ARRAY[NULL::text] END) op(name)
   CROSS JOIN LATERAL generate_series(1,s.repeats) repeat
 ),
 config AS (
@@ -45,7 +54,7 @@ config AS (
 ),
 attempt AS (
   SELECT r.*, c.parameters, cfg.workload, cfg.work_param, cfg.profile_hash, cfg.samples_per_run,
-    concat_ws('/', r.mode, c.parameters->>'workload', r.repeat_no) AS key
+    concat_ws('/', r.mode, c.parameters->>'workload', c.parameters->>'map_operation', r.repeat_no) AS key
   FROM release.bench_run r JOIN release.bench_condition c USING(condition_id)
   LEFT JOIN config cfg ON cfg.config_id=r.config_id AND cfg.mode=r.mode
   CROSS JOIN selection s
@@ -99,7 +108,8 @@ checked AS (
       AND a.parameters->>'medium_id' IS NULL
       AND CASE WHEN a.mode='hal' THEN a.libbpf_commit IS NULL
         AND a.parameters#>>'{hal_build,cargo_feature}'=a.parameters->>'workload'
-      ELSE a.libbpf_commit='917cceb77ec0016820a0b0092916873111004022'
+      ELSE (a.libbpf_commit='eb443f310c5dfe058c13d35833d39af2633e7a7b'
+        OR (a.libbpf_commit='917cceb77ec0016820a0b0092916873111004022' AND :'map_workloads'=''))
         AND a.libbpf_commit=a.parameters#>>'{deployment,release_commit}'
         AND (a.boot_id::text=a.parameters->>'deployment_boot'
           OR (s.suite='xpost-full' AND s.resume_revision IS NOT NULL

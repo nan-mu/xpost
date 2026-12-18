@@ -83,7 +83,7 @@ struct Target {
     expected_hash: Option<String>,
 }
 
-type RetrySlots = BTreeMap<(&'static str, i32), Uuid>;
+type RetrySlots = BTreeMap<(&'static str, i32, Option<&'static str>), Uuid>;
 
 pub(super) enum TrialPlan<'a> {
     Standalone,
@@ -95,17 +95,23 @@ impl TrialPlan<'_> {
     fn should_run(&self, mode: Mode, program: &'static str, repeat: i32) -> bool {
         match self {
             Self::Standalone => true,
-            Self::Retry(slots) => slots.contains_key(&(program, repeat)),
+            Self::Retry(slots) => slots.keys().any(|&(p, r, _)| (p, r) == (program, repeat)),
             Self::Campaign(resume, _, _) => {
                 resume.should_run("exec_bench", mode.as_str(), "metrics", program, repeat)
             }
         }
     }
 
-    fn retry_of(&self, mode: Mode, program: &'static str, repeat: i32) -> Option<Uuid> {
+    fn retry_of(
+        &self,
+        mode: Mode,
+        program: &'static str,
+        repeat: i32,
+        operation: Option<&'static str>,
+    ) -> Option<Uuid> {
         match self {
             Self::Standalone => None,
-            Self::Retry(slots) => slots.get(&(program, repeat)).copied(),
+            Self::Retry(slots) => slots.get(&(program, repeat, operation)).copied(),
             Self::Campaign(resume, _, _) => {
                 resume.retry_of("exec_bench", mode.as_str(), "metrics", program, repeat)
             }
@@ -133,9 +139,8 @@ fn standalone_targets(config: &ExecBenchConfig) -> Result<Vec<Target>> {
     ensure!(!selected.is_empty(), "select at least one EXB2 mode");
     for program in &config.workloads {
         ensure!(
-            selected
-                .iter()
-                .any(|mode| mode.programs().contains(&program.as_str())),
+            exb2::PROGRAMS.contains(&program.as_str())
+                || exb2::MAP_PROGRAMS.contains(&program.as_str()),
             "no selected EXB2 mode supports workload `{program}`"
         );
     }
@@ -144,9 +149,10 @@ fn standalone_targets(config: &ExecBenchConfig) -> Result<Vec<Target>> {
         let programs: Vec<_> = mode
             .programs()
             .iter()
+            .chain(&exb2::MAP_PROGRAMS)
             .copied()
             .filter(|name| {
-                config.workloads.is_empty()
+                (config.workloads.is_empty() && exb2::PROGRAMS.contains(name))
                     || config.workloads.iter().any(|selected| selected == name)
             })
             .collect();
@@ -210,8 +216,12 @@ fn standalone_sampling(config: &ExecBenchConfig) -> Result<Sampling> {
                 "select HAL and XPOST for separate EXB2 Full plans"
             );
             ensure!(
-                config.workloads.is_empty(),
-                "standalone EXB2 Full requires an empty workload list"
+                config.workloads.is_empty()
+                    || config
+                        .workloads
+                        .iter()
+                        .all(|p| exb2::MAP_PROGRAMS.contains(&p.as_str())),
+                "standalone EXB2 Full requires the default compute suite or explicit map workloads"
             );
             Ok(Sampling::FULL)
         }
@@ -313,7 +323,7 @@ async fn retry_slots(
         let row = database
             .client()
             .query_opt(
-                "SELECT c.workload, r.repeat_no, c.profile_hash
+                "SELECT c.workload, r.repeat_no, c.profile_hash, cond.parameters->>'map_operation'
              FROM release.bench_run r
              JOIN release.bench_condition cond USING (condition_id)
              JOIN release.hal_exec_bench_config c USING (config_id)
@@ -349,8 +359,14 @@ async fn retry_slots(
                 })
             })
             .with_context(|| format!("HAL Full retry {id} requires its original Firmware ELF"))?;
+        let op = row.get::<_, Option<&str>>(3);
+        let operation = exb2::requests(program, Sampling::FULL)
+            .iter()
+            .map(|(_, input, _)| exb2::operation(program, input))
+            .find(|&expected| expected == op)
+            .context("incompatible retry operation")?;
         ensure!(
-            slots.insert((program, repeat), *id).is_none(),
+            slots.insert((program, repeat, operation), *id).is_none(),
             "duplicate HAL Full retry slot for {program} repeat {repeat}"
         );
     }
@@ -373,7 +389,7 @@ async fn run_selected(
         if !retry_ids.is_empty()
             && !retries
                 .keys()
-                .any(|(program, _)| target.programs.contains(program))
+                .any(|(program, _, _)| target.programs.contains(program))
         {
             continue;
         }
@@ -464,6 +480,10 @@ pub(super) async fn run_mode(
                 sampling,
             };
             for repeat in repeats.iter().copied() {
+                let retry_of = plan.retry_of(mode, program, repeat, sample.operation());
+                if matches!(plan, TrialPlan::Retry(_)) && retry_of.is_none() {
+                    continue;
+                }
                 let deployment = match (&image, &mut plan) {
                     (Some(image), TrialPlan::Campaign(_, device, actions)) => {
                         let boot = device.prepare(agent, image, Some(actions)).await?;
@@ -481,7 +501,7 @@ pub(super) async fn run_mode(
                     order: *order,
                     repeat,
                     config: Uuid::new_v4(),
-                    retry_of: plan.retry_of(mode, program, repeat),
+                    retry_of,
                     medium_identity: plan.medium_identity(mode, program, repeat),
                     deployment,
                 };
@@ -528,6 +548,10 @@ struct Sample {
 }
 
 impl Sample {
+    fn operation(&self) -> Option<&'static str> {
+        exb2::operation(self.program, &self.input)
+    }
+
     fn phase(&self) -> &'static str {
         if self.medium_id.is_some() || self.sampling == Sampling::FULL {
             "formal"
@@ -870,6 +894,9 @@ fn result_event(
         "batches_expected": sample.sampling.samples, "batches_completed": completed,
         "valid_batches": valid, "qualified": status == "complete",
     });
+    if let Some(op) = sample.operation() {
+        event["input"]["map_operation"] = json!(op);
+    }
     if let Some(item) = &attempt.deployment {
         event["exb2_plan_id"] = json!(item.plan);
         if let Some(revision) = item.resumed_from_revision {
@@ -943,6 +970,9 @@ async fn start(db: &mut Client, attempt: &Attempt<'_>, sample: &Sample) -> Resul
     let config = attempt.config;
     let tx = db.transaction().await?;
     let mut parameters = json!({ "workload": sample.program, "n": sample.n, "batch_count": ROUNDS, "seed": SEED, "medium_id": sample.medium_id, "stage": sample.medium_id.map(|_| crate::config::MediumStage::for_mode(mode)), "medium_identity": attempt.medium_identity, "retry_of": attempt.retry_of });
+    if let Some(op) = sample.operation() {
+        parameters["map_operation"] = json!(op);
+    }
     parameters["sampling"] = json!(sample.sampling.name());
     if let Some(build) = sample.hal_build() {
         parameters["hal_build"] = build;
@@ -1174,7 +1204,7 @@ mod tests {
     #[test]
     fn standalone_retry_selects_only_the_failed_slot_and_keeps_its_parent() {
         let failed = Uuid::new_v4();
-        let slots = RetrySlots::from([(("copy", 3), failed)]);
+        let slots = RetrySlots::from([(("copy", 3, None), failed)]);
         let plan = TrialPlan::Retry(&slots);
         assert_eq!(
             (1..=Sampling::FULL.runs)
@@ -1183,7 +1213,36 @@ mod tests {
             [3]
         );
         assert!(!plan.should_run(Mode::Hal, "noop", 3));
-        assert_eq!(plan.retry_of(Mode::Hal, "copy", 3), Some(failed));
+        assert_eq!(plan.retry_of(Mode::Hal, "copy", 3, None), Some(failed));
+    }
+
+    #[test]
+    fn retries_distinguish_the_same_map_and_repeat() {
+        let id = Uuid::new_v4();
+        let retries = RetrySlots::from([(("map_array", 1, Some("write")), id)]);
+        let plan = TrialPlan::Retry(&retries);
+        assert_eq!(plan.retry_of(Mode::Hal, "map_array", 1, Some("read")), None);
+        assert_eq!(
+            plan.retry_of(Mode::Hal, "map_array", 1, Some("write")),
+            Some(id)
+        );
+    }
+
+    #[test]
+    fn map_plans_are_explicit_and_keep_separate_hal_binaries() -> Result<()> {
+        let mut config: ExecBenchConfig = toml::from_str(
+            "modes = ['hal']\nsampling = 'full'\nworkloads = ['map_array', 'map_hash']",
+        )?;
+        assert!(standalone_sampling(&config)? == Sampling::FULL);
+        let hal = standalone_targets(&config)?;
+        assert_eq!(hal.len(), 2);
+        assert_eq!(hal[0].firmware, "exec-bench-hal-map_array");
+        assert_eq!(hal[1].programs, ["map_hash"]);
+        config.modes = vec!["aot".into(), "jit".into(), "rbpf".into()];
+        let targets = standalone_targets(&config)?;
+        assert_eq!(targets.len(), 3);
+        assert!(targets.iter().all(|t| t.programs == exb2::MAP_PROGRAMS));
+        Ok(())
     }
 
     #[test]
@@ -1922,7 +1981,10 @@ mod tests {
             if corrupt {
                 assert_eq!(
                     retry?,
-                    RetrySlots::from([((sample.program, attempt.repeat), attempt.id)])
+                    RetrySlots::from([(
+                        (sample.program, attempt.repeat, sample.operation()),
+                        attempt.id
+                    )])
                 );
                 for target in &mut targets {
                     target.expected_hash = None;

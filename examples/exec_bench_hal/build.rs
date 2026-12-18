@@ -8,6 +8,8 @@ fn main() {
         "BSORT",
         "STRCMP",
         "MATMUL",
+        "MAP_ARRAY",
+        "MAP_HASH",
     ];
     let enabled = workloads
         .iter()

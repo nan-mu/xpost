@@ -127,8 +127,16 @@ def analyze(data):
     for expected_key, actual_key in (("returned", "returned"), ("duplicate", "duplicates"),
                                      ("late", "late"), ("median_ns", "p50_ns"), ("p95_ns", "p95_ns")):
         require(observed[expected_key] == answer[actual_key], f"Summary differs on {expected_key}")
-    rx_delta = data["observation"]["rxcnt_after"] - data["observation"]["rxcnt_before"]
-    require(len(ordered) <= rx_delta <= len(sent), "DUT count disagrees with wire evidence")
+    observation = data["observation"]
+    if "rxcnt_before" in observation or "rxcnt_after" in observation:
+        rx_delta = observation["rxcnt_after"] - observation["rxcnt_before"]
+        require(len(ordered) <= rx_delta <= len(sent), "DUT count disagrees with wire evidence")
+    elif observed.get("tagged_ingress") is not None:
+        require(0 < observed["tagged_ingress"] <= len(sent)
+                and len(ordered) <= observed["tagged_ingress"], "Tagged ingress disagrees with wire evidence")
+    else:
+        require(condition["condition"] == "tagged" and len(ordered) == len(sent) == 1,
+                "Missing ingress evidence or Trace reply")
     return answer
 
 

@@ -9,7 +9,7 @@ use anyhow::{Context, Result, bail, ensure};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
-pub const TAG: &str = "v0.1.3";
+pub const TAG: &str = "v0.1.4";
 const REPOSITORY: &str = "nan-mu/libbpf-mcu";
 const MAX_ARCHIVE_BYTES: u64 = 1024 * 1024;
 
@@ -19,17 +19,23 @@ pub enum Release {
     Linked,
     #[serde(rename = "v0.1.2")]
     Portable,
-    #[default]
     #[serde(rename = "v0.1.3")]
     Relocatable,
+    #[default]
+    #[serde(rename = "v0.1.4")]
+    MapIo,
 }
 
 impl Release {
+    pub fn relocatable(self) -> bool {
+        matches!(self, Self::Relocatable | Self::MapIo)
+    }
     pub const fn tag(self) -> &'static str {
         match self {
             Self::Linked => "v0.1.1",
             Self::Portable => "v0.1.2",
-            Self::Relocatable => TAG,
+            Self::Relocatable => "v0.1.3",
+            Self::MapIo => TAG,
         }
     }
 
@@ -38,6 +44,7 @@ impl Release {
             Self::Linked => "07a4ea9a81a7fedf7bef2d6ced8d7fcfcccfd113",
             Self::Portable => "ce6693a5aa8c8dea259e28e5aa4521a162f7f671",
             Self::Relocatable => "917cceb77ec0016820a0b0092916873111004022",
+            Self::MapIo => "eb443f310c5dfe058c13d35833d39af2633e7a7b",
         }
     }
 
@@ -45,12 +52,13 @@ impl Release {
         match self {
             Self::Linked => include_str!("libbpf-mcu-v0.1.1.sha256"),
             Self::Portable => include_str!("libbpf-mcu-v0.1.2.sha256"),
+            Self::MapIo => include_str!("libbpf-mcu-v0.1.4.sha256"),
             Self::Relocatable => include_str!("libbpf-mcu-v0.1.3.sha256"),
         }
     }
 }
 
-pub const PROGRAMS: [&str; 13] = [
+pub const PROGRAMS: [&str; 15] = [
     "firewall",
     "just_drop",
     "just_tx",
@@ -64,6 +72,8 @@ pub const PROGRAMS: [&str; 13] = [
     "case_swap",
     "case_mark",
     "matmul",
+    "map_array",
+    "map_hash",
 ];
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Deserialize, Serialize)]
@@ -361,7 +371,7 @@ impl ProgramArchive {
             layout,
             &format!("images/{mode_name}.json"),
         )?;
-        let release_image = if self.release == Release::Relocatable {
+        let release_image = if self.release.relocatable() {
             let layout: mcu_image::Layout =
                 serde_json::from_slice(&metadata).context("decode portable layout")?;
             let layout_mode = mode_name.parse()?;
@@ -496,7 +506,7 @@ fn read_cache(path: &Path) -> Result<Option<Vec<u8>>> {
 
 fn download_archive(release: Release, asset: &str) -> Result<Vec<u8>> {
     let output = match release {
-        Release::Portable | Release::Relocatable => Command::new("curl")
+        Release::Portable | Release::Relocatable | Release::MapIo => Command::new("curl")
             .args([
                 "--fail",
                 "--silent",

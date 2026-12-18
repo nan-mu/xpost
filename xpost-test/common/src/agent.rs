@@ -46,6 +46,8 @@ pub struct DeploymentReport {
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 pub struct PreparedDeployment {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tx_map_count: Option<usize>,
     pub program: String,
     pub mode: String,
     pub profile: String,

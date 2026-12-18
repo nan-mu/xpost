@@ -106,12 +106,8 @@ async fn main(spawner: Spawner) -> ! {
         }
     }
     let resident = if n_images > 0 {
-        #[cfg(feature = "diag")]
-        let map_bindings = Some(&maps);
-        #[cfg(not(feature = "diag"))]
-        let map_bindings = None;
         let started = exec_metrics::now();
-        match rt.switch(0, 0, map_bindings) {
+        match rt.switch(0, 0, Some(&maps)) {
             Ok(()) => {
                 let elapsed = exec_metrics::now() - started;
                 info!("EXB2 load slot=0 boot={boot_id} us={elapsed}");

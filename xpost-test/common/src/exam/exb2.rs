@@ -15,9 +15,13 @@ pub(super) const PROGRAMS: [&str; 8] = [
     "strcmp",
     "matmul",
 ];
+// Maps have separate standalone plans. The published compute matrix stays fixed.
+pub(super) const MAP_PROGRAMS: [&str; 2] = ["map_array", "map_hash"];
+
 pub(super) fn task(program: &str) -> usize {
     PROGRAMS
         .iter()
+        .chain(&MAP_PROGRAMS)
         .position(|&name| name == program)
         .expect("planned EXB2 workload")
 }
@@ -65,7 +69,7 @@ struct Vector<'a> {
     digest: u32,
 }
 
-// Byte-exact references from tests/exb2-host-vectors.md at Gitea b7af1ff.
+// Tasks 0 through 6 use tests/exb2-host-vectors.md at Gitea b7af1ff.
 const VECTORS: [Vector<'static>; 8] = [
     Vector {
         n: 0,
@@ -190,6 +194,17 @@ pub(super) fn request(task: usize) -> (u32, Vec<u8>, Vec<u8>) {
 }
 
 pub(super) fn requests(program: &str, sampling: Sampling) -> Vec<(u32, Vec<u8>, Vec<u8>)> {
+    if MAP_PROGRAMS.contains(&program) {
+        let sizes: &[u32] = if sampling == Sampling::SCALE {
+            &[8, 32, 128]
+        } else {
+            &[32]
+        };
+        return sizes
+            .iter()
+            .flat_map(|&n| [false, true].map(|write| map_request(program, n, write)))
+            .collect();
+    }
     if sampling != Sampling::SCALE || program == "noop" {
         return vec![request(task(program))];
     }
@@ -207,6 +222,40 @@ pub(super) fn requests(program: &str, sampling: Sampling) -> Vec<(u32, Vec<u8>, 
         .into_iter()
         .map(|size| scale_request(program, size))
         .collect()
+}
+
+pub(super) fn operation(program: &str, input: &[u8]) -> Option<&'static str> {
+    MAP_PROGRAMS.contains(&program).then(|| match input[20] {
+        0 => "read",
+        1 => "write",
+        _ => unreachable!("unexpected map variant"),
+    })
+}
+
+fn map_request(program: &str, n: u32, write: bool) -> (u32, Vec<u8>, Vec<u8>) {
+    // All selected sizes visit each key equally often. The last write to key k is n + 3 + k.
+    assert!(n > 0 && n <= 128 && n % 8 == 0);
+    let result = if write {
+        [n * (n + 21) / 2, 204 + 36 * (n + 2)]
+    } else {
+        [36 * (n / 8), 204]
+    };
+    let digest = (0..ROUNDS).fold(SEED ^ 0x811c9dc5, |digest, round| {
+        (digest.rotate_left(5) ^ result[0]).wrapping_add(result[1] ^ round ^ 0x9e3779b9)
+    });
+    let (mut input, mut expected) = buffers(
+        task(program),
+        &Vector {
+            n,
+            input: &[],
+            scratch: &[],
+            result,
+            digest,
+        },
+    );
+    input[20] = u8::from(write);
+    expected[20] = input[20];
+    (n, input, expected)
 }
 
 fn scale_request(program: &str, n: usize) -> (u32, Vec<u8>, Vec<u8>) {
@@ -332,6 +381,32 @@ mod tests {
                 Some(json!(ANALYSIS_VERSION))
             );
             assert_eq!(Value::Object(full_input), medium["workloads"][task]);
+        }
+    }
+
+    #[test]
+    fn map_vectors_agree_with_the_scale_reference() {
+        for (id, name) in [(8, "map_array"), (9, "map_hash")] {
+            assert_eq!(task(name), id);
+            let sizes = requests(name, Sampling::SCALE);
+            assert_eq!(sizes.len(), 6);
+            assert_eq!(requests(name, Sampling::FULL), sizes[2..4]);
+            for ((n, request, expected), (variant, sum, weighted)) in sizes.into_iter().zip([
+                (0, 36u32, 204u32),
+                (1, 116, 564),
+                (0, 144, 204),
+                (1, 848, 1428),
+                (0, 576, 204),
+                (1, 9536, 4884),
+            ]) {
+                assert_eq!(request[20], variant);
+                assert_eq!(expected[20], variant);
+                assert_eq!(&request[8..12], &(id as u32).to_le_bytes());
+                assert_eq!(&request[12..16], &n.to_le_bytes());
+                assert_eq!(&expected[44..48], &sum.to_le_bytes());
+                assert_eq!(&expected[48..52], &weighted.to_le_bytes());
+                assert_eq!(request[56..], expected[56..]);
+            }
         }
     }
 

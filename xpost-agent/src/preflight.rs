@@ -24,8 +24,13 @@ const EXB2_HAL_FIRMWARE: [(&str, u8); 8] = [
 ];
 
 pub(crate) fn hal_exec_task(name: &str) -> Option<u8> {
+    const MAP_FIRMWARE: [(&str, u8); 2] = [
+        ("exec-bench-hal-map_array", 8),
+        ("exec-bench-hal-map_hash", 9),
+    ];
     EXB2_HAL_FIRMWARE
         .iter()
+        .chain(&MAP_FIRMWARE)
         .find_map(|&(profile, task)| (profile == name).then_some(task))
 }
 
@@ -132,12 +137,12 @@ mod tests {
     use sha2::Digest;
 
     #[test]
-    #[ignore = "requires the downloaded v0.1.3 release archives"]
+    #[ignore = "requires the downloaded v0.1.4 release archives"]
     fn inventory_checks_all_released_deployment_members() {
         let archives = std::env::var_os("XPOST_TEST_RELEASE_ARCHIVES")
-            .expect("directory containing the pinned v0.1.3 archives");
+            .expect("directory containing the pinned v0.1.4 archives");
         let root = tempfile::tempdir().unwrap();
-        let cache = root.path().join(".cache/xpost-agent/releases/v0.1.3");
+        let cache = root.path().join(".cache/xpost-agent/releases/v0.1.4");
         std::fs::create_dir_all(&cache).unwrap();
         for entry in std::fs::read_dir(archives).unwrap() {
             let entry = entry.unwrap();
@@ -154,13 +159,13 @@ mod tests {
 
         // Check the version before inventory so a stale implementation fails
         // locally instead of attempting to download a different release.
-        assert_eq!(Release::default().tag(), "v0.1.3");
+        assert_eq!(Release::default().tag(), "v0.1.4");
         let result = inventory(root.path());
-        assert_eq!(result.required, 39);
+        assert_eq!(result.required, 45);
         assert!(result.deployment_ready(), "{:?}", result.issues);
         assert!(result.deployments.iter().all(|image| {
-            image.release == "v0.1.3"
-                && image.release_commit == "917cceb77ec0016820a0b0092916873111004022"
+            image.release == "v0.1.4"
+                && image.release_commit == "eb443f310c5dfe058c13d35833d39af2633e7a7b"
         }));
     }
 }
@@ -191,10 +196,11 @@ fn trace_carrier(program: &str, mode: Mode) -> Option<String> {
 fn inspect(root: &Path, profiles: Option<&Profiles>, scope: Scope) -> Medium {
     let medium = profiles.is_some();
     let release = profiles.map_or_else(Release::default, |profiles| profiles.release);
-    let programs = PROGRAMS
-        .iter()
-        .copied()
-        .filter(|&program| program != "matmul" || release == Release::Relocatable);
+    let programs = PROGRAMS.iter().copied().filter(|&program| match program {
+        "matmul" => release.relocatable(),
+        "map_array" | "map_hash" => !medium && release == Release::MapIo,
+        _ => true,
+    });
     let mut report = Medium {
         release: release.tag(),
         commit: release.commit(),

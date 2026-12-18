@@ -260,16 +260,18 @@ fn legacy_workload_checks<'a>(
         }
         let unvalidated = definition.strip_suffix(" [unvalidated]");
         let actual = workload_values(unvalidated.unwrap_or(definition));
-        if XPOST_EXEC_CONFIGS.contains(&name)
-            && actual.as_ref().is_some_and(|values| {
-                !values.contains("matmul")
-                    && values.len() + 1 == expected.len()
-                    && values.is_subset(&expected)
-            })
-        {
+        if actual.as_ref().is_some_and(|values| {
+            let mut legacy = expected.clone();
+            legacy.remove("map_array");
+            legacy.remove("map_hash");
+            *values == legacy
+                || (XPOST_EXEC_CONFIGS.contains(&name)
+                    && legacy.remove("matmul")
+                    && *values == legacy)
+        }) {
             ensure!(
                 allow_legacy,
-                "release.{name}: seven-workload CHECK `{}`. Resume requires the current workload CHECK. New collection can extend the known allowlist and preserve the rows.",
+                "release.{name}: legacy EXB2 workload CHECK `{}`. Resume requires the current workload CHECK. New collection can extend the known allowlist and preserve the rows.",
                 object.name
             );
             legacy.push(object.name.as_str());
@@ -348,10 +350,13 @@ pub(super) async fn prepare_append_only(client: &mut Client) -> Result<()> {
 }
 
 async fn expand_workload_checks(tx: &Transaction<'_>, ddl: &Ddl) -> Result<()> {
-    let names = XPOST_EXEC_CONFIGS.map(str::to_owned);
+    let configs = ["hal_exec_bench_config"]
+        .into_iter()
+        .chain(XPOST_EXEC_CONFIGS);
+    let names = configs.clone().map(str::to_owned).collect::<Vec<_>>();
     let mut tables = catalog::tables(tx, &names, "").await?;
     catalog::table_objects(tx, &names, "", &mut tables).await?;
-    for name in XPOST_EXEC_CONFIGS {
+    for name in configs {
         let constraints = legacy_workload_checks(name, &tables[name], ddl, true)?;
         let workloads = ddl.tables[name]
             .workload_allowlist

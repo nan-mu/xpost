@@ -8,6 +8,9 @@ cargo build --release --locked
 cargo build --release --locked --features interp --target-dir target/rbpf
 ```
 
+The normal build binds maps during cold selection for both native and interpreted programs.
+The [map workloads](../../xpost-test/procedures/medium.md#standalone-exb2-map-workloads) select reads or writes through the EXB2 variant field.
+
 See the [medium procedure](../../xpost-test/procedures/medium.md) for formal runs.
 
 ## Diagnostics

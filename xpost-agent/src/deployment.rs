@@ -115,6 +115,7 @@ impl Target {
                 && deployment.info.release == profile.release.tag(),
             "release deployment identity does not match the profile"
         );
+        let mut tx_map_count = None;
         let (bytes, payload_sha256) = match deployment.image {
             ReleaseImage::Relocatable { layout, sites } => {
                 let bytes = layout.bind(
@@ -139,6 +140,9 @@ impl Target {
                         && bound.image_size == deployment.bytes.len(),
                     "bound XDP ELF metadata does not match the release and target"
                 );
+                if profile.program == "just_tx" {
+                    tx_map_count = Some(bound.maps.len());
+                }
                 let payload = &bytes[bound.image_offset..][..bound.image_size];
                 let digest = format_sha256(&bound.digest);
                 ensure!(
@@ -215,6 +219,7 @@ impl Target {
         );
         let info = PreparedInfo {
             deployment: deployment.info,
+            tx_map_count,
             profile: profile.name.clone(),
             firmware_profile: self.profile.clone(),
             firmware_sha256: format_sha256(&self.snapshot.sha256),
@@ -349,6 +354,8 @@ fn verified_case_slot_b(
 pub struct PreparedInfo {
     #[serde(flatten)]
     pub deployment: DeploymentInfo,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub tx_map_count: Option<usize>,
     pub profile: String,
     pub firmware_profile: String,
     pub firmware_sha256: String,

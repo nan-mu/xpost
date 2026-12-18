@@ -16,12 +16,6 @@ pub(super) struct Setting {
 impl Setting {
     pub(super) async fn prepare(self, agent: &AgentClient, out: &mut Observation) -> Result<()> {
         agent.disable_xdp().await?;
-        agent
-            .update_map_batch(
-                "lookup_timing",
-                &[("0".to_owned(), u8::from(self.lookup_timing).to_string())],
-            )
-            .await?;
         if let Some(copy) = self.tx_copy {
             agent
                 .update_map_batch(
@@ -30,6 +24,13 @@ impl Setting {
                 )
                 .await?;
             out.tx_ownership_before = Some(read_array(agent, "tx_ownership").await?);
+        } else {
+            agent
+                .update_map_batch(
+                    "lookup_timing",
+                    &[("0".to_owned(), u8::from(self.lookup_timing).to_string())],
+                )
+                .await?;
         }
         agent.clear_perf().await?;
         Ok(())
@@ -150,9 +151,9 @@ fn pairs(experiment: Workload) -> Vec<(i32, Setting, Setting)> {
                 tx_copy: Some(true),
                 ..lookup_off
             };
-            let mut pairs = vec![(1400, lookup_off, lookup_on)];
-            pairs.extend([1400, 1600, 2000, 2400].map(|rate| (rate, lookup_off, copy)));
-            pairs
+            [1400, 1600, 2000, 2400]
+                .map(|rate| (rate, lookup_off, copy))
+                .to_vec()
         }
         Workload::Drop => unreachable!("DROP has no lookup or TX path"),
     }
@@ -181,11 +182,18 @@ pub async fn run(cfg: &FileConfig) -> Result<()> {
     let agent = AgentClient::new(endpoint);
     let mut deployments = Vec::new();
     for experiment in [Workload::Firewall, Workload::Tx] {
-        let image = agent
-            .preflight_image(&format!("{}_lookup", experiment.name()))
-            .await?;
+        let profile = if experiment == Workload::Tx {
+            "just_tx_copy"
+        } else {
+            "firewall_lookup"
+        };
+        let image = agent.preflight_image(profile).await?;
+        if experiment == Workload::Tx {
+            require_map_free_tx(image.tx_map_count)?;
+        }
         ensure!(
             image.program == experiment.name()
+                && image.profile == profile
                 && image.mode == "aot"
                 && image.release == super::super::medium::RELEASE
                 && image.release_commit == super::super::medium::RELEASE_COMMIT
@@ -275,6 +283,17 @@ pub async fn run(cfg: &FileConfig) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn tx_diagnostics_only_change_copy_policy() {
+        let controls = pairs(Workload::Tx);
+        assert_eq!(controls.len(), 4);
+        for (_, off, on) in controls {
+            assert!(!off.lookup_timing && !on.lookup_timing);
+            assert_eq!((off.tx_copy, on.tx_copy), (Some(false), Some(true)));
+        }
+        assert_eq!(pairs(Workload::Firewall).len(), 3);
+    }
 
     #[test]
     fn clock_probe_requires_both_completed_intervals() {

@@ -20,8 +20,8 @@ use crate::{
 
 const MODES: [&str; 4] = ["hal", "aot", "jit", "rbpf"];
 const NETWORK: [&str; 3] = ["firewall", "just_tx", "just_drop"];
-pub(super) const RELEASE: &str = "v0.1.3";
-pub(super) const RELEASE_COMMIT: &str = "917cceb77ec0016820a0b0092916873111004022";
+pub(super) const RELEASE: &str = "v0.1.4";
+pub(super) const RELEASE_COMMIT: &str = "eb443f310c5dfe058c13d35833d39af2633e7a7b";
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Volume {
@@ -1120,7 +1120,7 @@ async fn attempt_rows(
               AND clk.tick_hz=1000000 AND clk.tick_bits=64
               AND t.dictionary_version=4 AND t.complete AND t.qualified AND t.dropped=0 AND t.flags=0
               AND t.result_checked AND t.result_ok AND raw.role='network_trace'
-              AND t.written=CASE r.mode WHEN 'hal' THEN 3 ELSE 8 END
+              AND t.written=CASE r.mode WHEN 'hal' THEN 3 ELSE 6 END
               AND raw.size_bytes=57+40*t.written AND raw.sha256=encode(sha256(raw.original_bytes),'hex')
         ) trace ON true
         WHERE r.phase='formal' AND c.parameters->>'medium_id'=$1
@@ -1259,6 +1259,11 @@ async fn preflight(cfg: &FileConfig, volume: Volume) -> Result<Readiness> {
             }),
         "medium requires one pinned {RELEASE} release for all XPOST targets"
     );
+    for image in &deployments.prepared {
+        if image.program == "just_tx" {
+            super::medium_network::require_map_free_tx(image.tx_map_count)?;
+        }
+    }
     let mut unavailable = BTreeSet::new();
     for cell in planned.iter().flat_map(|group| &group.cells) {
         let supported = match (cell.experiment, cell.mode, cell.variant) {

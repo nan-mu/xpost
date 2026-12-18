@@ -2,7 +2,7 @@
 
 Each Firmware ELF runs one EXB2 workload on an ESP32-C3.
 HAL is the native Rust firmware baseline. It uses the board's hardware abstraction layer.
-The firmware uses USB Serial/JTAG for control and does not initialize Wi-Fi, XDP, or maps.
+The firmware uses USB Serial/JTAG for control and does not initialize Wi-Fi, XDP, or the XPOST map runtime.
 Each workload preserves the task semantics of its reference.
 
 The previous firmware linked seven C objects and selected an entry by task ID.
@@ -24,6 +24,8 @@ That build pins C sources from libbpf-mcu commit `07a4ea9a81a7fedf7bef2d6ced8d7f
 | 5 | [bsort](exb2/bsort.md) | `exec_bench_hal_bsort` | `exec-bench-hal-bsort` |
 | 6 | [strcmp](exb2/strcmp.md) | `exec_bench_hal_strcmp` | `exec-bench-hal-strcmp` |
 | 7 | [matmul](exb2/matmul.md) | `exec_bench_hal_matmul` | `exec-bench-hal-matmul` |
+| 8 | [map_array](src/workloads/map.rs) | `exec_bench_hal_map_array` | `exec-bench-hal-map_array` |
+| 9 | [map_hash](src/workloads/map.rs) | `exec_bench_hal_map_hash` | `exec-bench-hal-map_hash` |
 
 Use the nightly toolchain selected by `rust-toolchain.toml`. The aggregate command requires Cargo 1.91 or newer for `host-tuple`.
 Run the commands from `examples/exec_bench_hal`.
@@ -33,7 +35,7 @@ cargo build-hal-all
 cargo build-hal --locked --features matmul --bin exec_bench_hal_matmul
 ```
 
-The first command builds all eight Firmware ELFs in sequence.
+The first command builds all ten Firmware ELFs in sequence.
 The second command builds only `matmul`. Substitute matching entries from the table for another workload.
 Cargo requires exactly one workload feature for a Firmware ELF.
 The aggregate command exits on the first build failure. Both commands leave the board untouched.
@@ -54,7 +56,8 @@ The firmware keeps a reference to the task marker so the linker retains it for A
 Run host byte-level checks for each compiled workload. Select the host target for the current machine.
 
 ```sh
-for workload in noop prime log2 copy fletcher32 bsort strcmp matmul; do
+for workload in noop prime log2 copy fletcher32 bsort strcmp matmul map_array map_hash
+do
   cargo test --locked --lib --target aarch64-apple-darwin --features "$workload" || exit
 done
 ```
@@ -109,13 +112,13 @@ Their requests fill Scratch with `0xa5` and Padding with `0xcc`.
 Build the Firmware ELFs before preflight. Preflight reads the existing artifacts.
 The runner requests the selected profile and records its flashed Firmware ELF SHA-256.
 The Agent retains and checks the bytes used for the device write.
-Medium and all give each HAL workload its own firmware group and attempt identity.
+Medium and all give each HAL compute workload its own firmware group and attempt identity.
 The runner reuses the firmware for repeats within a group.
 On resume, the Agent can check the HAL application and partition table in an exclusive download session.
 The HAL EXB2 check skips the contents of the cold XDP partition.
 
 For standalone collection, select `exec_bench` in `xpost-test/profile.toml`.
-Set modes and workloads in `xpost-test/config/exec_bench.toml`. An empty workload list selects all supported workloads.
+Set modes and workloads in `xpost-test/config/exec_bench.toml`. An empty workload list selects the eight compute workloads.
 For scoped HAL `matmul` qualification, use these settings in a disposable environment.
 
 ```toml
@@ -124,10 +127,10 @@ workloads = ["matmul"]
 ```
 
 Rebuild the runner after changing its configuration.
-HAL uses all eight workloads. AOT, JIT, and rBPF use the seven in the pinned release.
+Select the [map workloads](../../xpost-test/procedures/medium.md#standalone-exb2-map-workloads) explicitly.
 Standalone sampling defaults to `medium`, which runs two single-batch attempts per workload.
 For HAL Full, select only `exec_bench` in `profile.toml` and set `sampling = "full"`.
-Set `modes = ["hal"]` and `workloads = []` to select all eight workloads.
+Set `modes = ["hal"]` and `workloads = []` to select the eight compute workloads.
 Full runs five attempts of 100 batches per workload, with three rounds per batch.
 Full initializes Protocol V1 in an empty `release` schema.
 If the schema has objects, Full checks compatibility before it flashes a Firmware ELF.
@@ -138,14 +141,13 @@ XPOST_MEDIUM_REVISION="$(git rev-parse HEAD)" cargo build --release --locked
 ```
 
 For one recovery attempt, set `retry_run_ids` to the failed Full run IDs.
-Keep `workloads = []`. Each retry uses its original repeat number and Firmware ELF.
+Keep the original workload selection. Each retry uses its original repeat number and Firmware ELF.
 The runner stores the failed run ID in the new condition's `retry_of` field.
 
 The runner checks the entire response against the independent expected bytes.
 The HAL config records the workload and Firmware ELF SHA-256.
 The run condition records the Rust baseline, feature, release optimization settings, and timing boundary.
-An old Protocol V1 workload constraint can block collection.
-The runner reports that constraint and leaves the existing table and rows in place.
+New collections extend known workload constraints in place. Unknown constraints block collection.
 
 The runner calls `POST /v1/exec/batch` with `input_hex`.
 The Agent holds its device lock through reset, upload, invoke, and read.

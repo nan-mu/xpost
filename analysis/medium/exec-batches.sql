@@ -49,6 +49,7 @@ SELECT jsonb_build_object(
   'deployment',r.parameters->'deployment','deployment_boot',r.parameters->'deployment_boot','plan_id',r.parameters->'exb2_plan_id','campaign_id',r.parameters->'medium_id',
   'resume_from_revision',r.parameters->>'exb2_resume_from_revision',
   'workload',r.parameters->>'workload','n',r.parameters->'n',
+  'map_operation',r.parameters->>'map_operation',
   'sampling',r.parameters->>'sampling','retry_of',r.parameters->>'retry_of',
   'mode',r.mode,'repeat',r.repeat_no,'boot_id',r.boot_id,'status',r.status,'issues',r.issues,
   'dut_windows',coalesce(w.windows,'[]'::jsonb),
