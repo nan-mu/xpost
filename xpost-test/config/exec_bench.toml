@@ -1,6 +1,6 @@
 # Modes for the explicit EXB2 transport selection.
 # The 29-cell medium plan defines its own required modes.
-modes = ["hal", "aot", "jit", "rbpf"]
+modes = ["aot", "jit", "rbpf"]
 
 # Leave workloads empty for the eight compute workloads.
 # Select workloads = ["map_array", "map_hash"] for the separate map benchmarks.
